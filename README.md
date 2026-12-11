@@ -11,6 +11,7 @@ Planning stage. The Supabase files in this repo are **plans only** and have not 
 - `supabase/migrations/20261211000001_init_schema.sql`: multi-tenant tables, row level security and audit log.
 - `supabase/migrations/20261211000002_profit_rules.sql`: deterministic per-order profit rules in SQL.
 - `supabase/tests/`: a local stub and a profit and RLS check script.
+- `design/dashboard.html`: the interactive dark-theme app mockup (design reference, open it in a browser).
 
 ## Conventions
 
