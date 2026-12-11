@@ -197,37 +197,17 @@ tbody tr.cl{cursor:pointer}tbody tr:hover td{background:rgba(255,255,255,.025)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{font-size:.72rem;padding:4px 10px;border:1px solid var(--line2);border-radius:100px;background:none;color:var(--muted);cursor:pointer}.chips button:hover{color:#fff;border-color:var(--accent)}
 .sendr{display:flex;gap:8px}
 
-/* flow */
-.sqg{display:grid;grid-template-columns:280px 1fr;gap:14px}
-.sl{display:grid;gap:8px;align-content:start}
-.sq{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--s1);cursor:pointer;transition:.15s}
-.sq:hover{border-color:var(--line2)}.sq.on{border-color:rgba(139,123,255,.5);background:rgba(139,123,255,.07)}
-.sq .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:500;font-size:.86rem}.sq small{color:var(--dim);font-size:.72rem}
-.flow{display:flex;flex-direction:column;align-items:center;padding:10px 0}
-.node{width:min(400px,100%);display:flex;gap:12px;padding:14px;border:1px solid var(--line2);border-radius:13px;background:var(--s2);position:relative;transition:.25s}
-.node.run{border-color:var(--green);box-shadow:0 0 0 3px rgba(61,245,168,.15),0 0 30px rgba(61,245,168,.2)}
-.node .ni{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:.95rem}
-.node div.nb{flex:1;min-width:0;cursor:pointer}.node b{display:block;font-weight:500;font-size:.84rem}.node small{color:var(--muted);font-size:.76rem}
-.node .nx{position:absolute;top:8px;right:8px;opacity:0;transition:.15s}.node:hover .nx{opacity:1}
-.n-trigger .ni{background:rgba(255,193,94,.14);color:var(--amber)}.n-delay .ni{background:rgba(255,255,255,.08)}.n-condition .ni{background:rgba(77,224,255,.12);color:var(--accent2)}.n-message .ni{background:rgba(139,123,255,.16);color:var(--accent)}.n-action .ni{background:rgba(61,245,168,.12);color:var(--green)}
-.conn{width:2px;height:12px;background:var(--line2)}
-.addn{width:26px;height:26px;border-radius:50%;border:1px dashed var(--line2);background:var(--s1);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:1rem;transition:.15s}
-.addn:hover{border-color:var(--accent);color:#fff;transform:scale(1.15)}
-
 /* misc */
 .zone{border:1.5px dashed var(--line2);border-radius:16px;padding:44px 20px;text-align:center;background:var(--s2);transition:.2s;cursor:pointer;color:var(--muted)}
 .zone:hover,.zone.drag{border-color:var(--accent);background:rgba(139,123,255,.06);color:#fff}
 .zone b{display:block;color:#fff;font-size:1rem;margin:10px 0 4px;font-weight:500}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.fun{padding:20px}.steps{display:flex;gap:6px;align-items:stretch;margin:14px 0}
-.stp{flex:1;padding:10px;border-radius:9px;background:var(--s2);border:1px solid var(--line);font-size:.72rem;color:var(--muted);min-width:0}
-.stp b{display:block;color:#fff;font-size:.95rem;font-weight:600;margin-top:2px}.stp i{display:block;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin-top:7px}
 .var{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--s2);margin-bottom:10px;font-size:.84rem;white-space:pre-wrap;line-height:1.6}
 .var .vt{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;white-space:normal}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.setrow:first-of-type{border-top:0}
 .setrow b{font-weight:500;display:block}.setrow small{color:var(--dim);font-size:.76rem}
 .il{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:600;font-size:.8rem;flex:none}
-@media(max-width:1180px){.kpis,.kpis.c4{grid-template-columns:repeat(2,1fr)}.g2,.g3,.g2e,.sqg{grid-template-columns:1fr}}
+@media(max-width:1180px){.kpis,.kpis.c4{grid-template-columns:repeat(2,1fr)}.g2,.g3,.g2e{grid-template-columns:1fr}}
 @media(max-width:820px){.app{grid-template-columns:1fr}.sb{position:fixed;left:-260px;width:250px;transition:.25s}.sb.open{left:0;box-shadow:0 0 0 100vw rgba(0,0,0,.6)}.menu-btn{display:grid}.content{padding:18px}.top{padding:10px 16px}.kpis,.kpis.c4{grid-template-columns:1fr}.chat{grid-template-columns:1fr;height:auto}.cl{max-height:200px;border-right:0;border-bottom:1px solid var(--line)}.msgs{min-height:340px}.dd{right:12px}.demo{display:none}.row2c{grid-template-columns:1fr}}
 </style>
 </head>
@@ -246,10 +226,8 @@ tbody tr.cl{cursor:pointer}tbody tr:hover td{background:rgba(255,255,255,.025)}
   <div class="grp">Growth</div>
   <a class="nav" data-r="ads" href="#/ads"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>Ads Intelligence</a>
   <a class="nav" data-r="creatives" href="#/creatives"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Creatives</a>
-  <a class="nav" data-r="funnels" href="#/funnels"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Funnels</a>
   <div class="grp">Automation</div>
   <a class="nav" data-r="assistant" href="#/assistant"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>AI Assistant<span class="ct" id="cc"></span></a>
-  <a class="nav" data-r="sequences" href="#/sequences"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.3 7l7.4 4M8.3 17l7.4-4"/></svg>Sequences</a>
   <div class="grp">Workspace</div>
   <a class="nav" data-r="import" href="#/import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Data import</a>
   <a class="nav" data-r="settings" href="#/settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</a>
@@ -300,7 +278,7 @@ const dstr=o=>{const d=new Date(today);d.setDate(d.getDate()-o);return d.toLocal
 
 /* ================= fake database ================= */
 const S={
-  period:30,bizName:'Luna Beauty PH',otab:'All',oq:'',itab:'All',iq:'',sort:{k:'net',d:-1},chat:1,seq:1,verified:8214,total:13000,
+  period:30,bizName:'Luna Beauty PH',otab:'All',oq:'',itab:'All',iq:'',sort:{k:'net',d:-1},chat:1,verified:8214,total:13000,
   products:[
    {sku:'SKU-101',name:'Vitamin C Serum',cost:180,price:690,stock:240,reorder:60,g:'#ffb36a,#ff6a88',share:.29,margin:.36},
    {sku:'SKU-117',name:'Hydra Cream 50g',cost:210,price:790,stock:29,reorder:50,g:'#8b7bff,#4de0ff',share:.23,margin:.31},
@@ -317,17 +295,6 @@ const S={
    {id:5,name:'Lip Tint – Interest Stack',status:'paused',budget:500,spend:4100,rev:6200,purch:19,ctr:1.6}],
   expenses:[{id:1,cat:'Staff salaries',amt:45000},{id:2,cat:'Packaging',amt:12000},{id:3,cat:'Software',amt:6500}],
   library:[],
-  funnels:[
-   {id:1,name:'Vitamin C Serum – Main Offer',status:'live',steps:[8200,4900,1650,1240]},
-   {id:2,name:'Hydra Cream – Flash Sale',status:'live',steps:[5400,3100,1020,760]},
-   {id:3,name:'Free Shipping Lead Magnet',status:'draft',steps:[0,0,0,0]}],
-  seqs:[
-   {id:1,name:'Welcome Series',active:true,sent:4210,conv:'8.4%',rev:128400,nodes:[
-     {t:'trigger',l:'Customer subscribes',d:'Messenger or email opt-in'},{t:'message',l:'Send welcome message',d:'Hi {name}! Here is 10% off your first order.'},{t:'delay',l:'Wait',d:'2 days'},{t:'condition',l:'Has purchased?',d:'If no → continue, if yes → exit'},{t:'message',l:'Send social proof',d:'Our best-selling serum, loved by 3,000+ customers.'}]},
-   {id:2,name:'Abandoned Cart Recovery',active:true,sent:1893,conv:'14.2%',rev:96300,nodes:[
-     {t:'trigger',l:'Cart abandoned',d:'No checkout after 1 hour'},{t:'message',l:'Reminder message',d:'You left something behind. Complete your order!'},{t:'delay',l:'Wait',d:'24 hours'},{t:'message',l:'Offer free shipping',d:'Free shipping if you order today.'},{t:'action',l:'Add tag',d:'Tag: cart-recovery'}]},
-   {id:3,name:'Post-purchase Upsell',active:false,sent:812,conv:'6.1%',rev:22100,nodes:[
-     {t:'trigger',l:'Order delivered',d:'Courier marks as delivered'},{t:'delay',l:'Wait',d:'3 days'},{t:'message',l:'Ask for review + upsell',d:'Loved it? Add Hydra Cream for 15% off.'}]}],
   convos:[
    {id:1,name:'Maria Santos',ch:'Messenger',unread:1,human:false,msgs:[{f:'c',t:'Hi! Magkano po yung Vitamin C Serum?'},{f:'ai',t:'Hi Maria! The Vitamin C Serum is ₱690. Free shipping on orders over ₱1,500. Would you like to order?'},{f:'c',t:'Meron po bang stock?'}]},
    {id:2,name:'Paolo Garcia',ch:'Instagram',unread:0,human:false,msgs:[{f:'c',t:'Where is my order NX-10477?'},{f:'ai',t:'Your order NX-10477 is currently Shipped and should arrive in 1–2 days.'}]},
@@ -412,7 +379,7 @@ pages.dashboard=()=>{const M=S.M=metrics(S.period),pr=prodRows(M).sort((a,b)=>b.
    <div class="card"><div class="ch"><h3>AI insights</h3><span class="aihead">✦ AI · reads verified data</span></div><div class="ins">
      <div class="in"><div class="ic r">!</div><div><b>"Glow Serum – Broad" is below break-even</b>ROAS ${(c3.rev/c3.spend).toFixed(1)}x vs 2.3x needed to cover costs.${c3.status==='active'?`<br><button class="btn btn-sm" data-a="ins-pause">Pause campaign</button>`:`<br><span class="pill p-g" style="margin-top:8px">Paused ✓</span>`}</div></div>
      <div class="in"><div class="ic g">↗</div><div><b>Vitamin C Serum margin up 6 pts</b>Lower shipping cost per order after the courier rate change.<br><a class="btn btn-sm" href="#/inventory" style="margin-top:8px">View product</a></div></div>
-     <div class="in"><div class="ic a">◔</div><div><b>COD refusals trending up</b>Metro Manila refusals rose to 11%. A confirmation sequence usually helps.<br>${S.seqs.some(s=>s.name==='COD Confirmation')?`<a class="btn btn-sm" href="#/sequences" style="margin-top:8px">Open sequence</a>`:`<button class="btn btn-sm" data-a="ins-seq">Create sequence</button>`}</div></div></div></div>
+     <div class="in"><div class="ic a">◔</div><div><b>COD refusals trending up</b>Metro Manila refusals rose to 11%.</div></div></div></div>
    <div class="card"><div class="ch"><h3>Inventory alerts</h3><small>${low.length} need action</small></div><div class="al">${low.length?low.map(p=>`<div class="alr">${gradDot(p.g)}<div><b>${p.name}</b><small>${p.sku}</small></div><span class="${p.stock===0?'dn':p.stock<=15?'dn':'am'}" style="font-size:.74rem">${p.stock} left</span><button class="btn btn-sm" data-a="restock" data-id="${p.sku}">Restock</button></div>`).join(''):'<div class="empty">All stock levels healthy ✓</div>'}</div>
      <div class="ch" style="margin:22px 0 14px"><h3>Recent activity</h3></div><div class="feed">${S.imports.slice(0,1).map(i=>`<div class="fr"><i style="background:var(--green)"></i><div><b>CSV import complete</b> · ${i.rows} rows<small>${i.when}</small></div></div>`).join('')}<div class="fr"><i style="background:var(--accent)"></i><div><b>Daily profit report</b> generated<small>Today, 8:00 AM</small></div></div><div class="fr"><i style="background:var(--amber)"></i><div><b>Teammate invited</b> · Maria (Admin)<small>Yesterday</small></div></div></div></div>
   </div>`};
@@ -479,13 +446,6 @@ pages.creatives=()=>{const o=S.cg||{},lib=S.library;
   <div><div class="card" style="margin-bottom:14px"><div class="ch"><h3>Results</h3>${S.gen?`<small>${S.gen.length} variations</small>`:''}</div>${S.gen?S.gen.map((v,i)=>`<div class="var"><div class="vt"><span class="pill p-v">Variation ${i+1}</span><span><button class="btn btn-sm" data-a="copy" data-i="${i}">Copy</button> <button class="btn btn-sm" data-a="savelib" data-i="${i}">Save</button></span></div>${esc(v)}</div>`).join(''):'<div class="empty">Choose a product and click Generate.</div>'}</div>
   <div class="card"><div class="ch"><h3>Content library</h3><small>${lib.length} saved</small></div>${lib.length?lib.map(l=>`<div class="var"><div class="vt"><span><span class="pill p-m">${l.type}</span> <span class="mu" style="font-size:.74rem">${l.p}</span></span><span><button class="btn btn-sm" data-a="copylib" data-id="${l.id}">Copy</button> <button class="btn btn-sm btn-d" data-a="dellib" data-id="${l.id}">Delete</button></span></div>${esc(l.t)}</div>`).join(''):'<div class="empty">Saved creatives will appear here.</div>'}</div></div></div>`};
 
-/* --- funnels --- */
-const FN=['Landing','Product','Checkout','Purchased'];
-pages.funnels=()=>ph('Funnels','Build and track your conversion journeys.',`<button class="btn btn-p" data-a="fun-new">+ New funnel</button>`)+
- `<div class="fgrid">${S.funnels.map(f=>{const v=f.steps,cv=v[0]?v[3]/v[0]*100:0;return`<div class="card fun"><div class="ch" style="margin-bottom:6px"><h3>${esc(f.name)}</h3><span class="sw ${f.status==='live'?'on':''}" data-a="fun-toggle" data-id="${f.id}" title="${f.status==='live'?'Unpublish':'Publish'}"></span></div><span class="pill ${f.status==='live'?'p-g':'p-m'}">${f.status==='live'?'Live':'Draft'}</span>
- <div class="steps">${v.map((n,i)=>`<div class="stp">${FN[i]}<b>${n.toLocaleString()}</b><i style="width:${v[0]?n/v[0]*100:0}%"></i></div>`).join('')}</div>
- <div style="display:flex;justify-content:space-between;align-items:center"><div><span class="mu" style="font-size:.76rem">Conversion</span><div style="font-size:1.3rem;font-weight:600;letter-spacing:-.03em">${cv.toFixed(1)}%</div></div><div class="acts"><button class="btn btn-sm" data-a="fun-dup" data-id="${f.id}">Duplicate</button><button class="btn btn-sm btn-d" data-a="fun-del" data-id="${f.id}">Delete</button></div></div></div>`}).join('')}</div>`;
-
 /* --- assistant --- */
 function chatThread(){const c=S.convos.find(x=>x.id===S.chat);return`<div class="cth"><div style="display:flex;align-items:center;gap:11px"><div class="av" style="border-radius:50%">${c.name[0]}</div><div><b>${esc(c.name)}</b><div class="mu" style="font-size:.72rem">${c.ch} · ${c.human?'<span class="am">Human agent</span>':'<span class="up">AI handling</span>'}</div></div></div>${c.human?`<button class="btn btn-sm" data-a="chat-ai">Hand back to AI</button>`:`<button class="btn btn-sm btn-d" data-a="chat-esc">Escalate to human</button>`}</div>
  <div class="msgs" id="msgs">${c.msgs.map(m=>m.f==='sys'?`<div class="bub sys">— ${esc(m.t)} —</div>`:m.typing?`<div class="bub ai"><div class="typing"><i></i><i></i><i></i></div></div>`:`<div class="bub ${m.f}"><small>${m.f==='c'?esc(c.name):m.f==='ai'?'NEXORA AI':'You (agent)'}</small>${esc(m.t)}</div>`).join('')}</div>
@@ -507,15 +467,6 @@ function sendChat(text){const c=S.convos.find(x=>x.id===S.chat);if(!text.trim())
   if(c.human){c.msgs.push({f:'ag',t:text});$('#thread').innerHTML=chatThread();after.assistant();return}
   c.msgs.push({f:'c',t:text});const ty={typing:true};c.msgs.push(ty);$('#thread').innerHTML=chatThread();after.assistant();
   setTimeout(()=>{c.msgs.splice(c.msgs.indexOf(ty),1);const r=aiReply(c,text);c.msgs.push({f:'ai',t:r});if(S.chat===c.id&&location.hash==='#/assistant'){$('#thread').innerHTML=chatThread();after.assistant();const l=$('.cl');if(l)l.innerHTML=S.convos.map(c=>`<div class="ci ${c.id===S.chat?'on':''}" data-a="chat-sel" data-id="${c.id}"><div class="av" style="border-radius:50%">${c.name[0]}</div><div><b>${esc(c.name)}${c.unread?`<span class="ct">${c.unread}</span>`:''}</b><small>${esc((c.msgs.filter(m=>m.f!=='sys').slice(-1)[0]||{}).t||'')}</small></div></div>`).join('')}},900)}
-
-/* --- sequences --- */
-const NI={trigger:'⚡',delay:'⏱',condition:'⑂',message:'✉',action:'✦'};
-const NDEF={trigger:['Cart abandoned','No checkout after 1 hour'],delay:['Wait','1 day'],condition:['Condition','If order total > ₱1,500'],message:['Send message','Hi {name}! …'],action:['Add tag','Tag: VIP']};
-pages.sequences=()=>{const q=S.seqs.find(s=>s.id===S.seq)||S.seqs[0];S.seq=q.id;
-  return ph('Sequences','Visual automations for every stage of the customer journey.',`<button class="btn btn-p" data-a="seq-new">+ New sequence</button>`)+
-  `<div class="sqg"><div class="sl">${S.seqs.map(s=>`<div class="sq ${s.id===q.id?'on':''}" data-a="seq-sel" data-id="${s.id}"><div class="t">${esc(s.name)}<span class="sw ${s.active?'on':''}" data-a="seq-toggle" data-id="${s.id}"></span></div><small>${s.nodes.length} steps · ${s.sent.toLocaleString()} sent · ${s.conv} conv.</small></div>`).join('')}</div>
-  <div class="card"><div class="ch"><div><h3>${esc(q.name)}</h3><small>${q.active?'<span class="up">● Active</span>':'○ Paused'} · ${peso(q.rev)} revenue generated</small></div><div class="acts"><button class="btn btn-sm" data-a="seq-test">▶ Test run</button><button class="btn btn-sm btn-d" data-a="seq-del">Delete</button></div></div>
-  <div class="flow">${q.nodes.map((n,i)=>`${i?`<div class="conn"></div>`:''}<div class="node n-${n.t}" id="nd${i}"><div class="ni">${NI[n.t]}</div><div class="nb" data-a="node-edit" data-i="${i}"><b>${esc(n.l)}</b><small>${esc(n.d)}</small></div>${n.t!=='trigger'?`<button class="x nx" data-a="node-del" data-i="${i}">✕</button>`:''}</div>${`<div class="conn"></div><button class="addn" data-a="node-add" data-i="${i+1}" title="Add step">+</button>`}`).join('')}</div></div></div>`};
 
 /* --- import --- */
 pages.import=()=>{const f=S.file;
@@ -551,7 +502,7 @@ function modal({title,body,submit='Save',wide,onSubmit,cancel=true}){
   $('#ov').classList.add('show');const f=$('#mf');f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));if(onSubmit(d)!==false)$('#ov').classList.remove('show')};const i=f.querySelector('input,select,textarea');i&&setTimeout(()=>i.focus(),50)}
 const F=(l,n,v='',t='text',x='')=>`<div class="fld"><label>${l}</label><input class="inp" name="${n}" type="${t}" value="${esc(v)}" ${x} required></div>`;
 const SEL=(l,n,opts,v)=>`<div class="fld"><label>${l}</label><select class="inp" name="${n}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`;
-function palette(){const items=[...[['Dashboard','dashboard'],['Profit','profit'],['Orders','orders'],['Inventory','inventory'],['Ads Intelligence','ads'],['Creatives','creatives'],['Funnels','funnels'],['AI Assistant','assistant'],['Sequences','sequences'],['Data import','import'],['Settings','settings']].map(([n,r])=>({n,t:'Page',go:r})),...S.orders.map(o=>({n:`${o.id} · ${o.c}`,t:'Order',go:'orders',o:o.id})),...S.products.map(p=>({n:p.name,t:'Product',go:'inventory'}))];
+function palette(){const items=[...[['Dashboard','dashboard'],['Profit','profit'],['Orders','orders'],['Inventory','inventory'],['Ads Intelligence','ads'],['Creatives','creatives'],['AI Assistant','assistant'],['Data import','import'],['Settings','settings']].map(([n,r])=>({n,t:'Page',go:r})),...S.orders.map(o=>({n:`${o.id} · ${o.c}`,t:'Order',go:'orders',o:o.id})),...S.products.map(p=>({n:p.name,t:'Product',go:'inventory'}))];
   $('#ov').innerHTML=`<div class="pal"><input id="pq" placeholder="Search pages, orders, products…" autocomplete="off"><div class="res" id="pr"></div></div>`;$('#ov').classList.add('show');
   const draw=()=>{const q=$('#pq').value.toLowerCase(),r=items.filter(i=>i.n.toLowerCase().includes(q)).slice(0,9);window._pr=r;$('#pr').innerHTML=r.length?r.map((i,k)=>`<div class="ri ${k?'':'sel'}" data-a="pal-go" data-k="${k}">${esc(i.n)}<small>${i.t}</small></div>`).join(''):'<div class="empty">No results</div>'};
   $('#pq').oninput=draw;$('#pq').onkeydown=e=>{if(e.key==='Enter'&&window._pr[0])goPal(0)};draw();setTimeout(()=>$('#pq').focus(),30)}
@@ -574,7 +525,6 @@ const A={
  sw:a=>a.classList.toggle('on'),
  /* dashboard */
  'ins-pause':()=>{S.campaigns.find(c=>c.id===3).status='paused';toast('Campaign "Glow Serum – Broad" paused');rr()},
- 'ins-seq':()=>{S.seqs.push({id:Date.now(),name:'COD Confirmation',active:true,sent:0,conv:'—',rev:0,nodes:[{t:'trigger',l:'COD order placed',d:'New order with payment = COD'},{t:'message',l:'Ask to confirm',d:'Hi {name}, please confirm your order by replying YES.'},{t:'delay',l:'Wait',d:'6 hours'},{t:'condition',l:'Confirmed?',d:'If no → send reminder'},{t:'action',l:'Flag order',d:'Mark as high refusal risk'}]});toast('Sequence "COD Confirmation" created');rr()},
  /* profit */
  sort:a=>{const k=a.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:-1};rr()},
  'profit-export':()=>{const M=S.M;dl('nexora-profit-report.csv',`Line,Amount\nRevenue,${M.rev.toFixed(0)}\nProduct costs,${M.cogs.toFixed(0)}\nAdvertising,${M.ads.toFixed(0)}\nShipping & COD,${M.ship.toFixed(0)}\nReturns,${M.ref.toFixed(0)}\nPlatform fees,${M.fees.toFixed(0)}\nOperating expenses,${M.ox.toFixed(0)}\nEstimated net profit,${M.net.toFixed(0)}\n`);toast('Report downloaded')},
@@ -600,25 +550,11 @@ const A={
  savelib:a=>{S.library.unshift({id:Date.now(),type:S.cg.type,p:S.cg.p,t:S.gen[+a.dataset.i]});toast('Saved to library');rr()},
  copylib:a=>{navigator.clipboard&&navigator.clipboard.writeText(S.library.find(l=>l.id==a.dataset.id).t);toast('Copied to clipboard')},
  dellib:a=>{S.library=S.library.filter(l=>l.id!=a.dataset.id);toast('Removed from library');rr()},
- /* funnels */
- 'fun-toggle':a=>{const f=S.funnels.find(x=>x.id==a.dataset.id);if(f.status==='live')f.status='draft';else{f.status='live';if(!f.steps[0]){const v=rand(1800,4000);f.steps=[v,Math.round(v*.58),Math.round(v*.2),Math.round(v*.14)]}}toast(f.status==='live'?`"${f.name}" is now live`:`"${f.name}" unpublished`);rr()},
- 'fun-new':()=>modal({title:'New funnel',body:F('Funnel name','n','','text','placeholder="e.g. Christmas Bundle"')+SEL('Template','t',['Product launch','Lead magnet','Flash sale','Upsell offer']),submit:'Create funnel',onSubmit:d=>{S.funnels.unshift({id:Date.now(),name:d.n,status:'draft',steps:[0,0,0,0]});toast('Funnel created as draft');rr()}}),
- 'fun-dup':a=>{const f=S.funnels.find(x=>x.id==a.dataset.id);S.funnels.push({...f,id:Date.now(),name:f.name+' (copy)',status:'draft',steps:[0,0,0,0]});toast('Funnel duplicated');rr()},
- 'fun-del':a=>{const f=S.funnels.find(x=>x.id==a.dataset.id);modal({title:'Delete funnel?',body:`<p class="mu">"${esc(f.name)}" and its stats will be permanently removed.</p>`,submit:'Delete',onSubmit:()=>{S.funnels=S.funnels.filter(x=>x.id!=f.id);toast('Funnel deleted');rr()}})},
  /* assistant */
  'chat-sel':a=>{S.chat=+a.dataset.id;S.convos.find(c=>c.id===S.chat).unread=0;rr()},
  'chat-quick':a=>sendChat(a.dataset.q),
  'chat-esc':()=>{const c=S.convos.find(x=>x.id===S.chat);c.human=true;c.msgs.push({f:'sys',t:'Escalated to a human agent by you'});toast('Chat escalated to human agent');rr()},
  'chat-ai':()=>{const c=S.convos.find(x=>x.id===S.chat);c.human=false;c.msgs.push({f:'sys',t:'Handed back to AI'});toast('AI is handling this chat again');rr()},
- /* sequences */
- 'seq-sel':a=>{if(a.dataset.id&&!a.closest('.sw')){S.seq=+a.dataset.id;rr()}},
- 'seq-toggle':a=>{const s=S.seqs.find(x=>x.id==a.dataset.id);s.active=!s.active;toast(`"${s.name}" ${s.active?'activated':'paused'}`);rr()},
- 'seq-new':()=>modal({title:'New sequence',body:F('Sequence name','n','','text','placeholder="e.g. Win-back campaign"')+SEL('Starting trigger','t',['Customer subscribes','Cart abandoned','Order placed','Order delivered','No purchase in 30 days']),submit:'Create',onSubmit:d=>{const s={id:Date.now(),name:d.n,active:false,sent:0,conv:'—',rev:0,nodes:[{t:'trigger',l:d.t,d:'Starting point'}]};S.seqs.push(s);S.seq=s.id;toast('Sequence created — add your first step');rr()}}),
- 'seq-del':()=>{const q=S.seqs.find(s=>s.id===S.seq);modal({title:'Delete sequence?',body:`<p class="mu">"${esc(q.name)}" will be permanently removed.</p>`,submit:'Delete',onSubmit:()=>{if(S.seqs.length<2){toast('You need at least one sequence',1);return false}S.seqs=S.seqs.filter(s=>s.id!==q.id);S.seq=S.seqs[0].id;toast('Sequence deleted');rr()}})},
- 'node-add':a=>{const i=+a.dataset.i;modal({title:'Add step',body:SEL('Step type','t',['message','delay','condition','action'].map(x=>x)).replace(/<option>(\w+)<\/option>/g,(m,x)=>`<option value="${x}">${{message:'✉ Send message',delay:'⏱ Wait / delay',condition:'⑂ Condition',action:'✦ Action (tag, flag…)'}[x]}</option>`)+F('Title','l','','text','placeholder="e.g. Send discount code"')+F('Details','d','','text','placeholder="e.g. 15% off, valid 48 hours"'),submit:'Add step',onSubmit:d=>{S.seqs.find(s=>s.id===S.seq).nodes.splice(i,0,{t:d.t,l:d.l,d:d.d});toast('Step added');rr()}})},
- 'node-edit':a=>{const q=S.seqs.find(s=>s.id===S.seq),n=q.nodes[+a.dataset.i];modal({title:'Edit step',body:F('Title','l',n.l)+F('Details','d',n.d),onSubmit:d=>{n.l=d.l;n.d=d.d;toast('Step updated');rr()}})},
- 'node-del':a=>{S.seqs.find(s=>s.id===S.seq).nodes.splice(+a.dataset.i,1);toast('Step removed');rr()},
- 'seq-test':a=>{const q=S.seqs.find(s=>s.id===S.seq);a.disabled=true;q.nodes.forEach((n,i)=>{setTimeout(()=>{$$('.node').forEach(x=>x.classList.remove('run'));const e=$('#nd'+i);e&&e.classList.add('run')},i*650)});setTimeout(()=>{$$('.node').forEach(x=>x.classList.remove('run'));a.disabled=false;toast(`Test run complete: ${q.nodes.length} steps, 0 errors`)},q.nodes.length*650)},
  /* import */
  'imp-sample':()=>{dl('nexora-sample-expenses.csv','date,category,amount,description\n2026-12-01,Software,2500,Canva Pro\n2026-12-03,Packaging,8000,Boxes and tape\n2026-12-05,Other,1500,Photoshoot props\n');toast('Sample CSV downloaded — try importing it!')},
  'imp-clear':()=>{S.file=null;rr()},
@@ -637,7 +573,6 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.dd')&&!e.target.closest('[data-a="notif"]')&&!e.target.closest('[data-a="user"]')){$('#nd').classList.remove('show');$('#ud').classList.remove('show')}
   if(e.target.id==='ov'||e.target.id==='dov'){closeAll();return}
   const a=e.target.closest('[data-a]');if(!a)return;
-  if(a.dataset.a==='seq-sel'&&e.target.closest('.sw'))return;
   const fn=A[a.dataset.a];if(fn){if(a.tagName==='A'&&a.getAttribute('href'))return;fn(a,e)}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.in;if(!k)return;
