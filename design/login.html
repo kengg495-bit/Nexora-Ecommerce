@@ -167,6 +167,224 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* ===== v2 visual refresh ===== */
+:root{
+  --ink:#070812;--panel:#0e1021;--panel2:#161a33;--line:#1e2240;--line2:#2d3258;
+  --brand:#9a8bff;--brand2:#5ee6ff;--pink:#ff7eb6;--peach:#ffa26b;--r-lg:18px;
+}
+body{background:
+  radial-gradient(1100px 620px at 78% -12%,rgba(154,139,255,.17),transparent 60%),
+  radial-gradient(900px 520px at -5% 105%,rgba(94,230,255,.09),transparent 60%),
+  radial-gradient(700px 400px at 45% 55%,rgba(255,126,182,.05),transparent 60%),var(--ink);background-attachment:fixed}
+.nav{background:rgba(7,8,18,.72);backdrop-filter:blur(12px)}
+.top{background:linear-gradient(rgba(7,8,18,.94) 70%,transparent)}
+.panel,.tile{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 50%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.22)}
+.nl.on{background:linear-gradient(90deg,rgba(154,139,255,.2),rgba(154,139,255,.03));box-shadow:inset 2px 0 0 var(--brand)}
+.nl svg{color:var(--nc,currentColor)}
+.nl .new{margin-left:auto;font-size:.62rem;font-weight:600;letter-spacing:.04em;color:#070812;background:linear-gradient(135deg,var(--pink),var(--peach));border-radius:999px;padding:1px 7px}
+.btn.pri{background:linear-gradient(135deg,#a597ff,#6fd9ff);border-color:transparent;color:#070812;box-shadow:0 6px 18px rgba(130,140,255,.25)}
+.btn.pri:hover{filter:brightness(1.08);background:linear-gradient(135deg,#a597ff,#6fd9ff)}
+.rail{background:linear-gradient(180deg,rgba(154,139,255,.08),transparent 35%),rgba(7,8,18,.8);backdrop-filter:blur(12px)}
+.kpi b{font-size:1.6rem}
+.sec-title{font-size:1.02rem;font-weight:600;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.sec-title .mu{font-weight:400;font-size:.8rem}
+.mini{font-size:.76rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:.76rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(61,220,151,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(61,220,151,0)}}
+.sheet-ov{position:fixed;inset:0;background:rgba(3,4,10,.75);backdrop-filter:blur(6px);display:none;place-items:center;z-index:95;padding:20px}
+.sheet-ov.on{display:grid}
+.sheet{width:min(920px,100%);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:22px;background:var(--panel);padding:24px;position:relative;animation:drop .25s ease-out}
+.sheet .x{position:absolute;top:14px;right:14px}
+.sheet h3{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+
+/* ===== AI cards, easy to read ===== */
+.ai-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.7rem;color:var(--muted)}
+.ai-legend span{display:inline-flex;align-items:center;gap:5px}
+.ai-legend i{width:8px;height:8px;border-radius:50%}
+.team-row{display:flex;gap:6px;padding:12px 20px 0;overflow-x:auto}
+.ag-btn{position:relative;flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line2);background:color-mix(in srgb,var(--ag) 16%,var(--panel));color:var(--ag);cursor:pointer}
+.ag-btn.on{outline:2px solid var(--ag);outline-offset:1px}
+.ag-btn .live{position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;background:var(--good);border:2px solid var(--ink)}
+.ag-btn .live.busy{background:var(--brand2);animation:blink .8s infinite}
+.ai{position:relative;padding:12px 12px 12px 14px;overflow:hidden}
+.ai::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ag,var(--brand))}
+.ai-head{display:flex;align-items:center;gap:9px}
+.ag-av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ag) 18%,transparent);color:var(--ag)}
+.ag-av svg[aria-hidden]{width:15px;height:15px}
+.ai-head b{font-size:.8rem;font-weight:600;display:block;line-height:1.2}
+.ai-head small{font-size:.68rem;color:var(--dim)}
+.mode{margin-left:auto;font-size:.66rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.mode.done{color:var(--good);background:rgba(61,220,151,.1)}
+.mode.wait{color:#cfc6ff;background:rgba(154,139,255,.18)}
+.mode.run{color:var(--brand2);background:rgba(94,230,255,.1)}
+.mode.fyi{color:var(--muted);background:rgba(255,255,255,.05)}
+.ai p{font-size:.86rem}
+.steps{display:flex;gap:4px;margin-top:9px}
+.steps span{flex:1;font-size:.64rem;color:var(--dim);padding-top:6px;border-top:2px solid var(--line2)}
+.steps span.on{color:var(--brand2);border-color:var(--brand2)}
+.ai details{margin-top:6px}
+.ai summary{font-size:.74rem;color:var(--muted);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px}
+.ai summary::-webkit-details-marker{display:none}
+.ai summary::before{content:'＋';font-size:.7rem}
+.ai details[open] summary::before{content:'－'}
+.ai details .why{margin-top:4px}
+.impact{display:inline-flex;margin-top:8px;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(61,220,151,.1);color:var(--good)}
+.impact.warn{background:rgba(255,181,71,.1);color:var(--cod)}
+.ai-foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.7rem;color:var(--dim)}
+.ai-foot button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.7rem;text-decoration:underline;padding:0}
+.ai.wait{border-color:rgba(154,139,255,.5);background:linear-gradient(160deg,rgba(154,139,255,.12),var(--panel) 65%)}
+
+/* ===== today strip ===== */
+.today-strip{display:grid;grid-template-columns:1.05fr 1.2fr 1fr;gap:16px;margin:4px 0 22px}
+.greet h2{font-size:1.35rem;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.greet h2 em{font-style:normal;background:linear-gradient(90deg,var(--good),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring{--p:70;width:84px;height:84px;border-radius:50%;flex:none;background:conic-gradient(var(--good) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
+.ring::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;z-index:1;font-size:1.05rem;font-weight:600}
+.wins{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.win{font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);color:var(--text)}
+.agents-now{display:flex;flex-direction:column;gap:7px}
+.an{display:flex;align-items:center;gap:9px;font-size:.8rem}
+.an .ag-av{width:24px;height:24px;border-radius:8px}
+
+.an i{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+.an i.busy{background:var(--brand2);animation:blink .8s infinite}
+.phone{border-radius:22px;border:1px solid var(--line2);background:#0a0b16;padding:12px;position:relative}
+.phone .ph-top{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin-bottom:8px}
+.phone .ph-top .mark{width:22px;height:22px;font-size:.66rem;border-radius:7px}
+.bubble{background:#1b1f3a;border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:.78rem;line-height:1.45}
+.bubble b{font-weight:600}
+.bubble .g{color:var(--good)}.bubble .w{color:var(--cod)}
+
+/* ===== product art and video clip ===== */
+.art{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden}
+.art svg{display:block;width:100%;height:100%}
+.clip{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;cursor:pointer;isolation:isolate}
+.clip .stage{position:absolute;inset:0}
+.clip .stage svg{width:100%;height:100%;display:block;animation:kb 9s ease-in-out infinite alternate}
+@keyframes kb{0%{transform:scale(1.05) translateY(0)}50%{transform:scale(1.18) translateY(-3%)}100%{transform:scale(1.1) translateY(2%) rotate(-1.5deg)}}
+.clip .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 25%,transparent 55%,rgba(0,0,0,.7))}
+.clip .who{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;gap:6px;font-size:.68rem;color:#fff}
+.clip .who i{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--peach))}
+.clip .cap{position:absolute;left:10px;right:10px;bottom:34px;color:#fff;font-weight:600;font-size:.82rem;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.clip .cap span{position:absolute;bottom:0;left:0;right:0;opacity:0;animation:cap 9s infinite}
+.clip .cap span:nth-child(2){animation-delay:3s}.clip .cap span:nth-child(3){animation-delay:6s}
+@keyframes cap{0%,2%{opacity:0;transform:translateY(6px)}5%,30%{opacity:1;transform:none}33%,100%{opacity:0}}
+.clip .meta{position:absolute;left:10px;right:10px;bottom:12px;display:flex;justify-content:space-between;font-size:.66rem;color:rgba(255,255,255,.85)}
+.clip .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
+.clip .prog i{display:block;height:100%;width:0;background:#fff;animation:prog 9s linear infinite}
+@keyframes prog{to{width:100%}}
+.clip .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.clip .play b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;font-size:1.2rem}
+.clip.paused *{animation-play-state:paused!important}
+.clip.paused .play,.clip:hover .play{opacity:1}
+.clip .tag{position:absolute;top:36px;left:10px;font-size:.6rem;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:2px 6px}
+
+/* ===== trend radar ===== */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.how div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.how b{display:block;color:var(--text);font-weight:600;font-size:.84rem}
+.how .ag-av{width:30px;height:30px}
+.feature{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tcard{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.tcard .pic{position:relative;cursor:pointer}
+.tcard .pic .art{border-radius:0;aspect-ratio:4/3}
+.tcard .pic .watch{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:600;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px}
+.tcard .pic .sig{position:absolute;left:10px;top:10px}
+.tcard .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tcard h4{font-size:.92rem;font-weight:600}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm div{font-size:.7rem;color:var(--muted)}
+.tm b{display:block;font-size:.95rem;color:var(--text);font-weight:600}
+.comp{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--muted)}
+.comp .bar{flex:1;height:5px}
+.sig-chip{font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:999px;color:#070812}
+.sig-strong{background:linear-gradient(135deg,#3ddc97,#5ee6ff)}
+.sig-good{background:#9a8bff}
+.sig-season{background:linear-gradient(135deg,#ff7eb6,#ffa26b)}
+.sig-crowd{background:#ffb547}
+.sig-avoid{background:#ff6b81}
+.breakdown .pl{font-size:.84rem;padding:7px 0}
+.sources{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== calendar ===== */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:.68rem;color:var(--dim);text-align:center}
+.cal .d{min-height:78px;border:1px solid var(--line);border-radius:10px;padding:5px;font-size:.66rem;background:rgba(255,255,255,.015);display:flex;flex-direction:column;gap:3px}
+.cal .d.today{border-color:var(--brand)}
+.cal .d.low{background:rgba(255,107,129,.07);border-color:rgba(255,107,129,.4)}
+.cal .d.blank{border:0;background:none}
+.cal .d>span{color:var(--muted)}
+.cal .ev{border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .in{background:rgba(61,220,151,.13);color:var(--good)}
+.cal .out{background:rgba(255,107,129,.12);color:#ff9aab}
+
+/* ===== sale planner ===== */
+.slider{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:12px 0}
+.slider label{font-size:.82rem}
+.slider output{font-weight:600;font-size:.86rem}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--brand)}
+.verdict{padding:16px;border-radius:14px;font-size:.92rem;line-height:1.5}
+.verdict.ok{background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.3)}
+.verdict.bad{background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.35)}
+.verdict.warn{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35)}
+
+/* ===== live console ===== */
+.live{display:grid;grid-template-columns:240px 1fr 260px;gap:14px}
+.live-stage{border-radius:18px;overflow:hidden;position:relative;background:#000;min-height:360px}
+.live-stage .clip{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.live-badge{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:6px}
+.live-badge span{font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+.live-badge .rec{background:#ff3b5c}
+.comments{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:5px;max-height:60%;overflow:hidden;justify-content:flex-end}
+.cm{font-size:.76rem;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);padding:5px 9px;border-radius:10px;width:max-content;max-width:100%;animation:drop .25s ease-out}
+.cm.order{background:rgba(61,220,151,.35);outline:1px solid rgba(61,220,151,.7)}
+.cm b{font-weight:600;margin-right:4px}
+.qitem{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.qitem.on{border-color:var(--brand);background:rgba(154,139,255,.08)}
+.qitem .art{width:44px;height:44px;border-radius:10px;flex:none}
+.qitem b{font-size:.8rem;font-weight:600;display:block}
+.qitem small{font-size:.7rem;color:var(--muted)}
+.cue{padding:12px;border-radius:14px;background:linear-gradient(160deg,rgba(154,139,255,.14),transparent);border:1px solid rgba(154,139,255,.35);font-size:.86rem;line-height:1.5}
+.lstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.lstat div{padding:9px;border-radius:12px;background:rgba(255,255,255,.04);font-size:.68rem;color:var(--muted)}
+.lstat b{display:block;font-size:1.1rem;color:var(--text);font-weight:600}
+
+/* ===== charts ===== */
+.chart svg{width:100%;height:auto;display:block}
+.bench{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:.82rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.bench:last-child{border:0}
+.bench .track{position:relative;height:8px;border-radius:999px;background:var(--line)}
+.bench .you{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;border:3px solid var(--panel);transform:translateX(-50%)}
+.bench .avg{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--muted)}
+.sync{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.84rem}
+.sync:last-child{border:0}
+.uptime{display:flex;gap:2px;flex:1;max-width:260px}
+.uptime i{flex:1;height:22px;border-radius:2px;background:var(--good);opacity:.75}
+.uptime i.w{background:var(--cod)}
+.uptime i.b{background:var(--bad)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:120}
+.confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+
+@media (max-width:1280px){.today-strip{grid-template-columns:1fr 1fr}.today-strip>:last-child{grid-column:1/-1}.live{grid-template-columns:200px 1fr}.live>:last-child{grid-column:1/-1}}
+@media (max-width:980px){.feature{grid-template-columns:1fr}.feature .clip{max-width:240px}.how{grid-template-columns:1fr}}
+@media (max-width:760px){.today-strip{grid-template-columns:1fr}.live{grid-template-columns:1fr}.cal .d{min-height:54px}.cal .ev{display:none}.bench{grid-template-columns:110px 1fr 54px}}
+.steps .s2{animation:lit .1s .5s forwards}.steps .s3{animation:lit .1s 1s forwards}
+@keyframes lit{to{color:var(--brand2);border-color:var(--brand2)}}
+.sale-grid{display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr);align-items:start}
+@media (max-width:980px){.sale-grid{grid-template-columns:1fr}}
+.feed>.ai{flex:none}
+.greet h2{font-size:1.25rem}
+.greet .ring{width:72px;height:72px}
+.an .st{color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an b{white-space:nowrap}
+.today-strip>*{min-width:0}
+.greet h2{font-size:1.12rem}
+
 .auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
 .pitch{padding:48px 56px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:radial-gradient(800px 500px at 0% 100%,rgba(139,123,255,.12),transparent 60%),var(--ink)}
 .pitch h1{font-size:clamp(2rem,4vw,3.2rem);font-weight:600;letter-spacing:-.035em;line-height:1.08;margin:auto 0 18px;max-width:14ch}
@@ -194,13 +412,28 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
 .roles a:hover{border-color:var(--brand)}
 .roles b{font-weight:500;display:block}.roles small{color:var(--muted);font-size:.78rem}
 .divider{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:.78rem;margin:18px 0 4px}.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.type{position:relative;display:block;margin:0!important;color:var(--text)!important;font-size:.86rem!important}
+.type input{position:absolute;opacity:0;pointer-events:none}
+.type .tb{display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid var(--line2);border-radius:14px;cursor:pointer;height:100%;background:var(--panel);transition:border-color .15s,background .15s}
+.type .tb:hover{border-color:var(--bc)}
+.type input:checked+.tb{border-color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc);background:color-mix(in srgb,var(--bc) 10%,var(--panel))}
+.type input:focus-visible+.tb{outline:2px solid var(--bc);outline-offset:2px}
+.type b{font-weight:600}.type small{color:var(--muted);font-size:.75rem;line-height:1.35}
+.bicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--bc);background:color-mix(in srgb,var(--bc) 16%,transparent)}
+.tag-live{font-size:.66rem;font-weight:600;color:var(--good)}.tag-soon{font-size:.66rem;font-weight:600;color:var(--muted)}
+.typechips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.typechips span{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.typechips span.on{color:var(--text);border-color:rgba(61,220,151,.45)}
+.typechips i{width:7px;height:7px;border-radius:50%}
+.roles a .chip{margin-left:auto}
 @media (max-width:900px){.auth{grid-template-columns:1fr}.pitch{border-right:0;border-bottom:1px solid var(--line);padding:32px 24px}.pitch h1{margin-top:24px}.fine{display:none}}
 </style>
 </head>
 <body>
 <div class="auth">
   <section class="pitch">
-    <div class="brand"><span class="mark">N</span><div>Nexora<small>For Philippine online sellers</small></div></div>
+    <div class="brand"><span class="mark">N</span><div>Nexora<small>The business system for Filipino owners</small></div></div>
     <h1>See what your store <span>really keeps.</span></h1>
     <p class="lead">Orders, COD remittances, ads and returns from every channel in one place, with profit you can trust and an AI that does the routine work.</p>
     <div class="preview" aria-hidden="true">
@@ -209,6 +442,7 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
       <div class="flow"><i style="flex:45;background:#4b5170"></i><i style="flex:24;background:var(--brand)"></i><i style="flex:15;background:var(--brand2)"></i><i style="flex:11;background:#5d6a8f"></i><i style="flex:8;background:var(--bad)"></i><i style="flex:34;background:var(--good)"></i></div>
       <small>Product costs · Ads · Shipping and COD · Fees · Returns · Profit</small>
     </div>
+    <div class="typechips"><span class="on"><i style="background:var(--good)"></i>E-commerce · available now</span><span><i style="background:#5ee6ff"></i>Logistics · soon</span><span><i style="background:#ff7eb6"></i>Clinics · soon</span><span><i style="background:#ffb547"></i>Real estate · soon</span></div>
     <p class="fine">Mockup with sample data. No real account is created.</p>
   </section>
 
@@ -227,19 +461,24 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
         <button type="button" class="btn" style="width:100%;justify-content:center" onclick="toast('Google sign-in is not part of this mockup')">Continue with Google</button>
       </form>
 
-      <!-- ROLE PICK (after login) -->
+      <!-- BUSINESS PICK (after login) -->
       <div id="pickrole" hidden>
-        <h2>Open which workspace?</h2><p class="mu">In the real app this depends on your role. For the mockup, pick one.</p>
+        <h2>Choose a business</h2><p class="mu">You own 2 businesses. Pick one to open.</p>
         <div class="roles">
-          <a href="admin.html"><span class="avatar">KR</span><div><b>Owner or admin</b><small>Profit, ads, products, team and decisions</small></div></a>
-          <a href="staff.html"><span class="avatar" style="background:linear-gradient(140deg,#6ee7c8,#4de0ff)">MS</span><div><b>Staff</b><small>Orders, shipments, inventory and customer chats</small></div></a>
-          <a href="platform.html"><span class="avatar" style="background:linear-gradient(140deg,#ffb547,#ff6b81)">JP</span><div><b>Nexora team</b><small>Clients, plans, support and system health</small></div></a>
+          <a href="admin.html"><span class="bicon" style="--bc:#9a8bff" data-ic="cart"></span><div><b>Luna Beauty PH</b><small>E-commerce · Growth plan · 3 team members</small></div><span class="chip v">Open</span></a>
+          <a href="#" data-soon="Clinic"><span class="bicon" style="--bc:#ff7eb6" data-ic="plus"></span><div><b>Luna Skin Clinic</b><small>Clinic · on the waitlist</small></div><span class="chip">Coming soon</span></a>
+        </div>
+        <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:10px" onclick="addBiz()">+ Add another business</button>
+        <div class="divider">mockup shortcuts</div>
+        <div class="roles">
+          <a href="staff.html"><span class="avatar" style="background:linear-gradient(140deg,#6ee7c8,#4de0ff)">MS</span><div><b>Log in as staff</b><small>Orders, shipments, inventory and customer chats</small></div></a>
+          <a href="platform.html"><span class="avatar" style="background:linear-gradient(140deg,#ffb547,#ff6b81)">JP</span><div><b>Nexora team</b><small>Owners, clients, plans, support and system health</small></div></a>
         </div>
       </div>
 
       <!-- SIGNUP -->
       <form id="signup" hidden>
-        <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
         <div data-step="1">
           <h2>Create your account</h2><p class="mu">Free for 14 days. No card needed.</p>
           <label for="sn">Your name</label><input class="inp" id="sn" name="name" required>
@@ -248,7 +487,21 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
           <button class="btn pri" type="button" data-next="2">Continue</button>
         </div>
         <div data-step="2" hidden>
-          <h2>Tell us about your business</h2><p class="mu">We use this to set up your dashboard.</p>
+          <h2>What kind of business?</h2><p class="mu">Nexora sets up your dashboard for your type of business. You can add more businesses later.</p>
+          <div class="types">${TYPES}</div>
+          <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-next="1" style="margin-top:18px" id="back1">Back</button><button class="btn pri" type="button" onclick="pickType()" style="flex:1">Continue</button></div>
+        </div>
+        <div data-step="w" hidden>
+          <h2 id="w-title"></h2><p class="mu">We are building it now. Join the waitlist and we will set it up with you first, with an early-bird price.</p>
+          <label for="wb">Business name</label><input class="inp" id="wb" placeholder="e.g. Lim Dental Care">
+          <label for="wc">City</label><input class="inp" id="wc" placeholder="e.g. Quezon City">
+          <label>What do you need most? Pick all that apply.</label>
+          <div class="pick" id="wneeds"></div>
+          <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-next="2" style="margin-top:18px">Back</button><button class="btn pri" type="button" onclick="joinWait()" style="flex:1" id="wjoin">Join the waitlist</button></div>
+          <div class="rec" id="wdone" hidden></div>
+        </div>
+        <div data-step="3" hidden>
+          <h2>Tell us about your online store</h2><p class="mu">We use this to set up your dashboard.</p>
           <label for="sb">Business name</label><input class="inp" id="sb" name="biz" required placeholder="e.g. Luna Beauty PH">
           <label>What do you sell?</label>
           <select class="inp" name="cat"><option>Beauty and skincare</option><option>Fashion and accessories</option><option>Car accessories</option><option>Gadgets and electronics</option><option>Home and living</option><option>Food and snacks</option><option>Other</option></select>
@@ -257,11 +510,11 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
           <label>Orders per month</label>
           <div class="pick" id="vol">${VOLUMES}</div>
           <div class="rec" id="rec"></div>
-          <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-next="1" style="margin-top:18px">Back</button><button class="btn pri" type="button" data-next="3" style="flex:1">Create business</button></div>
+          <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-next="2" style="margin-top:18px">Back</button><button class="btn pri" type="button" data-next="4" style="flex:1">Create business</button></div>
         </div>
-        <div data-step="3" hidden>
+        <div data-step="4" hidden>
           <h2>You're all set</h2><p class="mu" id="done-text"></p>
-          <div class="check"><span class="good">✓</span><div>Business account created<small>You are the owner</small></div></div>
+          <div class="check"><span class="good">✓</span><div>E-commerce business created<small>You are the owner</small></div></div>
           <div class="check"><span class="good">✓</span><div>14-day trial started<small id="done-plan"></small></div></div>
           <div class="check"><span class="mu">→</span><div>Next: upload your first orders CSV<small>or connect a store in Integrations</small></div></div>
           <a class="btn pri" href="admin.html">Open my dashboard</a>
@@ -388,26 +641,52 @@ setInterval(() => AI.render(), 60000);
 document.addEventListener('click', e => { const w = e.target.closest('.switch'); if (!w) return; const on = w.classList.toggle('on'); w.setAttribute('aria-pressed', on); if (w.dataset.toast) toast(`${w.dataset.toast} ${on ? 'on' : 'off'}`); });
 document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { location.href = 'login.html'; } }); });
 
+Object.assign(ICONS, { cart: '<path d="M3 4h2l2.4 11h10.8L21 7H6.2"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', plus: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>' });
+const BTYPES = [
+  ['ecom', 'E-commerce', 'Shopee, TikTok Shop, Lazada and social selling', '#9a8bff', 'cart', 1],
+  ['logi', 'Logistics', 'Couriers, delivery fleets and trucking', '#5ee6ff', 'truck', 0],
+  ['clinic', 'Clinic', 'Dental, medical and aesthetic clinics', '#ff7eb6', 'plus', 0],
+  ['realty', 'Real estate', 'Brokers, agents and property managers', '#ffb547', 'building', 0]
+];
+const NEEDS = { logi: ['Track deliveries', 'Riders and drivers', 'COD remittance', 'Billing clients'], clinic: ['Appointments', 'Patient records', 'Billing and HMO', 'Reminders by SMS or Messenger'], realty: ['Leads from Facebook', 'Property listings', 'Commissions', 'Payment schedules'] };
 const CHS = ['TikTok Shop', 'Shopee', 'Lazada', 'Facebook', 'Instagram', 'Own website'];
 const VOL = [['Under 300', 'Starter', 1499], ['300 to 1,500', 'Growth', 3999], ['1,500 to 5,000', 'Professional', 7999], ['Over 5,000', 'Enterprise', 0]];
 document.body.innerHTML = document.body.innerHTML
   .replace('${CHANNELS}', CHS.map((c, i) => `<input type="checkbox" id="c${i}" name="ch" value="${c}" ${i < 2 ? 'checked' : ''}><label for="c${i}">${c}</label>`).join(''))
+  .replace('${TYPES}', BTYPES.map((t, i) => `<label class="type" style="--bc:${t[3]}"><input type="radio" name="btype" value="${t[0]}" ${i === 0 ? 'checked' : ''}><span class="tb"><span class="bicon" data-ic="${t[4]}"></span><b>${t[1]}</b><small>${t[2]}</small><span class="${t[5] ? 'tag-live' : 'tag-soon'}">${t[5] ? 'Available now' : 'Coming soon · join waitlist'}</span></span></label>`).join(''))
   .replace('${VOLUMES}', VOL.map((v, i) => `<input type="radio" id="v${i}" name="vol" value="${i}" ${i === 1 ? 'checked' : ''}><label for="v${i}">${v[0]}</label>`).join(''));
 function rec() { const v = VOL[+($('#signup [name=vol]:checked') || {}).value || 0]; $('#rec').innerHTML = v[2] ? `Suggested plan: <b>${v[1]}</b> · ${peso(v[2])} a month after your trial. You can change it anytime.` : 'Suggested: <b>Enterprise</b>. We will contact you to set up custom limits.'; return v; }
 document.addEventListener('change', e => { if (e.target.name === 'vol') rec(); });
 $$('[data-mode]').forEach(b => b.onclick = () => { const s = b.dataset.mode === 'signup'; $$('[data-mode]').forEach(x => x.classList.toggle('on', x === b)); $('#login').hidden = s; $('#signup').hidden = !s; $('#pickrole').hidden = true; });
 $('#login').onsubmit = e => { e.preventDefault(); $('#login').hidden = true; $('#pickrole').hidden = false; toast('Logged in'); };
-function step(n) {
+let added = false;
+function step(n, force) {
   const cur = $$('[data-step]').find(x => !x.hidden);
-  if (n > +cur.dataset.step) { const bad = $$('input[required]', cur).find(i => !i.checkValidity()); if (bad) { bad.reportValidity(); return; } }
+  const order = { 1: 1, 2: 2, w: 3, 3: 3, 4: 4 };
+  if (!force && order[n] > order[cur.dataset.step]) { const bad = $$('input[required]', cur).find(i => !i.checkValidity()); if (bad) { bad.reportValidity(); return; } }
   $$('[data-step]').forEach(x => x.hidden = x.dataset.step != n);
-  $$('.steps i').forEach((x, i) => x.classList.toggle('on', i < n));
-  if (n == 3) { const v = rec(); $('#done-text').textContent = `${$('#sb').value} is ready. We set up your dashboard for ${$$('[name=ch]:checked').map(x => x.value).join(', ') || 'your channels'}.`; $('#done-plan').textContent = v[2] ? `Then ${v[1]} at ${peso(v[2])} a month` : 'We will contact you about Enterprise'; }
-  const f = $('[data-step="' + n + '"] input'); f && f.focus();
+  $$('.steps i').forEach((x, i) => x.classList.toggle('on', i < order[n]));
+  if (n == 4) { const v = rec(); $('#done-text').textContent = `${$('#sb').value} is ready. We set up your dashboard for ${$$('[name=ch]:checked').map(x => x.value).join(', ') || 'your channels'}.`; $('#done-plan').textContent = v[2] ? `Then ${v[1]} at ${peso(v[2])} a month` : 'We will contact you about Enterprise'; }
+  const f = $('[data-step="' + n + '"] input:not([type=radio]):not([type=checkbox])'); f && f.focus();
 }
+function pickType() {
+  const t = BTYPES.find(x => x[0] === $('[name=btype]:checked').value);
+  if (t[5]) return step(3);
+  $('#w-title').textContent = `Nexora for ${({ logi: 'logistics', clinic: 'clinics', realty: 'real estate' })[t[0]]} is coming soon`;
+  $('#wneeds').innerHTML = NEEDS[t[0]].map((n, i) => `<input type="checkbox" id="wn${i}" value="${n}"><label for="wn${i}">${n}</label>`).join('');
+  $('#wdone').hidden = true; $('#wjoin').disabled = false; step('w');
+}
+function joinWait() {
+  const t = BTYPES.find(x => x[0] === $('[name=btype]:checked').value), name = $('#wb').value || 'Your business';
+  $('#wdone').hidden = false; $('#wjoin').disabled = true;
+  $('#wdone').innerHTML = `<b>${esc(name)} is on the ${t[1]} waitlist.</b> We will email you when it opens. If you also sell online, you can set up an e-commerce business now.<div class="row" style="margin-top:10px"><button type="button" class="btn sm" onclick="document.querySelector('[name=btype]').checked=true;step(3)">Set up e-commerce too</button></div>`;
+  toast(`Added to the ${t[1]} waitlist`);
+}
+function addBiz() { $$('[data-mode]')[1].click(); step(2, true); $('#back1').style.display = 'none'; toast('Add a business to your account'); }
+document.addEventListener('click', e => { const s = e.target.closest('[data-soon]'); if (s) { e.preventDefault(); toast(`Nexora for ${s.dataset.soon.toLowerCase()} is coming soon. You are on the waitlist.`); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) step(+b.dataset.next); });
 $('#signup').onsubmit = e => e.preventDefault();
-rec();
+rec(); paintIcons();
 </script>
 </body>
 </html>
