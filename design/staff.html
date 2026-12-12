@@ -167,6 +167,224 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* ===== v2 visual refresh ===== */
+:root{
+  --ink:#070812;--panel:#0e1021;--panel2:#161a33;--line:#1e2240;--line2:#2d3258;
+  --brand:#9a8bff;--brand2:#5ee6ff;--pink:#ff7eb6;--peach:#ffa26b;--r-lg:18px;
+}
+body{background:
+  radial-gradient(1100px 620px at 78% -12%,rgba(154,139,255,.17),transparent 60%),
+  radial-gradient(900px 520px at -5% 105%,rgba(94,230,255,.09),transparent 60%),
+  radial-gradient(700px 400px at 45% 55%,rgba(255,126,182,.05),transparent 60%),var(--ink);background-attachment:fixed}
+.nav{background:rgba(7,8,18,.72);backdrop-filter:blur(12px)}
+.top{background:linear-gradient(rgba(7,8,18,.94) 70%,transparent)}
+.panel,.tile{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 50%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.22)}
+.nl.on{background:linear-gradient(90deg,rgba(154,139,255,.2),rgba(154,139,255,.03));box-shadow:inset 2px 0 0 var(--brand)}
+.nl svg{color:var(--nc,currentColor)}
+.nl .new{margin-left:auto;font-size:.62rem;font-weight:600;letter-spacing:.04em;color:#070812;background:linear-gradient(135deg,var(--pink),var(--peach));border-radius:999px;padding:1px 7px}
+.btn.pri{background:linear-gradient(135deg,#a597ff,#6fd9ff);border-color:transparent;color:#070812;box-shadow:0 6px 18px rgba(130,140,255,.25)}
+.btn.pri:hover{filter:brightness(1.08);background:linear-gradient(135deg,#a597ff,#6fd9ff)}
+.rail{background:linear-gradient(180deg,rgba(154,139,255,.08),transparent 35%),rgba(7,8,18,.8);backdrop-filter:blur(12px)}
+.kpi b{font-size:1.6rem}
+.sec-title{font-size:1.02rem;font-weight:600;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.sec-title .mu{font-weight:400;font-size:.8rem}
+.mini{font-size:.76rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:.76rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(61,220,151,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(61,220,151,0)}}
+.sheet-ov{position:fixed;inset:0;background:rgba(3,4,10,.75);backdrop-filter:blur(6px);display:none;place-items:center;z-index:95;padding:20px}
+.sheet-ov.on{display:grid}
+.sheet{width:min(920px,100%);max-height:92vh;overflow:auto;border:1px solid var(--line2);border-radius:22px;background:var(--panel);padding:24px;position:relative;animation:drop .25s ease-out}
+.sheet .x{position:absolute;top:14px;right:14px}
+.sheet h3{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+
+/* ===== AI cards, easy to read ===== */
+.ai-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.7rem;color:var(--muted)}
+.ai-legend span{display:inline-flex;align-items:center;gap:5px}
+.ai-legend i{width:8px;height:8px;border-radius:50%}
+.team-row{display:flex;gap:6px;padding:12px 20px 0;overflow-x:auto}
+.ag-btn{position:relative;flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line2);background:color-mix(in srgb,var(--ag) 16%,var(--panel));color:var(--ag);cursor:pointer}
+.ag-btn.on{outline:2px solid var(--ag);outline-offset:1px}
+.ag-btn .live{position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;background:var(--good);border:2px solid var(--ink)}
+.ag-btn .live.busy{background:var(--brand2);animation:blink .8s infinite}
+.ai{position:relative;padding:12px 12px 12px 14px;overflow:hidden}
+.ai::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ag,var(--brand))}
+.ai-head{display:flex;align-items:center;gap:9px}
+.ag-av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ag) 18%,transparent);color:var(--ag)}
+.ag-av svg[aria-hidden]{width:15px;height:15px}
+.ai-head b{font-size:.8rem;font-weight:600;display:block;line-height:1.2}
+.ai-head small{font-size:.68rem;color:var(--dim)}
+.mode{margin-left:auto;font-size:.66rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.mode.done{color:var(--good);background:rgba(61,220,151,.1)}
+.mode.wait{color:#cfc6ff;background:rgba(154,139,255,.18)}
+.mode.run{color:var(--brand2);background:rgba(94,230,255,.1)}
+.mode.fyi{color:var(--muted);background:rgba(255,255,255,.05)}
+.ai p{font-size:.86rem}
+.steps{display:flex;gap:4px;margin-top:9px}
+.steps span{flex:1;font-size:.64rem;color:var(--dim);padding-top:6px;border-top:2px solid var(--line2)}
+.steps span.on{color:var(--brand2);border-color:var(--brand2)}
+.ai details{margin-top:6px}
+.ai summary{font-size:.74rem;color:var(--muted);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px}
+.ai summary::-webkit-details-marker{display:none}
+.ai summary::before{content:'＋';font-size:.7rem}
+.ai details[open] summary::before{content:'－'}
+.ai details .why{margin-top:4px}
+.impact{display:inline-flex;margin-top:8px;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(61,220,151,.1);color:var(--good)}
+.impact.warn{background:rgba(255,181,71,.1);color:var(--cod)}
+.ai-foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.7rem;color:var(--dim)}
+.ai-foot button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.7rem;text-decoration:underline;padding:0}
+.ai.wait{border-color:rgba(154,139,255,.5);background:linear-gradient(160deg,rgba(154,139,255,.12),var(--panel) 65%)}
+
+/* ===== today strip ===== */
+.today-strip{display:grid;grid-template-columns:1.05fr 1.2fr 1fr;gap:16px;margin:4px 0 22px}
+.greet h2{font-size:1.35rem;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.greet h2 em{font-style:normal;background:linear-gradient(90deg,var(--good),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring{--p:70;width:84px;height:84px;border-radius:50%;flex:none;background:conic-gradient(var(--good) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
+.ring::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;z-index:1;font-size:1.05rem;font-weight:600}
+.wins{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.win{font-size:.72rem;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);color:var(--text)}
+.agents-now{display:flex;flex-direction:column;gap:7px}
+.an{display:flex;align-items:center;gap:9px;font-size:.8rem}
+.an .ag-av{width:24px;height:24px;border-radius:8px}
+
+.an i{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+.an i.busy{background:var(--brand2);animation:blink .8s infinite}
+.phone{border-radius:22px;border:1px solid var(--line2);background:#0a0b16;padding:12px;position:relative}
+.phone .ph-top{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin-bottom:8px}
+.phone .ph-top .mark{width:22px;height:22px;font-size:.66rem;border-radius:7px}
+.bubble{background:#1b1f3a;border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:.78rem;line-height:1.45}
+.bubble b{font-weight:600}
+.bubble .g{color:var(--good)}.bubble .w{color:var(--cod)}
+
+/* ===== product art and video clip ===== */
+.art{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden}
+.art svg{display:block;width:100%;height:100%}
+.clip{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;cursor:pointer;isolation:isolate}
+.clip .stage{position:absolute;inset:0}
+.clip .stage svg{width:100%;height:100%;display:block;animation:kb 9s ease-in-out infinite alternate}
+@keyframes kb{0%{transform:scale(1.05) translateY(0)}50%{transform:scale(1.18) translateY(-3%)}100%{transform:scale(1.1) translateY(2%) rotate(-1.5deg)}}
+.clip .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 25%,transparent 55%,rgba(0,0,0,.7))}
+.clip .who{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;gap:6px;font-size:.68rem;color:#fff}
+.clip .who i{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--peach))}
+.clip .cap{position:absolute;left:10px;right:10px;bottom:34px;color:#fff;font-weight:600;font-size:.82rem;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.clip .cap span{position:absolute;bottom:0;left:0;right:0;opacity:0;animation:cap 9s infinite}
+.clip .cap span:nth-child(2){animation-delay:3s}.clip .cap span:nth-child(3){animation-delay:6s}
+@keyframes cap{0%,2%{opacity:0;transform:translateY(6px)}5%,30%{opacity:1;transform:none}33%,100%{opacity:0}}
+.clip .meta{position:absolute;left:10px;right:10px;bottom:12px;display:flex;justify-content:space-between;font-size:.66rem;color:rgba(255,255,255,.85)}
+.clip .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
+.clip .prog i{display:block;height:100%;width:0;background:#fff;animation:prog 9s linear infinite}
+@keyframes prog{to{width:100%}}
+.clip .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.clip .play b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;font-size:1.2rem}
+.clip.paused *{animation-play-state:paused!important}
+.clip.paused .play,.clip:hover .play{opacity:1}
+.clip .tag{position:absolute;top:36px;left:10px;font-size:.6rem;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:2px 6px}
+
+/* ===== trend radar ===== */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.how div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.how b{display:block;color:var(--text);font-weight:600;font-size:.84rem}
+.how .ag-av{width:30px;height:30px}
+.feature{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tcard{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.tcard .pic{position:relative;cursor:pointer}
+.tcard .pic .art{border-radius:0;aspect-ratio:4/3}
+.tcard .pic .watch{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:600;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px}
+.tcard .pic .sig{position:absolute;left:10px;top:10px}
+.tcard .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tcard h4{font-size:.92rem;font-weight:600}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm div{font-size:.7rem;color:var(--muted)}
+.tm b{display:block;font-size:.95rem;color:var(--text);font-weight:600}
+.comp{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--muted)}
+.comp .bar{flex:1;height:5px}
+.sig-chip{font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:999px;color:#070812}
+.sig-strong{background:linear-gradient(135deg,#3ddc97,#5ee6ff)}
+.sig-good{background:#9a8bff}
+.sig-season{background:linear-gradient(135deg,#ff7eb6,#ffa26b)}
+.sig-crowd{background:#ffb547}
+.sig-avoid{background:#ff6b81}
+.breakdown .pl{font-size:.84rem;padding:7px 0}
+.sources{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== calendar ===== */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:.68rem;color:var(--dim);text-align:center}
+.cal .d{min-height:78px;border:1px solid var(--line);border-radius:10px;padding:5px;font-size:.66rem;background:rgba(255,255,255,.015);display:flex;flex-direction:column;gap:3px}
+.cal .d.today{border-color:var(--brand)}
+.cal .d.low{background:rgba(255,107,129,.07);border-color:rgba(255,107,129,.4)}
+.cal .d.blank{border:0;background:none}
+.cal .d>span{color:var(--muted)}
+.cal .ev{border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .in{background:rgba(61,220,151,.13);color:var(--good)}
+.cal .out{background:rgba(255,107,129,.12);color:#ff9aab}
+
+/* ===== sale planner ===== */
+.slider{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:12px 0}
+.slider label{font-size:.82rem}
+.slider output{font-weight:600;font-size:.86rem}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--brand)}
+.verdict{padding:16px;border-radius:14px;font-size:.92rem;line-height:1.5}
+.verdict.ok{background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.3)}
+.verdict.bad{background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.35)}
+.verdict.warn{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35)}
+
+/* ===== live console ===== */
+.live{display:grid;grid-template-columns:240px 1fr 260px;gap:14px}
+.live-stage{border-radius:18px;overflow:hidden;position:relative;background:#000;min-height:360px}
+.live-stage .clip{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.live-badge{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:6px}
+.live-badge span{font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+.live-badge .rec{background:#ff3b5c}
+.comments{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:5px;max-height:60%;overflow:hidden;justify-content:flex-end}
+.cm{font-size:.76rem;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);padding:5px 9px;border-radius:10px;width:max-content;max-width:100%;animation:drop .25s ease-out}
+.cm.order{background:rgba(61,220,151,.35);outline:1px solid rgba(61,220,151,.7)}
+.cm b{font-weight:600;margin-right:4px}
+.qitem{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.qitem.on{border-color:var(--brand);background:rgba(154,139,255,.08)}
+.qitem .art{width:44px;height:44px;border-radius:10px;flex:none}
+.qitem b{font-size:.8rem;font-weight:600;display:block}
+.qitem small{font-size:.7rem;color:var(--muted)}
+.cue{padding:12px;border-radius:14px;background:linear-gradient(160deg,rgba(154,139,255,.14),transparent);border:1px solid rgba(154,139,255,.35);font-size:.86rem;line-height:1.5}
+.lstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.lstat div{padding:9px;border-radius:12px;background:rgba(255,255,255,.04);font-size:.68rem;color:var(--muted)}
+.lstat b{display:block;font-size:1.1rem;color:var(--text);font-weight:600}
+
+/* ===== charts ===== */
+.chart svg{width:100%;height:auto;display:block}
+.bench{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:.82rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.bench:last-child{border:0}
+.bench .track{position:relative;height:8px;border-radius:999px;background:var(--line)}
+.bench .you{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;border:3px solid var(--panel);transform:translateX(-50%)}
+.bench .avg{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--muted)}
+.sync{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.84rem}
+.sync:last-child{border:0}
+.uptime{display:flex;gap:2px;flex:1;max-width:260px}
+.uptime i{flex:1;height:22px;border-radius:2px;background:var(--good);opacity:.75}
+.uptime i.w{background:var(--cod)}
+.uptime i.b{background:var(--bad)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:120}
+.confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+
+@media (max-width:1280px){.today-strip{grid-template-columns:1fr 1fr}.today-strip>:last-child{grid-column:1/-1}.live{grid-template-columns:200px 1fr}.live>:last-child{grid-column:1/-1}}
+@media (max-width:980px){.feature{grid-template-columns:1fr}.feature .clip{max-width:240px}.how{grid-template-columns:1fr}}
+@media (max-width:760px){.today-strip{grid-template-columns:1fr}.live{grid-template-columns:1fr}.cal .d{min-height:54px}.cal .ev{display:none}.bench{grid-template-columns:110px 1fr 54px}}
+.steps .s2{animation:lit .1s .5s forwards}.steps .s3{animation:lit .1s 1s forwards}
+@keyframes lit{to{color:var(--brand2);border-color:var(--brand2)}}
+.sale-grid{display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr);align-items:start}
+@media (max-width:980px){.sale-grid{grid-template-columns:1fr}}
+.feed>.ai{flex:none}
+.greet h2{font-size:1.25rem}
+.greet .ring{width:72px;height:72px}
+.an .st{color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an b{white-space:nowrap}
+.today-strip>*{min-width:0}
+.greet h2{font-size:1.12rem}
+
 .today{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
 .today button{text-align:left;padding:14px 16px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--panel);cursor:pointer}
 .today button:hover{border-color:var(--line2)}
@@ -218,16 +436,19 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
 @media (max-width:760px){.inbox{grid-template-columns:1fr;height:auto}.convs{max-height:220px;border-right:0;border-bottom:1px solid var(--line)}.msgs{min-height:320px}}
 </style>
 </head>
-<body>
+<body data-page="staff">
 <div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Nexora</b></div>
 <div class="shell">
   <nav class="nav" aria-label="Main">
     <div class="brand"><span class="mark">N</span><div>Nexora<small>Luna Beauty PH</small></div></div>
-    <button class="nl on" data-go="orders" data-title="Orders" data-ic="orders">Orders<span class="n" id="n-orders"></span></button>
-    <button class="nl" data-go="inbox" data-title="Inbox" data-ic="chat">Inbox<span class="n" id="n-inbox"></span></button>
-    <button class="nl" data-go="shipments" data-title="Shipments" data-ic="truck">Shipments<span class="n" id="n-ship"></span></button>
-    <button class="nl" data-go="inventory" data-title="Inventory" data-ic="box">Inventory</button>
-    <button class="nl" data-go="products" data-title="Product lookup" data-ic="tag">Product lookup</button>
+    <button class="nl on" data-go="orders" data-title="Orders" data-ic="orders" style="--nc:#5ee6ff">Orders<span class="n" id="n-orders"></span></button>
+    <button class="nl" data-go="inbox" data-title="Inbox" data-ic="chat" style="--nc:#ff7eb6">Inbox<span class="n" id="n-inbox"></span></button>
+    <button class="nl" data-go="shipments" data-title="Shipments" data-ic="truck" style="--nc:#6fb6ff">Shipments<span class="n" id="n-ship"></span></button>
+    <button class="nl" data-go="inventory" data-title="Inventory" data-ic="box" style="--nc:#ffb547">Inventory</button>
+    <button class="nl" data-go="products" data-title="Product lookup" data-ic="tag" style="--nc:#3ddc97">Product lookup</button>
+    <div class="nav-sec">Grow with the team</div>
+    <button class="nl" data-go="live" data-title="Live selling" data-ic="live" style="--nc:#ff5a7a">Live selling<span class="new">NEW</span></button>
+    <button class="nl" data-go="radar" data-title="Trend Radar" data-ic="radar" style="--nc:#c08bff">Trend Radar<span class="new">NEW</span></button>
     <div class="nav-sec">Daily tools</div>
     <button class="nl" onclick="toast('Opens the CSV upload used by your admin')" data-ic="upload">Upload courier file</button>
     <div class="nav-foot"><span class="avatar" style="background:linear-gradient(140deg,#6ee7c8,#4de0ff)">MS</span><div><b>Maria Santos</b><small>Staff · on shift</small></div></div>
@@ -235,13 +456,14 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
 
   <main class="main">
     <header class="top">
-      <div><h1 id="page-title">Orders</h1><div class="sub">Thursday, Dec 12 · shift 8:00 AM to 5:00 PM</div></div>
+      <div><h1 id="page-title">Orders</h1><div class="sub">Saturday, Dec 12 · shift 8:00 AM to 5:00 PM</div></div>
       <div class="spacer"></div>
       <label class="search" data-ic="search"><input placeholder="Order number, name or phone" aria-label="Search"></label>
     </header>
 
     <!-- ORDERS -->
     <section class="view on" id="v-orders">
+      <div class="today-strip" id="shift"></div>
       <div class="today" id="today"></div>
       <div class="board" id="board"></div>
     </section>
@@ -273,6 +495,15 @@ button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.
     <section class="view" id="v-products">
       <label class="search" style="width:100%;max-width:420px;margin-bottom:14px" data-ic="search"><input id="pq" placeholder="Type a product name" aria-label="Find a product"></label>
       <div class="tiles" id="plook"></div>
+    </section>
+
+    <!-- TREND RADAR -->
+    <section class="view" id="v-radar"><div id="radar"></div></section>
+
+    <!-- LIVE SELLING -->
+    <section class="view" id="v-live">
+      <div class="panel" style="margin-bottom:16px"><div class="row" style="gap:14px;flex-wrap:wrap"><b style="font-weight:600">Tonight, 8 PM on TikTok</b><span class="mu" style="font-size:.86rem">You host. The Live Assistant reads comments, catches orders and tells you what to say.</span><div class="spacer"></div><span class="chip v">Stock synced</span></div></div>
+      <div class="panel"><div class="panel-h"><h2>Live console</h2><span class="mu">practice mode · press Start live</span></div><div id="live-console"></div></div>
     </section>
   </main>
 
@@ -402,6 +633,272 @@ document.addEventListener('click', e => {
 setInterval(() => AI.render(), 60000);
 document.addEventListener('click', e => { const w = e.target.closest('.switch'); if (!w) return; const on = w.classList.toggle('on'); w.setAttribute('aria-pressed', on); if (w.dataset.toast) toast(`${w.dataset.toast} ${on ? 'on' : 'off'}`); });
 document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { location.href = 'login.html'; } }); });
+
+/* ===== v2 shared: icons, AI team, product art, video clips, trend radar, live console ===== */
+Object.assign(ICONS, {
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1"/>',
+  live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v.01M18 15v.01"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  gauge: '<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>'
+});
+
+/* ---------- AI team: who does what, in plain words ---------- */
+const AGENTS = {
+  'Customer Service': { c: '#ff7eb6', ic: 'chat', role: 'Replies to buyers on chat' },
+  'Ads Analyst': { c: '#9a8bff', ic: 'ads', role: 'Checks if ads make money' },
+  'Financial Analyst': { c: '#3ddc97', ic: 'profit', role: 'Counts your real profit' },
+  'Inventory Monitor': { c: '#ffb547', ic: 'box', role: 'Watches stock levels' },
+  'Ops Monitor': { c: '#5ee6ff', ic: 'truck', role: 'Watches deliveries and returns' },
+  'Trend Scout': { c: '#c08bff', ic: 'radar', role: 'Spots trends on social media' },
+  'Product Research': { c: '#c08bff', ic: 'compass', role: 'Finds products to sell' },
+  'Creative Assistant': { c: '#ffa26b', ic: 'wand', role: 'Drafts ads and videos' },
+  'Risk Checker': { c: '#ff6b81', ic: 'shield', role: 'Spots risky COD orders' },
+  'Fee Watcher': { c: '#ffd166', ic: 'tag', role: 'Watches platform fees' },
+  'Cash Planner': { c: '#3ddcc0', ic: 'cash', role: 'Plans your cash' },
+  'Live Assistant': { c: '#ff5a7a', ic: 'live', role: 'Helps during live selling' },
+  'Store Sync': { c: '#6fb6ff', ic: 'plug', role: 'Keeps stores in sync' },
+  'Data Checker': { c: '#a0a6bd', ic: 'upload', role: 'Checks imported files' }
+};
+const ag = n => AGENTS[n] || { c: '#9a8bff', ic: 'spark', role: 'Nexora AI' };
+const agAv = n => `<span class="ag-av" style="--ag:${ag(n).c}">${ic(ag(n).ic)}</span>`;
+
+AI.agent = null;
+AI.team = Object.keys(AGENTS);
+AI.render = function (freshId) {
+  const feed = $('#feed'); if (!feed) return;
+  const list = this.items.filter(i => (this.filter === 'all' || (this.filter === 'wait' ? i.status === 'wait' : i.status !== 'wait')) && (!this.agent || i.agent === this.agent));
+  const mode = i => i.status === 'wait' ? ['wait', 'Needs your OK'] : i.status === 'run' ? ['run', 'Working…'] : i.fyi ? ['fyi', 'For your info'] : ['done', 'Done by AI'];
+  feed.innerHTML = list.length ? list.map(i => {
+    const [m, ml] = mode(i), a = ag(i.agent);
+    return `<article class="ai ${i.status === 'wait' ? 'wait' : ''} ${i.id === freshId ? 'new' : ''}" style="--ag:${a.c}">
+      <div class="ai-head">${agAv(i.agent)}<div><b>${esc(i.agent)}</b><small>${esc(a.role)}</small></div><span class="mode ${m}">${ml}</span></div>
+      <p>${i.text}</p>
+      ${i.status === 'run' ? '<div class="steps"><span class="on">Reading data</span><span class="s2">Checking</span><span class="s3">Deciding</span></div>' : ''}
+      ${i.impact ? `<span class="impact ${i.impactWarn ? 'warn' : ''}">${esc(i.impact)}</span>` : ''}
+      ${i.why ? `<details><summary>Why?</summary><div class="why">${i.why}</div></details>` : ''}
+      ${i.acts ? `<div class="acts">${i.acts.map(x => `<button class="btn sm ${x.cls || ''}" data-ai="${i.id}" data-k="${x.k}">${esc(x.label)}</button>`).join('')}</div>` : ''}
+      ${i.result ? `<div class="res ${i.resultCls || 'good'}">✓ ${esc(i.result)}</div>` : ''}
+      <div class="ai-foot"><time>${this.ago(i.t)}</time>${i.undo && i.status === 'done' && !i.undone ? `<button data-undo="${i.id}">Undo</button>` : ''}${i.undone ? '<span>Undone</span>' : ''}</div>
+    </article>`;
+  }).join('') : '<p class="mu" style="padding:20px;text-align:center;font-size:.84rem">Nothing here yet.</p>';
+  const w = this.items.filter(i => i.status === 'wait').length;
+  $('#ai-wait') && ($('#ai-wait').textContent = w);
+  $('#ai-done') && ($('#ai-done').textContent = this.done + this.items.filter(i => i.status === 'done').length);
+  $$('[data-ai-badge]').forEach(b => { b.textContent = w; b.hidden = !w; });
+  $$('.ag-btn').forEach(b => { const busy = this.items.some(i => i.agent === b.dataset.agent && i.status === 'run'); b.querySelector('.live').classList.toggle('busy', busy); b.classList.toggle('on', this.agent === b.dataset.agent); });
+  if (window.drawAgentsNow) window.drawAgentsNow();
+};
+function setupRail(team) {
+  if (team) AI.team = team;
+  const h = $('.rail-h'); if (!h || $('.ai-legend')) return;
+  h.insertAdjacentHTML('beforeend', `<div class="ai-legend"><span><i style="background:var(--good)"></i>Done by AI, you can undo</span><span><i style="background:var(--brand)"></i>Needs your OK</span><span><i style="background:var(--brand2)"></i>Working now</span></div>`);
+  $('.rail-filter').insertAdjacentHTML('afterend', `<div class="team-row" aria-label="Filter by AI helper">${AI.team.map(n => `<button class="ag-btn" data-agent="${esc(n)}" style="--ag:${ag(n).c}" title="${esc(n)}: ${esc(ag(n).role)}" aria-label="Show only ${esc(n)}">${ic(ag(n).ic)}<i class="live"></i></button>`).join('')}</div>`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ag-btn'); if (b) { AI.agent = AI.agent === b.dataset.agent ? null : b.dataset.agent; AI.render(); toast(AI.agent ? `Showing only ${AI.agent}` : 'Showing all AI helpers'); }
+  const u = e.target.closest('[data-undo]'); if (u) { const it = AI.items.find(x => x.id === u.dataset.undo); if (it) { it.undone = true; AI.render(); toast(`Undone. ${it.agent} will ask you first next time.`); } }
+});
+
+/* ---------- product art: drawn product "photos" ---------- */
+let artN = 0;
+const PAL = {
+  peach: ['#ffd8c2', '#ff9f7a', '#fff4ec', '#ff7a59'], rose: ['#ffd3e2', '#ff8fb8', '#fff0f5', '#e2457f'], mint: ['#ccf5e6', '#6fd8b3', '#f2fffa', '#1f9e74'],
+  sky: ['#cfe8ff', '#7ab8ff', '#f2f8ff', '#2f6fd6'], lilac: ['#e5dcff', '#a58bff', '#f7f3ff', '#6b4fe0'], sun: ['#fff0bf', '#ffc94d', '#fffaf0', '#e09100'],
+  cherry: ['#ffd0d6', '#ff5a74', '#fff1f3', '#c4143a'], sand: ['#f3e5d3', '#d6b48f', '#fffaf3', '#8a6236'], night: ['#d9ddff', '#6c75c9', '#eef0ff', '#2c337a']
+};
+function art(kind, pal = 'peach', slice = false) {
+  const [b1, b2, w, a] = PAL[pal] || PAL.peach, id = 'g' + (++artN);
+  const label = (x, y, wd, h) => `<rect x="${x}" y="${y}" width="${wd}" height="${h}" rx="4" fill="${w}" opacity=".92"/><rect x="${x + 6}" y="${y + 7}" width="${wd * .55}" height="4" rx="2" fill="${a}"/><rect x="${x + 6}" y="${y + 15}" width="${wd * .7}" height="3" rx="1.5" fill="${a}" opacity=".45"/>`;
+  const shapes = {
+    serum: `<rect x="86" y="52" width="28" height="22" rx="4" fill="#2b2b38"/><ellipse cx="100" cy="46" rx="11" ry="12" fill="#2b2b38"/><rect x="70" y="72" width="60" height="98" rx="14" fill="url(#${id}b)"/>${label(78, 110, 44, 26)}<rect x="74" y="78" width="8" height="70" rx="4" fill="#fff" opacity=".35"/>`,
+    jar: `<rect x="52" y="86" width="96" height="24" rx="7" fill="${a}"/><rect x="48" y="106" width="104" height="62" rx="16" fill="url(#${id}b)"/>${label(70, 122, 60, 26)}<rect x="56" y="112" width="8" height="46" rx="4" fill="#fff" opacity=".35"/>`,
+    tube: `<path d="M78 44h44l-4 106H82z" fill="url(#${id}b)"/><rect x="76" y="38" width="48" height="10" rx="3" fill="${a}" opacity=".7"/><rect x="72" y="148" width="56" height="26" rx="7" fill="${a}"/>${label(86, 82, 28, 34)}<rect x="84" y="50" width="6" height="90" rx="3" fill="#fff" opacity=".35"/>`,
+    lip: `<g transform="rotate(-10 100 110)"><rect x="80" y="74" width="26" height="94" rx="9" fill="url(#${id}b)"/><rect x="79" y="38" width="28" height="40" rx="6" fill="#2b2b38"/><rect x="84" y="80" width="5" height="70" rx="2.5" fill="#fff" opacity=".4"/></g><g transform="rotate(12 120 120)"><rect x="112" y="86" width="22" height="82" rx="8" fill="${a}"/><rect x="111" y="56" width="24" height="34" rx="6" fill="#2b2b38"/></g>`,
+    toner: `<rect x="86" y="34" width="28" height="28" rx="6" fill="${a}"/><rect x="70" y="58" width="60" height="112" rx="18" fill="url(#${id}b)"/>${label(78, 100, 44, 30)}<rect x="76" y="66" width="8" height="84" rx="4" fill="#fff" opacity=".35"/>`,
+    mist: `<rect x="90" y="40" width="20" height="24" rx="4" fill="#2b2b38"/><rect x="108" y="46" width="12" height="6" rx="2" fill="#2b2b38"/><circle cx="132" cy="44" r="3" fill="${a}" opacity=".5"/><circle cx="142" cy="38" r="2.5" fill="${a}" opacity=".35"/><circle cx="140" cy="52" r="2" fill="${a}" opacity=".35"/><rect x="72" y="62" width="56" height="108" rx="12" fill="url(#${id}b)"/>${label(80, 104, 40, 28)}<rect x="78" y="70" width="7" height="80" rx="3.5" fill="#fff" opacity=".35"/>`,
+    gift: `<rect x="46" y="92" width="108" height="76" rx="8" fill="url(#${id}b)"/><rect x="40" y="76" width="120" height="22" rx="6" fill="${a}"/><rect x="93" y="76" width="14" height="92" fill="${w}"/><path d="M100 76c-14-22-34-14-28-4 4 6 18 4 28 4zM100 76c14-22 34-14 28-4-4 6-18 4-28 4z" fill="${w}"/>`,
+    patch: `<rect x="52" y="50" width="96" height="120" rx="12" fill="url(#${id}b)"/>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<circle cx="${74 + c * 26}" cy="${82 + r * 28}" r="9" fill="${w}" opacity=".85"/>`).join('')).join('')}`,
+    tumbler: `<rect x="66" y="40" width="64" height="18" rx="6" fill="${a}"/><rect x="104" y="22" width="6" height="24" rx="3" fill="${a}"/><path d="M68 56h60l-8 114H76z" fill="url(#${id}b)"/><path d="M128 74c22 0 22 50 0 50" stroke="${a}" stroke-width="9" fill="none"/><rect x="76" y="62" width="7" height="96" rx="3.5" fill="#fff" opacity=".35"/>`,
+    fan: `<circle cx="100" cy="76" r="44" fill="url(#${id}b)"/><circle cx="100" cy="76" r="36" fill="${w}" opacity=".5"/>${[0, 72, 144, 216, 288].map(d => `<ellipse cx="100" cy="56" rx="8" ry="18" fill="${a}" opacity=".75" transform="rotate(${d} 100 76)"/>`).join('')}<circle cx="100" cy="76" r="7" fill="${a}"/><rect x="92" y="118" width="16" height="54" rx="7" fill="${a}"/>`,
+    case: `<rect x="66" y="34" width="68" height="136" rx="16" fill="url(#${id}b)"/><rect x="74" y="42" width="30" height="34" rx="9" fill="#2b2b38"/><circle cx="83" cy="52" r="5" fill="#555"/><circle cx="95" cy="66" r="5" fill="#555"/><circle cx="100" cy="122" r="20" fill="none" stroke="${w}" stroke-width="4" opacity=".8"/>`
+  };
+  return `<svg viewBox="0 0 200 200" ${slice ? 'preserveAspectRatio="xMidYMid slice"' : ''} role="img" aria-label="${esc(kind)} product picture"><defs><linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b1}"/><stop offset="1" stop-color="${b2}"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${w}"/><stop offset=".55" stop-color="${b2}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs><rect width="200" height="200" fill="url(#${id}a)"/><circle cx="150" cy="40" r="46" fill="#fff" opacity=".22"/><circle cx="34" cy="160" r="30" fill="#fff" opacity=".14"/><ellipse cx="100" cy="176" rx="56" ry="8" fill="#000" opacity=".12"/>${shapes[kind] || shapes.serum}</svg>`;
+}
+const artBox = (kind, pal, cls = '') => `<span class="art ${cls}">${art(kind, pal)}</span>`;
+function clip(t, { paused = false, live = false } = {}) {
+  return `<div class="clip ${paused ? 'paused' : ''}" data-clip="${t.id || ''}"><div class="stage">${art(t.kind, t.pal, true)}</div><div class="shade"></div>
+    ${live ? '' : `<div class="who"><i></i>${esc(t.creator || '@creator')}<span style="margin-left:auto">${esc(t.views || '')} views</span></div><span class="tag">Top video for this trend · sample</span>
+    <div class="cap">${(t.hooks || []).slice(0, 3).map(h => `<span>${esc(h)}</span>`).join('')}</div>
+    <div class="meta"><span>♥ ${esc(t.likes || '')}</span><span>0:15</span></div><div class="prog"><i></i></div>`}
+    <div class="play"><b>▶</b></div></div>`;
+}
+document.addEventListener('click', e => { const c = e.target.closest('.sheet .clip'); if (c) c.classList.toggle('paused'); });
+
+/* ---------- sheet: big overlay for details and videos ---------- */
+function sheet(html, wide) {
+  let ov = $('#sheet'); if (!ov) { ov = document.createElement('div'); ov.id = 'sheet'; ov.className = 'sheet-ov'; document.body.appendChild(ov); ov.onclick = e => { if (e.target === ov) closeSheet(); }; }
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" style="${wide === false ? 'width:min(560px,100%)' : ''}"><button class="btn sm ghost x" onclick="closeSheet()" aria-label="Close">${ic('x')}</button>${html}</div>`;
+  ov.classList.add('on'); paintIcons(ov);
+}
+function closeSheet() { const o = $('#sheet'); o && o.classList.remove('on'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+function confetti() {
+  const w = document.createElement('div'); w.className = 'confetti';
+  const cs = ['#9a8bff', '#5ee6ff', '#3ddc97', '#ff7eb6', '#ffb547'];
+  w.innerHTML = Array.from({ length: 70 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cs[i % 5]};animation-delay:${Math.random() * .5}s"></i>`).join('');
+  document.body.appendChild(w); setTimeout(() => w.remove(), 2400);
+}
+
+/* ---------- sync health pill in the top bar ---------- */
+function syncPill(onclick) {
+  const top = $('.top .spacer'); if (!top) return;
+  top.insertAdjacentHTML('afterend', `<button class="pill" id="sync-pill" title="Sync health"><i class="dot"></i>All connections healthy</button>`);
+  $('#sync-pill').onclick = onclick;
+}
+const STORES = [
+  ['TikTok Shop', '#ff2d6f', '4 min ago', 'ok', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+  ['Shopee', '#ff6a2b', '12 min ago', 'ok', [1, 1, 1, 1, 1, 1, 2, 1, 1, 3, 1, 1, 1, 1]],
+  ['Messenger and Instagram', '#3b82f6', '1 min ago', 'ok', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+  ['J&T Express', '#ef4444', '30 min ago', 'ok', [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1]]
+];
+const syncRows = () => STORES.map(s => `<div class="sync"><span class="logo-sq" style="background:${s[1]};color:#fff">${s[0][0]}</span><div style="min-width:150px"><b style="font-weight:500">${s[0]}</b><div class="mini">Last synced ${s[2]}</div></div><div class="uptime" title="Last 14 days">${s[4].map(x => `<i class="${x === 2 ? 'w' : x === 3 ? 'b' : ''}"></i>`).join('')}</div><span class="chip v" style="margin-left:auto">Healthy</span></div>`).join('');
+
+/* ---------- Trend Radar data ---------- */
+const TRENDS = [
+  { id: 't1', name: 'Tinted sunscreen SPF 50', cat: 'Beauty', kind: 'tube', pal: 'peach', sig: 'strong', sl: 'Strong opportunity', up: 180, pts: [8, 9, 12, 15, 22, 30, 41, 55], price: 399, cost: 85, ads: 70, sellers: 42, comp: 24, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glowwithbea', views: '1.2M', likes: '84.1K', hooks: ['No white cast, even on morena skin', 'Sunscreen + light coverage in 1 step', 'Survived a commute in 34°C heat'], why: 'Searches tripled in 6 weeks and only 42 sellers carry it in the Philippines. It fits your beauty store and your buyers already buy Vitamin C Serum.', src: ['TikTok Creative Center', 'Google Trends', 'Nexora sellers (anonymous)'] },
+  { id: 't2', name: 'Vanilla body mist', cat: 'Beauty', kind: 'mist', pal: 'sand', sig: 'strong', sl: 'Strong opportunity', up: 120, pts: [10, 11, 13, 17, 21, 28, 34, 42], price: 299, cost: 60, ads: 60, sellers: 65, comp: 30, fit: 1, moq: 150, sup: 'Local fragrance maker, Laguna', lead: '5 days', creator: '@scentsbyjoy', views: '860K', likes: '51.3K', hooks: ['Smell expensive for under ₱300', 'The "who is wearing that" scent', 'Layer it with your lotion'], why: 'Gift season boosts fragrance. A local supplier means a short wait and low risk.', src: ['TikTok Creative Center', 'Meta Ad Library'] },
+  { id: 't3', name: 'Holiday skincare gift set', cat: 'Beauty', kind: 'gift', pal: 'rose', sig: 'season', sl: 'Seasonal: sell before Dec 20', up: 240, pts: [4, 5, 6, 9, 14, 24, 38, 52], price: 899, cost: 330, ads: 120, sellers: 150, comp: 48, fit: 1, moq: 60, sup: 'Bundle your own products', lead: '2 days', creator: '@ate.gifts', views: '2.4M', likes: '132K', hooks: ['Last-minute gift that looks premium', 'Unboxing the Christmas set', 'Serum + cream + toner in one box'], why: 'You can bundle Vitamin C Serum, Hydra Cream and Glow Toner. No new supplier needed. Demand drops sharply after Dec 24.', src: ['Google Trends', 'Nexora sellers (anonymous)'] },
+  { id: 't4', name: 'Ceramide barrier cream', cat: 'Beauty', kind: 'jar', pal: 'sky', sig: 'good', sl: 'Good opportunity', up: 70, pts: [14, 15, 17, 18, 21, 24, 27, 30], price: 449, cost: 110, ads: 85, sellers: 90, comp: 40, fit: 1, moq: 200, sup: 'OEM supplier, Seoul', lead: '14 days', creator: '@skinwithmarco', views: '540K', likes: '29.8K', hooks: ['Fix a damaged skin barrier in 7 days', 'Dermatologist-style routine, drugstore price', 'Before and after: redness'], why: 'Steady growth for 8 weeks. Longer supplier wait, so order early.', src: ['Google Trends', 'TikTok Creative Center'] },
+  { id: 't5', name: 'Rice water toner', cat: 'Beauty', kind: 'toner', pal: 'mint', sig: 'good', sl: 'Good opportunity', up: 60, pts: [18, 19, 20, 22, 24, 26, 28, 31], price: 329, cost: 80, ads: 70, sellers: 120, comp: 52, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glasskinph', views: '410K', likes: '22.6K', hooks: ['The glass skin step you skip', 'Rice water, but make it skincare', '30 days of this toner'], why: 'Similar to your Glow Toner buyers. Medium competition.', src: ['TikTok Creative Center'] },
+  { id: 't6', name: 'Cherry lip oil', cat: 'Beauty', kind: 'lip', pal: 'cherry', sig: 'crowd', sl: 'Crowded', up: 95, pts: [20, 24, 30, 38, 44, 48, 50, 51], price: 249, cost: 55, ads: 75, sellers: 310, comp: 82, fit: 1, moq: 300, sup: 'OEM supplier, Yiwu', lead: '12 days', creator: '@lipsbyclaire', views: '3.1M', likes: '210K', hooks: ['Juicy lips in one swipe', 'Lip oil that does not feel sticky', 'Swatching 5 shades'], why: 'Very popular, but 310 sellers already compete and ads are expensive. Your profit per order would be small.', src: ['TikTok Creative Center', 'Meta Ad Library'] },
+  { id: 't7', name: 'Pimple patches, 36 dots', cat: 'Beauty', kind: 'patch', pal: 'lilac', sig: 'crowd', sl: 'Crowded', up: 15, pts: [30, 31, 30, 32, 31, 33, 34, 34], price: 149, cost: 28, ads: 40, sellers: 210, comp: 75, fit: 1, moq: 500, sup: 'OEM supplier, Shenzhen', lead: '12 days', creator: '@clearskindiaries', views: '290K', likes: '14.2K', hooks: ['Overnight pimple rescue', 'Invisible under makeup', 'Peel-off satisfaction'], why: 'Steady but flat. Low price leaves little profit after fees and ads.', src: ['Google Trends'] },
+  { id: 't8', name: '40 oz insulated tumbler', cat: 'Home', kind: 'tumbler', pal: 'night', sig: 'crowd', sl: 'Peaking now', up: 5, pts: [40, 46, 52, 55, 56, 55, 54, 53], price: 549, cost: 210, ads: 110, sellers: 380, comp: 86, fit: 0, moq: 100, sup: 'Factory, Zhejiang', lead: '20 days', creator: '@deskgoals', views: '1.8M', likes: '96K', hooks: ['Ice still there after 12 hours', 'Desk setup glow-up', 'The tumbler everyone asks about'], why: 'Interest has stopped growing. By the time stock arrives in 20 days, it may be fading.', src: ['Google Trends', 'TikTok Creative Center'] },
+  { id: 't9', name: 'Mini neck fan', cat: 'Gadgets', kind: 'fan', pal: 'sky', sig: 'avoid', sl: 'Fading', up: -35, pts: [50, 48, 44, 40, 36, 33, 30, 28], price: 399, cost: 150, ads: 120, sellers: 540, comp: 92, fit: 0, moq: 100, sup: 'Factory, Shenzhen', lead: '15 days', creator: '@techtitaph', views: '700K', likes: '31K', hooks: ['Hands-free cooling', 'Commute must-have', 'Battery test: 8 hours'], why: 'Cooler months lower demand. Check again around March.', src: ['Google Trends'] },
+  { id: 't10', name: 'Magnetic phone case', cat: 'Gadgets', kind: 'case', pal: 'lilac', sig: 'crowd', sl: 'Crowded', up: 10, pts: [44, 45, 45, 46, 46, 47, 47, 48], price: 199, cost: 45, ads: 60, sellers: 900, comp: 95, fit: 0, moq: 200, sup: 'Factory, Shenzhen', lead: '12 days', creator: '@casequeen', views: '450K', likes: '18K', hooks: ['Snaps on, stays on', 'Drop test from 2 meters', 'Matches every outfit'], why: 'Too many sellers. Profit after ads is thin.', src: ['Meta Ad Library'] }
+];
+const tcalc = t => { const fees = Math.round(t.price * .12 + 5), ship = 20, rts = Math.round(t.price * .04), pack = 10; return { fees, ship, rts, pack, profit: t.price - t.cost - fees - ship - rts - t.ads - pack }; };
+const SIGCLS = { strong: 'sig-strong', good: 'sig-good', season: 'sig-season', crowd: 'sig-crowd', avoid: 'sig-avoid' };
+const compColor = c => c < 40 ? 'var(--good)' : c < 70 ? 'var(--cod)' : 'var(--bad)';
+const tspark = (pts, col) => { const mx = Math.max(...pts), mn = Math.min(...pts), w = 90, h = 26; const d = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * w).toFixed(1)} ${(h - 2 - (p - mn) / ((mx - mn) || 1) * (h - 4)).toFixed(1)}`).join(' '); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="8-week trend"><path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/></svg>`; };
+function trendCard(t, mode = 'admin') {
+  const c = tcalc(t);
+  return `<article class="tcard"><div class="pic" data-watch="${t.id}" title="Watch the top video">${artBox(t.kind, t.pal)}<span class="sig"><span class="sig-chip ${SIGCLS[t.sig]}">${esc(t.sl)}</span></span><span class="watch">▶ Watch top video</span></div>
+    <div class="body"><div class="row"><h4>${esc(t.name)}</h4><span class="spacer"></span>${tspark(t.pts, t.up >= 0 ? 'var(--good)' : 'var(--bad)')}</div>
+    <div class="tm"><div>People looking<b class="${t.up >= 0 ? 'good' : 'bad'}">${t.up >= 0 ? '+' : ''}${t.up}%</b></div><div>You would keep<b class="${c.profit >= 80 ? 'good' : c.profit >= 40 ? '' : 'bad'}">${peso(c.profit)}<small class="mu" style="font-weight:400;font-size:.68rem"> /order</small></b></div></div>
+    <div class="comp">Competition<div class="bar"><i style="width:${t.comp}%;background:${compColor(t.comp)}"></i></div>${t.sellers} sellers</div>
+    <div class="row" style="margin-top:auto"><button class="btn sm" data-trend="${t.id}">Details</button>${mode === 'staff' ? `<button class="btn sm ghost" data-film="${t.id}">I can film this</button>` : `<button class="btn sm ghost" data-wl="${t.id}">${WATCH.has(t.id) ? '★ Watching' : '☆ Watchlist'}</button>`}</div></div></article>`;
+}
+const WATCH = new Set(['t3']);
+function openTrend(id, mode = 'admin') {
+  const t = TRENDS.find(x => x.id === id), c = tcalc(t);
+  const rows = [['Selling price', t.price], ['Product cost', -t.cost], ['Platform fees (about 12% + ₱5)', -c.fees], ['Shipping you cover', -c.ship], ['Allowance for returns (RTS)', -c.rts], ['Ads per order', -t.ads], ['Packaging', -c.pack]];
+  sheet(`<div class="feature" style="grid-template-columns:250px 1fr">
+    <div class="stack" style="gap:12px">${clip(t)}<p class="mini" style="text-align:center">Tap the video to pause. Sample preview of the kind of video that is working.</p></div>
+    <div>
+      <span class="sig-chip ${SIGCLS[t.sig]}">${esc(t.sl)}</span>
+      <h3 style="margin:10px 0 4px">${esc(t.name)}</h3><div class="mu" style="font-size:.84rem">${t.cat} · ${t.sellers} sellers in the Philippines · people looking ${t.up >= 0 ? '+' : ''}${t.up}% in 8 weeks</div>
+      <div class="ai" style="--ag:${ag('Trend Scout').c};margin:14px 0"><div class="ai-head">${agAv('Trend Scout')}<div><b>Trend Scout says</b><small>${ag('Trend Scout').role}</small></div></div><p>${esc(t.why)}</p></div>
+      <div class="grid g2" style="gap:14px">
+        <div><div class="mini" style="margin-bottom:4px">What you would keep per order (estimate)</div><div class="breakdown">${rows.map(r => `<div class="pl"><span>${r[0]}</span><b class="${r[1] < 0 ? 'mu' : ''}">${r[1] < 0 ? '−' : ''}${peso(Math.abs(r[1]))}</b></div>`).join('')}<div class="pl total"><span>You keep</span><b class="${c.profit >= 40 ? 'good' : 'bad'}">${peso(c.profit)}</b></div></div></div>
+        <div class="stack" style="gap:12px">
+          <div><div class="mini">Competition</div><div class="comp" style="margin-top:6px"><div class="bar"><i style="width:${t.comp}%;background:${compColor(t.comp)}"></i></div>${t.comp < 40 ? 'Low' : t.comp < 70 ? 'Medium' : 'High'}</div></div>
+          <div><div class="mini">Supplier</div><b style="font-weight:500;font-size:.86rem">${esc(t.sup)}</b><div class="mini">Minimum order ${t.moq} pcs · ${t.lead} · starting capital about ${peso(t.moq * t.cost)}</div></div>
+          <div><div class="mini" style="margin-bottom:4px">Video ideas that work</div>${t.hooks.map(h => `<div style="font-size:.84rem;padding:3px 0">“${esc(h)}”</div>`).join('')}</div>
+          <div><div class="mini" style="margin-bottom:6px">Where this signal comes from</div><div class="sources">${t.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
+        </div>
+      </div>
+      <p class="mini" style="margin:14px 0">These are signals, not guarantees. Numbers are estimates from public trends and anonymous Nexora data.</p>
+      <div class="row" style="flex-wrap:wrap">${mode === 'staff'
+      ? `<button class="btn pri" onclick="filmTask('${t.id}')">I can film this</button><button class="btn" onclick="askSample('${t.id}')">Ask owner to order a sample</button><span class="mini" data-ic="lock" style="display:inline-flex;gap:6px;align-items:center">Only the owner can add new products</span>`
+      : `<button class="btn pri" onclick="draftFromTrend('${t.id}')">Create draft product</button><button class="btn" onclick="briefFromTrend('${t.id}')">Make content brief</button><button class="btn" onclick="quoteFromTrend('${t.id}')">Ask supplier for a quote</button><button class="btn ghost" data-wl="${t.id}">${WATCH.has(t.id) ? '★ Watching' : '☆ Add to watchlist'}</button>`}</div>
+    </div></div>`);
+}
+function openClip(id) {
+  const t = TRENDS.find(x => x.id === id);
+  sheet(`<div class="feature" style="grid-template-columns:280px 1fr">${clip(t)}<div><span class="chip">Top video · ${esc(t.views)} views</span><h3 style="margin:10px 0 6px">${esc(t.name)}</h3>
+    <div class="ai" style="--ag:${ag('Creative Assistant').c};margin:12px 0"><div class="ai-head">${agAv('Creative Assistant')}<div><b>Why this video works</b><small>${ag('Creative Assistant').role}</small></div></div>
+    <p>1. The hook appears in the first second.<br>2. It shows the product on real skin, close up.<br>3. The price is in the caption, so buyers do not need to ask.</p></div>
+    <div class="mini" style="margin-bottom:6px">Hooks you can reuse</div>${t.hooks.map(h => `<div class="row" style="padding:4px 0;font-size:.86rem"><span style="flex:1">“${esc(h)}”</span><button class="btn sm ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.h).catch(()=>{});toast('Hook copied')" data-h="${esc(h)}">Copy</button></div>`).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn" data-trend="${t.id}">See profit and supplier</button></div></div></div>`);
+}
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-trend]'); if (d) openTrend(d.dataset.trend, document.body.dataset.page);
+  const w = e.target.closest('[data-watch]'); if (w) openClip(w.dataset.watch);
+  const l = e.target.closest('[data-wl]'); if (l) { const id = l.dataset.wl; WATCH.has(id) ? WATCH.delete(id) : WATCH.add(id); toast(WATCH.has(id) ? 'Added to watchlist. Trend Scout will alert you if it changes.' : 'Removed from watchlist'); window.drawRadar && drawRadar(); l.textContent = WATCH.has(id) ? '★ Watching' : '☆ Add to watchlist'; }
+  const f = e.target.closest('[data-film]'); if (f) filmTask(f.dataset.film);
+});
+function filmTask(id) { const t = TRENDS.find(x => x.id === id); closeSheet(); toast(`Added to your tasks: film 3 clips for ${t.name}`); AI.add({ agent: 'Creative Assistant', status: 'done', text: `Made a shot list for Maria: 3 clips for <b>${esc(t.name)}</b>, using the hook “${esc(t.hooks[0])}”.`, why: 'Based on the top videos for this trend this week.' }, true); }
+function askSample(id) { const t = TRENDS.find(x => x.id === id); closeSheet(); toast('Request sent to Kenneth'); AI.add({ agent: 'Trend Scout', status: 'done', fyi: true, text: `Maria asked Kenneth to order a sample of <b>${esc(t.name)}</b>. Kenneth decides.` }, true); }
+
+/* ---------- live selling console (used by admin and staff) ---------- */
+const LIVE_Q = [
+  { n: 'Vitamin C Serum', kind: 'serum', pal: 'sun', price: 690, stock: 18, sold: 0 },
+  { n: 'Hydra Cream 50g', kind: 'jar', pal: 'sky', price: 790, stock: 9, sold: 0 },
+  { n: 'Glow Toner', kind: 'toner', pal: 'mint', price: 480, stock: 40, sold: 0 },
+  { n: 'Holiday gift set', kind: 'gift', pal: 'rose', price: 1699, stock: 8, sold: 0 }
+];
+const LIVE = { on: false, sec: 0, viewers: 0, orders: [], cur: 0, timer: null };
+function liveConsole(sel) {
+  const el = $(sel); if (!el) return;
+  el.innerHTML = `<div class="live">
+    <div><div class="mini" style="margin-bottom:8px">Products in this live · tap to feature</div><div id="lq"></div></div>
+    <div class="live-stage" id="lstage"></div>
+    <div><div class="lstat"><div>Watching<b id="lv">0</b></div><div>Orders<b id="lo">0</b></div><div>Sales<b id="ls">₱0</b></div></div>
+      <div class="ai-head" style="margin-bottom:8px">${agAv('Live Assistant')}<div><b>Live Assistant</b><small>Tells you what to say next</small></div></div>
+      <div class="cue" id="cue">Press <b>Start live</b>. I will read comments, catch orders like “mine” and remind you what to say.</div>
+      <div class="mini" style="margin:14px 0 6px">Orders caught from comments</div><div id="lorders" class="stack" style="gap:6px"><span class="mini">None yet.</span></div>
+      <button class="btn pri" style="margin-top:14px;width:100%;justify-content:center" id="lbtn">Start live</button></div></div>`;
+  $('#lbtn').onclick = () => LIVE.on ? stopLive() : startLive();
+  drawLive();
+}
+function drawLive() {
+  const p = LIVE_Q[LIVE.cur];
+  $('#lq').innerHTML = LIVE_Q.map((q, i) => `<div class="qitem ${i === LIVE.cur ? 'on' : ''}" data-lq="${i}">${artBox(q.kind, q.pal)}<div style="min-width:0"><b>${q.n}</b><small>${peso(q.price)} · <span class="${q.stock <= 5 ? 'bad' : ''}">${q.stock} left</span> · ${q.sold} sold</small></div></div>`).join('');
+  if (!$('#lstage .clip') || $('#lstage').dataset.k !== String(LIVE.cur)) { $('#lstage').dataset.k = LIVE.cur; $('#lstage').innerHTML = `${clip({ kind: p.kind, pal: p.pal }, { live: true, paused: !LIVE.on })}<div class="live-badge"><span class="${LIVE.on ? 'rec' : ''}">${LIVE.on ? '● LIVE' : 'Not live'}</span><span id="ltime">00:00</span></div><div class="comments" id="lcm"></div>`; }
+  $('#lstage .clip').classList.toggle('paused', !LIVE.on);
+  $('#lv').textContent = LIVE.viewers; $('#lo').textContent = LIVE.orders.length; $('#ls').textContent = peso(LIVE.orders.reduce((a, o) => a + o.total, 0));
+}
+document.addEventListener('click', e => { const q = e.target.closest('[data-lq]'); if (q) { LIVE.cur = +q.dataset.lq; drawLive(); if (LIVE.on) cue(`Now featuring <b>${LIVE_Q[LIVE.cur].n}</b>. Show the texture up close and say the price: ${peso(LIVE_Q[LIVE.cur].price)}.`); } });
+const cue = h => { const c = $('#cue'); if (c) { c.innerHTML = h; c.animate([{ opacity: .3 }, { opacity: 1 }], 300); } };
+const NAMES = ['Ana R.', 'Joy M.', 'Paolo S.', 'Kat D.', 'Rica L.', 'Jen P.', 'Mae T.', 'Ivy C.', 'Leo B.', 'Grace A.'];
+const CHAT = ['Hello po!', 'How much po?', 'Pwede COD?', 'Is it good for oily skin?', 'Ganda!', 'Shipping to Cebu?', 'Legit seller po?', 'Ilang ml po?'];
+function startLive() {
+  LIVE.on = true; LIVE.viewers = 12; $('#lbtn').textContent = 'End live'; $('#lbtn').classList.replace('pri', 'no');
+  $('#lstage').dataset.k = ''; drawLive();
+  cue(`You are live. Start with a hello and tell viewers to type <b>“mine”</b> to order. Featuring <b>${LIVE_Q[LIVE.cur].n}</b>.`);
+  LIVE.timer = setInterval(() => {
+    LIVE.sec += 3; LIVE.viewers = Math.max(8, LIVE.viewers + Math.round(Math.random() * 9 - 2));
+    const t = $('#ltime'); if (t) t.textContent = String(Math.floor(LIVE.sec / 60)).padStart(2, '0') + ':' + String(LIVE.sec % 60).padStart(2, '0');
+    const who = NAMES[Math.floor(Math.random() * NAMES.length)], p = LIVE_Q[LIVE.cur];
+    const isOrder = Math.random() < .42 && p.stock > 0, qty = Math.random() < .3 ? 2 : 1;
+    const txt = isOrder ? (qty === 2 ? 'mine 2' : 'MINE po') : CHAT[Math.floor(Math.random() * CHAT.length)];
+    const cm = $('#lcm'); if (cm) { cm.insertAdjacentHTML('beforeend', `<div class="cm ${isOrder ? 'order' : ''}"><b>${who}</b>${esc(txt)}${isOrder ? ' · order caught' : ''}</div>`); while (cm.children.length > 7) cm.firstChild.remove(); }
+    if (isOrder) {
+      const q = Math.min(qty, p.stock); p.stock -= q; p.sold += q;
+      LIVE.orders.unshift({ who, item: p.n, q, total: p.price * q });
+      $('#lorders').innerHTML = LIVE.orders.slice(0, 5).map(o => `<div class="row" style="font-size:.78rem;padding:6px 8px;border-radius:10px;background:rgba(61,220,151,.07)"><span style="flex:1"><b style="font-weight:600">${o.who}</b> · ${o.item} × ${o.q}</span><span class="good">${peso(o.total)}</span></div>`).join('');
+      if (p.stock > 0 && p.stock <= 5) cue(`Only <b>${p.stock} left</b> of ${p.n}. Say it now: “Last ${p.stock} pieces!”`);
+      else if (p.stock === 0) cue(`${p.n} is <b>sold out</b>. Switch to <b>${LIVE_Q[(LIVE.cur + 1) % 4].n}</b>. I marked it out of stock on all stores.`);
+      else if (LIVE.orders.length % 3 === 0) cue(`${LIVE.orders.length} orders so far. I sent each buyer a checkout link in chat. Remind viewers: free shipping until 9 PM.`);
+    } else if (/how much/i.test(txt)) cue(`${who} asked the price. Say it out loud: <b>${peso(p.price)}</b>. I already replied in comments.`);
+    else if (/oily/i.test(txt)) cue(`${who} asked about oily skin. Say: “Lightweight, absorbs fast, okay for oily skin.”`);
+    drawLive();
+  }, 1500);
+}
+function stopLive() {
+  LIVE.on = false; clearInterval(LIVE.timer); $('#lbtn').textContent = 'Start live'; $('#lbtn').classList.replace('no', 'pri'); drawLive();
+  const sales = LIVE.orders.reduce((a, o) => a + o.total, 0);
+  cue(`Live ended. ${LIVE.orders.length} orders, ${peso(sales)} in sales. All orders are in <b>To confirm</b>.`);
+  if (LIVE.orders.length) AI.add({ agent: 'Live Assistant', status: 'done', text: `Live ended: <b>${LIVE.orders.length} orders</b>, ${peso(sales)} in sales. Sent checkout links and added the orders to To confirm.`, impact: `About ${peso(sales * .38)} profit`, undo: false }, true);
+  if (LIVE.orders.length) confetti();
+}
 
 const CH = { m: ['Messenger', 'ch-m'], t: ['TikTok', 'ch-t'], i: ['Instagram', 'ch-i'], s: ['Shopee', 'mu'] };
 const STAGES = [
@@ -545,6 +1042,62 @@ $('#pq').addEventListener('input', drawLook);
 document.addEventListener('click', e => { const b = e.target.closest('[data-copyp]'); if (!b) return; const p = LOOK[b.dataset.copyp]; const t = p[2] ? `Ang ${p[0]} po ay ${peso(p[1])}. Available po, may COD nationwide.` : `Out of stock po ang ${p[0]} ngayon, restock sa Dec 18.`; navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); toast('Copied: ' + t); });
 
 paintIcons(); drawShips(); drawLook(); drawOrders(); drawConvs(); drawThread(); drawInv(); AI.render();
+/* ===== staff v2 additions ===== */
+document.body.dataset.page = 'staff';
+setupRail(['Customer Service', 'Risk Checker', 'Inventory Monitor', 'Ops Monitor', 'Live Assistant', 'Trend Scout', 'Ads Analyst', 'Fee Watcher']);
+$('.rail-h small').textContent = 'Handles routine work and asks you when unsure. You also see what the other AI helpers do.';
+syncPill(() => sheet(`<h3>Sync health</h3><p class="mu" style="margin:6px 0 12px;font-size:.86rem">If a store is late, new orders may show up a few minutes later. Nexora retries by itself.</p>${syncRows()}`, false));
+AI.items.forEach(i => { if (/Answered 38 chats/.test(i.text)) i.undo = true; if (/NX-10492<\/b> is a COD order/.test(i.text)) i.impact = 'Saves about ₱160 if they refuse'; });
+
+/* ---- shift card ---- */
+const NOW = [['Customer Service', 'Answering 2 chats now'], ['Risk Checker', 'Watching 2 COD orders'], ['Inventory Monitor', 'Checking Hydra Cream count'], ['Live Assistant', 'Ready for the 8 PM live'], ['Trend Scout', '2 video tasks for you']];
+function drawAgentsNow() {
+  const el = $('#agents-now'); if (!el) return;
+  el.innerHTML = NOW.map(([n, s]) => { const busy = AI.items.some(i => i.agent === n && i.status === 'run'); return `<div class="an">${agAv(n)}<b style="font-weight:500">${n}</b><span class="st">${busy ? 'Working on something new…' : s}</span><i class="${busy ? 'busy' : ''}"></i></div>`; }).join('');
+}
+let packCleared = false;
+function drawShift() {
+  const done = 14 + ORDERS.filter(o => o.stage === 'done').length, total = 14 + ORDERS.filter(o => o.stage !== 'cancelled').length, pct = Math.round(done / total * 100);
+  $('#shift').innerHTML = `
+    <div class="panel greet"><div class="row" style="gap:18px"><div class="ring" style="--p:${pct}"><b>${pct}%</b></div><div><div class="mini">Good morning, Maria</div><h2>${done} of ${total} orders done today.</h2><div class="mini" style="margin-top:4px">${total - done} to go. The AI answered 38 chats so you could focus on packing.</div></div></div>
+      <div class="wins"><span class="win">Shipped on time 6 days in a row</span><span class="win">0 packing mistakes this week</span><span class="win">Fastest pack: 2 min</span></div></div>
+    <div class="panel"><div class="panel-h" style="margin-bottom:10px"><h2>AI helpers on your shift</h2><div class="spacer"></div><span class="mini">live</span></div><div class="agents-now" id="agents-now"></div></div>
+    <div class="panel"><div class="panel-h" style="margin-bottom:10px"><h2>Your 8 AM brief</h2></div>
+      <div class="phone"><div class="ph-top"><span class="mark">N</span><b style="color:var(--text);font-weight:500">Viber</b><span style="margin-left:auto">8:00 AM</span></div>
+      <div class="bubble">Good morning, Maria! <b>${ORDERS.filter(o => o.stage === 'pack').length} orders to pack</b> and ${ORDERS.filter(o => o.stage === 'confirm').length} COD to confirm.<br><span class="w">New price: Glow Toner on Shopee is ₱499.</span><br>Live selling tonight at 8 PM.</div></div></div>`;
+  drawAgentsNow();
+  const packs = ORDERS.filter(o => o.stage === 'pack').length;
+  if (!packs && !packCleared) { packCleared = true; confetti(); toast('To pack is clear. Great work, Maria!'); }
+}
+const _drawOrders = drawOrders;
+drawOrders = function () { _drawOrders(); drawShift(); };
+drawOrders();
+
+/* ---- trend radar for staff ---- */
+const VT = [{ t: 'Film 3 unboxing clips of the Holiday gift set', due: 'Today, 3 PM', done: false }, { t: 'Take close-up photos of the gift box', due: 'Today, 5 PM', done: true }];
+function drawVT() { $('#vtasks').innerHTML = VT.map((v, i) => `<div class="check"><div>${esc(v.t)}<small>${v.done ? 'Done' : 'Due ' + v.due}</small></div><button class="switch ${v.done ? 'on' : ''}" data-vt="${i}" aria-label="Mark done" aria-pressed="${v.done}"></button></div>`).join(''); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-vt]'); if (b) { const v = VT[+b.dataset.vt]; v.done = b.classList.contains('on'); toast(v.done ? 'Task done. Nice!' : 'Task reopened'); setTimeout(drawVT, 200); } });
+filmTask = (orig => id => { orig(id); const t = TRENDS.find(x => x.id === id); VT.unshift({ t: `Film 3 clips for ${t.name}`, due: 'Tomorrow', done: false }); drawVT(); })(filmTask);
+$('#radar').innerHTML = `
+  <div class="panel" style="margin-bottom:6px"><div class="row" style="gap:14px;align-items:flex-start">${agAv('Trend Scout')}<div><b style="font-weight:600">What is trending this week</b><p class="mu" style="font-size:.86rem;margin-top:4px;max-width:70ch">The Trend Scout checks TikTok, Google and anonymous Nexora sales every morning. Kenneth decides what the store sells. You can help by filming videos for the trends he picks. Tap a picture to watch the top video.</p></div></div></div>
+  <div class="grid g21" style="margin-top:16px"><div><div class="sec-title" style="margin-top:0">Picked by Kenneth</div><div class="tgrid">${['t3', 't1'].map(id => trendCard(TRENDS.find(t => t.id === id), 'staff')).join('')}</div></div>
+    <div><div class="sec-title" style="margin-top:0">My video tasks</div><div class="panel" id="vtasks"></div></div></div>
+  <div class="sec-title">All trends this week <span class="mu">signals, not guarantees</span></div>
+  <div class="tgrid">${TRENDS.filter(t => !['t3', 't1'].includes(t.id)).map(t => trendCard(t, 'staff')).join('')}</div>`;
+drawVT();
+
+/* ---- live selling ---- */
+liveConsole('#live-console');
+
+/* ---- what the other AI helpers are doing ---- */
+setTimeout(() => AI.stream([
+  { agent: 'Fee Watcher', working: 'Checking price changes…', fyi: true, text: 'Kenneth approved a new price: <b>Glow Toner on Shopee is now ₱499</b>. The chat AI already uses it. Use it too if a buyer calls.' },
+  { agent: 'Risk Checker', working: 'Checking new COD orders…', status: 'wait', text: '<b>Mark S.</b> refused a parcel on Nov 28. I asked him to prepay by GCash before we ship.', why: 'If he calls asking for COD, please do not ship until he pays.', acts: [{ k: 'ok', label: 'Got it', cls: 'ok', result: 'Noted' }] },
+  { agent: 'Ads Analyst', working: 'Reviewing ads…', fyi: true, text: 'Kenneth paused the ad <b>Glow Serum – Broad</b>. Expect fewer Glow Serum chats today.' },
+  { agent: 'Trend Scout', working: 'Matching trends to the store…', status: 'wait', text: 'Kenneth picked <b>Holiday skincare gift set</b>. You have a video task due at 3 PM.', acts: [{ k: 'go', label: 'Open Trend Radar', cls: 'ok', result: 'Opened Trend Radar', then: () => go('radar') }] }
+], 13000), 6000);
+AI.render();
+
 </script>
 </body>
 </html>

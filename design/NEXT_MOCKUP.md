@@ -1,14 +1,14 @@
 # Next mockup backlog
 
-Features to add in the next round of mockups. Status: **Agreed** means Kenneth approved it; **Idea** means it is still up for discussion.
+Features for the mockups. Status: **Built** means it is in the v2 mockups (`admin.html`, `staff.html`); **Agreed** means Kenneth approved it but it is not built yet.
 
 Source research: `reports/Nexora Philippine ecommerce market research.md`.
 
 ---
 
-## 1. Trend Radar (Agreed)
+## 1. Trend Radar (Built)
 
-Replaces and expands the current "Product research" view in `admin.html`.
+Replaces the "Product research" view in `admin.html`, and is also in `staff.html`. Each trend has a product picture and a short sample video preview so owners and staff understand it at a glance. Staff see the same trends, can pick up video tasks, and can ask the owner to order a sample; only the owner can add products.
 
 **Goal:** answer the seller's hardest question, "What should I sell next?", and give them a reason to open Nexora every week.
 
@@ -39,7 +39,7 @@ Example card copy: "Lip oil is trending, but 300 sellers already sell it and you
 
 ---
 
-## 2. Profit Leak Audit (Agreed)
+## 2. Profit Leak Audit (Agreed, not built yet)
 
 Free lead magnet and onboarding step. The seller uploads a Shopee / TikTok Shop / Lazada settlement file. Nexora shows how much money leaked last month and where (fees, RTS, ads, underpriced items).
 
@@ -49,7 +49,7 @@ Also needs a public **"Why Nexora pays for itself"** page with an ROI calculator
 
 ---
 
-## 3. Ideas to discuss
+## 3. The 10 ideas (all Built in v2)
 
 | # | Idea | Why sellers would pay monthly |
 |---|------|------------------------------|
@@ -65,3 +65,25 @@ Also needs a public **"Why Nexora pays for itself"** page with an ROI calculator
 | 3.10 | **Sync health and status page** | Shows "last synced" per store and any platform outage. Builds trust. |
 
 All numbers used in marketing must be validated with pilot sellers first.
+
+### Where each idea lives in the v2 mockups
+
+| # | Admin (`admin.html`) | Staff (`staff.html`) |
+|---|----------------------|----------------------|
+| 3.1 Daily brief | Overview, "Daily brief" phone preview (Messenger, Viber or Email) | Orders, "Your 8 AM brief" |
+| 3.2 Fee change watcher | Profit and expenses, "Fee watch" | AI rail: Fee Watcher tells staff about new prices |
+| 3.3 COD risk check | Orders, "COD risk check" with rules | Order cards show return risk; AI rail |
+| 3.4 Sale-day simulator | Sale planner (new page) | – |
+| 3.5 Cash flow calendar | Cash flow (new page) | – |
+| 3.6 Live selling assistant | Live selling (new page) | Live selling (new page) |
+| 3.7 Seller benchmark | Reports, "How you compare" | – |
+| 3.8 BIR-ready export | Reports, "BIR-ready records" | – |
+| 3.9 Restock forecast | Inventory, "Restock forecast" | – |
+| 3.10 Sync health | Integrations, "Sync health", plus the top bar pill | Top bar pill |
+
+### Making AI activity easy to understand (v2)
+
+- Every AI helper has a name, a colour, an icon and a one-line job ("Spots risky COD orders").
+- Every AI card says, in plain words, what it saw and what it did, with a status: **Done by AI** (with Undo), **Needs your OK**, **Working…** (Reading data → Checking → Deciding) or **For your info**.
+- "Why?" opens the reason; a green tag shows the effect in pesos.
+- The AI panel can be filtered by helper. Overview and the staff Orders page show "Your AI team right now".
