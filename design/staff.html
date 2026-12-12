@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .shell.no-rail{grid-template-columns:228px minmax(0,1fr)}
 
 /* navigation */
-.nav{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--ink)}
+.nav{position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:600;font-size:1.02rem;letter-spacing:.02em}
 .mark{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 210deg,var(--brand),var(--brand2),var(--brand));display:grid;place-items:center;color:#06070b;font-weight:700;font-size:.85rem}
 .brand small{display:block;font-size:.7rem;font-weight:400;color:var(--muted);letter-spacing:0}
@@ -120,6 +120,27 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
 .typing{display:inline-flex;gap:3px;vertical-align:middle}.typing i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:.25}}
 
+/* shared extras */
+button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.chip:hover{color:var(--text);border-color:var(--brand)}
+.switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--line2);border:0;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--good)}.switch.on::after{left:19px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:8px}
+.tile b{font-weight:600}.tile p{font-size:.8rem;color:var(--muted);flex:1}
+.logo-sq{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#06070b;flex:none}
+.timeline{list-style:none;margin:6px 0 4px;padding:0}
+.timeline li{position:relative;padding:0 0 14px 22px;font-size:.85rem}
+.timeline li::before{content:'';position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.timeline li::after{content:'';position:absolute;left:8px;top:17px;bottom:0;width:1px;background:var(--line2)}
+.timeline li:last-child::after{display:none}
+.timeline li.ok::before{background:var(--good)}.timeline li.bad::before{background:var(--bad)}
+.timeline small{display:block;color:var(--muted);font-size:.75rem}
+.meter{margin:10px 0}.meter .row{justify-content:space-between;font-size:.84rem;margin-bottom:5px}
+.check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.check:last-child{border:0}.check .switch{margin-left:auto}
+.check small{display:block;color:var(--muted);font-size:.76rem}
+
 /* overlay */
 .toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;align-items:center}
 .toast{padding:10px 16px;border-radius:var(--r);background:#1a1e2b;border:1px solid var(--line2);font-size:.85rem;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:drop .2s ease-out}
@@ -204,7 +225,9 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
     <div class="brand"><span class="mark">N</span><div>Nexora<small>Luna Beauty PH</small></div></div>
     <button class="nl on" data-go="orders" data-title="Orders" data-ic="orders">Orders<span class="n" id="n-orders"></span></button>
     <button class="nl" data-go="inbox" data-title="Inbox" data-ic="chat">Inbox<span class="n" id="n-inbox"></span></button>
+    <button class="nl" data-go="shipments" data-title="Shipments" data-ic="truck">Shipments<span class="n" id="n-ship"></span></button>
     <button class="nl" data-go="inventory" data-title="Inventory" data-ic="box">Inventory</button>
+    <button class="nl" data-go="products" data-title="Product lookup" data-ic="tag">Product lookup</button>
     <div class="nav-sec">Daily tools</div>
     <button class="nl" onclick="toast('Opens the CSV upload used by your admin')" data-ic="upload">Upload courier file</button>
     <div class="nav-foot"><span class="avatar" style="background:linear-gradient(140deg,#6ee7c8,#4de0ff)">MS</span><div><b>Maria Santos</b><small>Staff · on shift</small></div></div>
@@ -238,6 +261,18 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
         <div class="panel-h"><h2>Stock</h2><span class="mu">counts update when orders are packed or returns are checked</span></div>
         <table><thead><tr><th>Product</th><th>SKU</th><th class="r">On hand</th><th class="r">Reserved</th><th>Runs out</th><th></th></tr></thead><tbody id="inv"></tbody></table>
       </div>
+    </section>
+    <!-- SHIPMENTS -->
+    <section class="view" id="v-shipments">
+      <div class="row" style="margin-bottom:14px"><div class="tabs" id="sfilter"><button class="tab on" data-sf="all">All in transit</button><button class="tab" data-sf="issue">Delivery problems</button><button class="tab" data-sf="late">Late</button></div></div>
+      <div class="panel" style="padding:8px 12px"><table><thead><tr><th>Order</th><th>Courier and tracking</th><th>Destination</th><th>Days out</th><th>Latest update</th><th></th></tr></thead><tbody id="ships"></tbody></table></div>
+      <p class="mu" style="font-size:.78rem;margin-top:10px">Statuses update from J&amp;T and Flash every 30 minutes. LBC updates come from CSV uploads.</p>
+    </section>
+
+    <!-- PRODUCT LOOKUP -->
+    <section class="view" id="v-products">
+      <label class="search" style="width:100%;max-width:420px;margin-bottom:14px" data-ic="search"><input id="pq" placeholder="Type a product name" aria-label="Find a product"></label>
+      <div class="tiles" id="plook"></div>
     </section>
   </main>
 
@@ -281,10 +316,17 @@ const ICONS = {
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
   pause:'<path d="M8 5v14M16 5v14"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wand:'<path d="M4 20L16 8M14 4v3M19 9h-3M18 5l-2 2M7 3l.6 1.6L9 5l-1.4.6L7 7l-.6-1.4L5 5l1.4-.4z"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
   eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-function paintIcons(root = document) { $$('[data-ic]', root).forEach(el => { el.innerHTML = ic(el.dataset.ic) + el.innerHTML; el.removeAttribute('data-ic'); }); }
+function paintIcons(root = document) { $$('[data-ic]', root).forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); el.removeAttribute('data-ic'); }); }
 
 function toast(msg) {
   let w = $('.toast-wrap'); if (!w) { w = document.createElement('div'); w.className = 'toast-wrap'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
@@ -358,6 +400,8 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-feed]'); if (f) { AI.filter = f.dataset.feed; $$('[data-feed]').forEach(x => x.classList.toggle('on', x === f)); AI.render(); }
 });
 setInterval(() => AI.render(), 60000);
+document.addEventListener('click', e => { const w = e.target.closest('.switch'); if (!w) return; const on = w.classList.toggle('on'); w.setAttribute('aria-pressed', on); if (w.dataset.toast) toast(`${w.dataset.toast} ${on ? 'on' : 'off'}`); });
+document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { location.href = 'login.html'; } }); });
 
 const CH = { m: ['Messenger', 'ch-m'], t: ['TikTok', 'ch-t'], i: ['Instagram', 'ch-i'], s: ['Shopee', 'mu'] };
 const STAGES = [
@@ -473,7 +517,34 @@ AI.render = function (f) {
   });
 };
 
-paintIcons(); drawOrders(); drawConvs(); drawThread(); drawInv(); AI.render();
+/* shipments */
+const SHIPS = [
+  { id: 'NX-10487', c: 'Flash Express', tr: 'FLX7781024PH', to: 'Davao City', d: 2, st: 'Arrived at Davao hub', k: 'ok', pay: 'Prepaid' },
+  { id: 'NX-10485', c: 'J&T Express', tr: 'JT0045519832', to: 'Antipolo', d: 3, st: 'Delivery attempt failed: buyer not home', k: 'issue', pay: 'COD' },
+  { id: 'NX-10481', c: 'LBC', tr: 'LBC33019284', to: 'Iloilo City', d: 6, st: 'In transit since Dec 7', k: 'late', pay: 'COD' },
+  { id: 'NX-10480', c: 'J&T Express', tr: 'JT0045518720', to: 'Taguig', d: 1, st: 'Out for delivery', k: 'ok', pay: 'COD' },
+  { id: 'NX-10478', c: 'Flash Express', tr: 'FLX7780991PH', to: 'Dasmariñas, Cavite', d: 2, st: 'Buyer refused: second attempt tomorrow', k: 'issue', pay: 'COD' }
+];
+let sf = 'all';
+function drawShips() {
+  const list = SHIPS.filter(x => sf === 'all' || x.k === sf);
+  $('#ships').innerHTML = list.map(x => `<tr><td><b style="font-weight:500;white-space:nowrap">${x.id}</b><br>${x.pay === 'COD' ? '<span class="chip e">COD</span>' : '<span class="chip">Prepaid</span>'}</td><td>${x.c}<div class="mu" style="font-size:.76rem">${x.tr}</div></td><td>${esc(x.to)}</td><td class="${x.d >= 5 ? 'bad' : ''}">${x.d} ${x.d === 1 ? 'day' : 'days'}</td><td class="${x.k === 'issue' ? 'codc' : x.k === 'late' ? 'bad' : 'mu'}">${esc(x.st)}</td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px">${x.k === 'ok' ? '' : `<button class="btn sm" data-msg="${x.id}">Message buyer</button>`}${x.k === 'late' ? `<button class="btn sm ghost" data-chase="${x.id}">Chase courier</button>` : ''}<button class="btn sm ghost" data-delivered="${x.id}">Mark delivered</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="mu" style="text-align:center;padding:24px">Nothing here. All shipments are moving.</td></tr>';
+  const n = SHIPS.filter(x => x.k !== 'ok').length; $('#n-ship').textContent = n; $('#n-ship').hidden = !n;
+}
+$$('#sfilter .tab').forEach(b => b.onclick = () => { sf = b.dataset.sf; $$('#sfilter .tab').forEach(x => x.classList.toggle('on', x === b)); drawShips(); });
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-msg]'); if (m) { const x = SHIPS.find(s => s.id === m.dataset.msg); modal({ title: `Message the buyer of ${x.id}`, text: 'Sent on the channel they ordered from. AI drafted it; edit before sending.', confirm: 'Send message', body: `<textarea class="inp" name="t" rows="4" aria-label="Message">Hi po! Na-attempt po ng ${x.c} ang delivery ng order ${x.id} pero hindi po kayo naabutan. Ano pong oras kayo available bukas? Salamat po!</textarea>`, onConfirm: () => { x.st = 'Buyer messaged, waiting for reply'; drawShips(); toast('Message sent'); } }); }
+  const c = e.target.closest('[data-chase]'); if (c) { c.disabled = true; c.textContent = 'Ticket filed'; toast('Follow-up ticket filed with LBC'); }
+  const d = e.target.closest('[data-delivered]'); if (d) { const i = SHIPS.findIndex(s => s.id === d.dataset.delivered); const x = SHIPS.splice(i, 1)[0]; drawShips(); toast(`${x.id} marked delivered${x.pay === 'COD' ? '. COD will show as pending remittance.' : ''}`); }
+});
+
+/* product lookup */
+const LOOK = [['Vitamin C Serum', 690, 236, '30 ml · brightening, for all skin types', '#ffb36a,#ff6a88'], ['Hydra Cream 50g', 790, 29, '50 g · moisturizer for dry skin', '#8b7bff,#4de0ff'], ['Glow Toner', 480, 88, '100 ml · gentle exfoliating toner', '#3ddc97,#4de0ff'], ['Lip Tint Duo', 350, 0, 'Rose and Coral · restock Dec 18', '#ff6b81,#ffb547']];
+function drawLook() { const q = ($('#pq').value || '').toLowerCase(); $('#plook').innerHTML = LOOK.filter(p => p[0].toLowerCase().includes(q)).map(p => `<div class="tile"><div class="row"><span class="logo-sq" style="background:linear-gradient(140deg,${p[4]})">${p[0][0]}</span><b>${p[0]}</b></div><p>${p[3]}</p><div class="row"><b style="font-size:1.2rem">${peso(p[1])}</b><div class="spacer"></div><span class="chip ${p[2] === 0 ? 'b' : p[2] < 50 ? 'e' : 'v'}">${p[2] === 0 ? 'Out of stock' : p[2] + ' in stock'}</span></div><button class="btn sm" data-copyp="${LOOK.indexOf(p)}">Copy price reply</button></div>`).join('') || '<p class="mu">No product matches.</p>'; }
+$('#pq').addEventListener('input', drawLook);
+document.addEventListener('click', e => { const b = e.target.closest('[data-copyp]'); if (!b) return; const p = LOOK[b.dataset.copyp]; const t = p[2] ? `Ang ${p[0]} po ay ${peso(p[1])}. Available po, may COD nationwide.` : `Out of stock po ang ${p[0]} ngayon, restock sa Dec 18.`; navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); toast('Copied: ' + t); });
+
+paintIcons(); drawShips(); drawLook(); drawOrders(); drawConvs(); drawThread(); drawInv(); AI.render();
 </script>
 </body>
 </html>

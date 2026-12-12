@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .shell.no-rail{grid-template-columns:228px minmax(0,1fr)}
 
 /* navigation */
-.nav{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--ink)}
+.nav{position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:600;font-size:1.02rem;letter-spacing:.02em}
 .mark{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 210deg,var(--brand),var(--brand2),var(--brand));display:grid;place-items:center;color:#06070b;font-weight:700;font-size:.85rem}
 .brand small{display:block;font-size:.7rem;font-weight:400;color:var(--muted);letter-spacing:0}
@@ -120,6 +120,27 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
 .typing{display:inline-flex;gap:3px;vertical-align:middle}.typing i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:.25}}
 
+/* shared extras */
+button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.chip:hover{color:var(--text);border-color:var(--brand)}
+.switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--line2);border:0;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--good)}.switch.on::after{left:19px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:8px}
+.tile b{font-weight:600}.tile p{font-size:.8rem;color:var(--muted);flex:1}
+.logo-sq{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#06070b;flex:none}
+.timeline{list-style:none;margin:6px 0 4px;padding:0}
+.timeline li{position:relative;padding:0 0 14px 22px;font-size:.85rem}
+.timeline li::before{content:'';position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.timeline li::after{content:'';position:absolute;left:8px;top:17px;bottom:0;width:1px;background:var(--line2)}
+.timeline li:last-child::after{display:none}
+.timeline li.ok::before{background:var(--good)}.timeline li.bad::before{background:var(--bad)}
+.timeline small{display:block;color:var(--muted);font-size:.75rem}
+.meter{margin:10px 0}.meter .row{justify-content:space-between;font-size:.84rem;margin-bottom:5px}
+.check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.check:last-child{border:0}.check .switch{margin-left:auto}
+.check small{display:block;color:var(--muted);font-size:.76rem}
+
 /* overlay */
 .toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;align-items:center}
 .toast{padding:10px 16px;border-radius:var(--r);background:#1a1e2b;border:1px solid var(--line2);font-size:.85rem;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:drop .2s ease-out}
@@ -181,6 +202,7 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
     <button class="nl on" data-go="overview" data-title="Platform overview" data-ic="pulse">Overview</button>
     <button class="nl" data-go="clients" data-title="Clients" data-ic="building">Clients</button>
     <button class="nl" data-go="support" data-title="Support" data-ic="ticket">Support<span class="n" id="n-support"></span></button>
+    <button class="nl" data-go="scale" data-title="Integrations and scale" data-ic="plug">Integrations and scale</button>
     <button class="nl" data-go="system" data-title="System and AI" data-ic="shield">System and AI</button>
     <div class="nav-foot"><span class="avatar" style="background:linear-gradient(140deg,#ffb547,#ff6b81)">JP</span><div><b>JP Reyes</b><small>Platform admin</small></div></div>
   </nav>
@@ -246,6 +268,18 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
         <div class="panel"><div class="panel-h"><h2>Team activity log</h2></div><div id="audit"></div></div>
       </div>
     </section>
+    <!-- SCALE -->
+    <section class="view" id="v-scale">
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="panel kpi"><span>Dashboard load time</span><b>1.2s</b><small class="mu">95% of visits, target 2s</small></div>
+        <div class="panel kpi"><span>CSV import, 1,000 rows</span><b>14s</b><small class="mu">target 30s</small></div>
+        <div class="panel kpi"><span>AI chat reply</span><b>3.1s</b><small class="mu">median</small></div>
+        <div class="panel kpi"><span>Database size</span><b>4.2 GB</b><small class="mu">of 8 GB on the current tier</small></div>
+      </div>
+      <div class="panel" style="margin-bottom:16px"><div class="panel-h"><h2>Marketplace and courier connections</h2><span class="mu">across all clients</span></div>
+        <table><thead><tr><th>Connection</th><th>Clients using it</th><th>Last sync</th><th class="r">Failed syncs, 24h</th><th>Status</th><th></th></tr></thead><tbody id="conns"></tbody></table></div>
+      <div class="panel"><div class="panel-h"><h2>Enterprise requests</h2><span class="mu">businesses asking for custom plans</span></div><div id="ent"></div></div>
+    </section>
   </main>
 </div>
 
@@ -279,10 +313,17 @@ const ICONS = {
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
   pause:'<path d="M8 5v14M16 5v14"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wand:'<path d="M4 20L16 8M14 4v3M19 9h-3M18 5l-2 2M7 3l.6 1.6L9 5l-1.4.6L7 7l-.6-1.4L5 5l1.4-.4z"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
   eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-function paintIcons(root = document) { $$('[data-ic]', root).forEach(el => { el.innerHTML = ic(el.dataset.ic) + el.innerHTML; el.removeAttribute('data-ic'); }); }
+function paintIcons(root = document) { $$('[data-ic]', root).forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); el.removeAttribute('data-ic'); }); }
 
 function toast(msg) {
   let w = $('.toast-wrap'); if (!w) { w = document.createElement('div'); w.className = 'toast-wrap'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
@@ -356,6 +397,8 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-feed]'); if (f) { AI.filter = f.dataset.feed; $$('[data-feed]').forEach(x => x.classList.toggle('on', x === f)); AI.render(); }
 });
 setInterval(() => AI.render(), 60000);
+document.addEventListener('click', e => { const w = e.target.closest('.switch'); if (!w) return; const on = w.classList.toggle('on'); w.setAttribute('aria-pressed', on); if (w.dataset.toast) toast(`${w.dataset.toast} ${on ? 'on' : 'off'}`); });
+document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { location.href = 'login.html'; } }); });
 
 const PRICE = { Starter: 1499, Growth: 3999, Professional: 7999 };
 const LIMIT = { Starter: 300, Growth: 1500, Professional: 5000 };
@@ -437,6 +480,21 @@ $('#tk-solve').onclick = () => { const i = TICKETS.findIndex(x => x.id === tk); 
 $('#uptime').innerHTML = Array.from({ length: 30 }, (_, i) => `<i class="${i === 21 ? 'w' : ''}" title="Day ${i + 1}"></i>`).join('');
 $('#svcs').innerHTML = [['Web app', 'Operational', 'var(--good)'], ['Database', 'Operational', 'var(--good)'], ['CSV imports', '3 in queue', 'var(--good)'], ['AI engine', 'Operational', 'var(--good)'], ['TikTok Shop connection', 'Waiting for API approval', 'var(--cod)'], ['Shopee connection', 'Not started', 'var(--dim)']].map(s => `<div class="svc"><span class="dot" style="background:${s[2]}"></span>${s[0]}<span class="mu">${s[1]}</span></div>`).join('');
 function drawAudit() { $('#audit').innerHTML = LOG.slice(0, 7).map(l => `<div class="svc"><div><b style="font-weight:500">${esc(l[0])}</b> <span class="mu">${esc(l[1])}</span></div><span class="dim" style="white-space:nowrap">${l[2]}</span></div>`).join(''); }
+
+/* integrations and scale */
+const CONNS = [
+  ['TikTok Shop', 5, '3 min ago', 0, 'Healthy'], ['Shopee', 6, '8 min ago', 2, 'Healthy'], ['Lazada', 2, '15 min ago', 0, 'Healthy'],
+  ['Meta Ads', 7, '1 h ago', 0, 'Healthy'], ['J&T Express', 6, '30 min ago', 11, 'Degraded'], ['Flash Express', 4, '30 min ago', 0, 'Healthy'],
+  ['Shopify', 0, '—', 0, 'In development'], ['Lazada Ads', 0, '—', 0, 'Planned']
+];
+function drawConns() {
+  $('#conns').innerHTML = CONNS.map((c, i) => `<tr><td><b style="font-weight:500">${c[0]}</b></td><td>${c[1]}</td><td class="mu">${c[2]}</td><td class="r ${c[3] > 5 ? 'bad' : ''}">${c[3]}</td><td><span class="chip ${c[4] === 'Healthy' ? 'v' : c[4] === 'Degraded' ? 'b' : ''}">${c[4]}</span></td><td class="r">${c[4] === 'Degraded' ? `<button class="btn sm" data-retry="${i}">Retry failed syncs</button>` : ''}</td></tr>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-retry]'); if (!b) return; const c = CONNS[b.dataset.retry]; b.disabled = true; b.textContent = 'Retrying…'; setTimeout(() => { c[3] = 0; c[4] = 'Healthy'; c[2] = 'just now'; drawConns(); log(`Retried failed ${c[0]} syncs`); toast(`${c[0]}: 11 syncs retried, all succeeded`); }, 1500); });
+const ENT = [['Glow Republic', '6 brands, about 12,000 orders a month', 'Needs API access and separate profit per brand'], ['PinoyGadget Hub', '3 warehouses, 8,000 orders a month', 'Needs stock per warehouse']];
+$('#ent').innerHTML = ENT.map((x, i) => `<div class="sig"><div><b>${x[0]}</b><small>${x[1]} · ${x[2]}</small></div><div class="acts"><button class="btn sm pri" data-demo="${i}">Schedule demo</button></div></div>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (!b) return; const x = ENT[b.dataset.demo]; modal({ title: `Demo with ${x[0]}`, confirm: 'Send invite', body: '<label for="dd">Date and time</label><input class="inp" id="dd" name="d" type="datetime-local" required>', onConfirm: () => { b.disabled = true; b.textContent = 'Demo scheduled'; log(`Scheduled enterprise demo with ${x[0]}`); toast(`Invite sent to ${x[0]}`); } }); });
+drawConns();
 
 paintIcons(); redraw(); drawTickets(); drawAudit();
 </script>

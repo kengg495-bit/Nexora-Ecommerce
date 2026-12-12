@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .shell.no-rail{grid-template-columns:228px minmax(0,1fr)}
 
 /* navigation */
-.nav{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--ink)}
+.nav{position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:600;font-size:1.02rem;letter-spacing:.02em}
 .mark{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 210deg,var(--brand),var(--brand2),var(--brand));display:grid;place-items:center;color:#06070b;font-weight:700;font-size:.85rem}
 .brand small{display:block;font-size:.7rem;font-weight:400;color:var(--muted);letter-spacing:0}
@@ -120,6 +120,27 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
 .typing{display:inline-flex;gap:3px;vertical-align:middle}.typing i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:.25}}
 
+/* shared extras */
+button.chip{background:none;cursor:pointer;font:inherit;font-size:.72rem}button.chip:hover{color:var(--text);border-color:var(--brand)}
+.switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--line2);border:0;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--good)}.switch.on::after{left:19px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:8px}
+.tile b{font-weight:600}.tile p{font-size:.8rem;color:var(--muted);flex:1}
+.logo-sq{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#06070b;flex:none}
+.timeline{list-style:none;margin:6px 0 4px;padding:0}
+.timeline li{position:relative;padding:0 0 14px 22px;font-size:.85rem}
+.timeline li::before{content:'';position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.timeline li::after{content:'';position:absolute;left:8px;top:17px;bottom:0;width:1px;background:var(--line2)}
+.timeline li:last-child::after{display:none}
+.timeline li.ok::before{background:var(--good)}.timeline li.bad::before{background:var(--bad)}
+.timeline small{display:block;color:var(--muted);font-size:.75rem}
+.meter{margin:10px 0}.meter .row{justify-content:space-between;font-size:.84rem;margin-bottom:5px}
+.check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.check:last-child{border:0}.check .switch{margin-left:auto}
+.check small{display:block;color:var(--muted);font-size:.76rem}
+
 /* overlay */
 .toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;align-items:center}
 .toast{padding:10px 16px;border-radius:var(--r);background:#1a1e2b;border:1px solid var(--line2);font-size:.85rem;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:drop .2s ease-out}
@@ -178,12 +199,24 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
   <nav class="nav" aria-label="Main">
     <div class="brand"><span class="mark">N</span><div>Nexora<small>Luna Beauty PH</small></div></div>
     <button class="nl on" data-go="overview" data-title="Overview" data-ic="home">Overview</button>
-    <button class="nl" data-go="profit" data-title="Profit" data-ic="profit">Profit</button>
+    <div class="nav-sec">Sell</div>
+    <button class="nl" data-go="products" data-title="Products" data-ic="tag">Products</button>
+    <button class="nl" data-go="orders" data-title="Orders" data-ic="truck">Orders</button>
+    <button class="nl" data-go="inventory" data-title="Inventory" data-ic="box">Inventory</button>
+    <div class="nav-sec">Money</div>
+    <button class="nl" data-go="profit" data-title="Profit and expenses" data-ic="profit">Profit and expenses</button>
+    <button class="nl" data-go="reports" data-title="Reports" data-ic="chart">Reports</button>
+    <div class="nav-sec">Grow</div>
     <button class="nl" data-go="ads" data-title="Ads" data-ic="ads">Ads</button>
+    <button class="nl" data-go="creative" data-title="Creative Studio" data-ic="wand">Creative Studio</button>
+    <button class="nl" data-go="research" data-title="Product research" data-ic="compass">Product research</button>
+    <div class="nav-sec">Customers</div>
+    <button class="nl" data-go="service" data-title="Customer service" data-ic="chat">Customer service</button>
     <div class="nav-sec">Business</div>
-    <button class="nl" data-go="team" data-title="Team" data-ic="team">Team</button>
+    <button class="nl" data-go="team" data-title="Team and permissions" data-ic="team">Team and permissions</button>
+    <button class="nl" data-go="integrations" data-title="Integrations" data-ic="plug">Integrations</button>
     <button class="nl" data-go="import" data-title="Data import" data-ic="upload">Data import</button>
-    <button class="nl" onclick="toast('Settings are not part of this mockup')" data-ic="gear">Settings</button>
+    <button class="nl" data-go="billing" data-title="Plan and billing" data-ic="card">Plan and billing</button>
     <div class="nav-foot"><span class="avatar">KR</span><div><b>Kenneth R.</b><small>Owner · Growth plan</small></div></div>
   </nav>
 
@@ -240,6 +273,11 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
           <table><thead><tr><th>Order</th><th>Payment</th><th>Status</th><th class="r">Profit</th></tr></thead><tbody id="ord-profit"></tbody></table>
         </div>
       </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="panel"><div class="panel-h"><h2>Operating expenses</h2><span class="mu">spread across orders in profit reports</span><div class="spacer"></div><button class="btn sm" onclick="addExpense()">Add expense</button></div>
+          <table><thead><tr><th>Expense</th><th>How often</th><th class="r">Amount</th></tr></thead><tbody id="exp"></tbody></table></div>
+        <div class="panel"><div class="panel-h"><h2>Fees by platform</h2></div><div id="fees"></div></div>
+      </div>
     </section>
 
     <!-- ADS -->
@@ -256,6 +294,9 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
         <div class="panel-h"><h2>Team</h2><span class="mu" id="team-count"></span><div class="spacer"></div><button class="btn sm pri" onclick="invite()">Invite member</button></div>
         <table><thead><tr><th>Name</th><th>Role</th><th>Can see</th><th>Last active</th><th></th></tr></thead><tbody id="team"></tbody></table>
       </div>
+      <div class="panel" style="margin-top:16px"><div class="panel-h"><h2>What each role can do</h2></div>
+        <table><thead><tr><th>Permission</th><th>Owner</th><th>Admin</th><th>Staff</th><th>Viewer</th></tr></thead><tbody><tr><td>See profit and costs</td><td class="good">Yes</td><td class="good">Yes</td><td class="dim">No</td><td class="good">Yes</td></tr><tr><td>Manage products and prices</td><td class="good">Yes</td><td class="good">Yes</td><td class="dim">No</td><td class="dim">No</td></tr><tr><td>Process orders and inventory</td><td class="good">Yes</td><td class="good">Yes</td><td class="good">Yes</td><td class="dim">No</td></tr><tr><td>Reply to customers</td><td class="good">Yes</td><td class="good">Yes</td><td class="good">Yes</td><td class="dim">No</td></tr><tr><td>Approve AI actions on ads and money</td><td class="good">Yes</td><td class="good">Yes</td><td class="dim">No</td><td class="dim">No</td></tr><tr><td>Manage team and billing</td><td class="good">Yes</td><td class="dim">No</td><td class="dim">No</td><td class="dim">No</td></tr></tbody></table>
+        <p class="mu" style="font-size:.78rem;margin-top:10px">Every change by any member is saved in the audit log.</p></div>
     </section>
 
     <!-- IMPORT -->
@@ -264,6 +305,134 @@ tbody tr:hover td{background:rgba(255,255,255,.015)}
         <div class="zone" onclick="fakeImport()" role="button" tabindex="0" data-ic="upload"><b>Drop a CSV file or click to upload</b>Orders, delivery statuses, remittances, ad spend, expenses or products</div>
         <div class="panel"><div class="panel-h"><h2>Recent imports</h2></div><div id="imports"></div></div>
       </div>
+    </section>
+    <!-- PRODUCTS -->
+    <section class="view" id="v-products">
+      <div class="row" style="margin-bottom:14px;flex-wrap:wrap"><div class="tabs" id="pfilter"><button class="tab on" data-pf="all">All</button><button class="tab" data-pf="Active">Active</button><button class="tab" data-pf="low">Low or out of stock</button><button class="tab" data-pf="Draft">Draft</button></div><div class="spacer"></div><button class="btn" onclick="syncAll()" data-ic="plug">Sync to channels</button><button class="btn pri" onclick="productForm()">Add product</button></div>
+      <div class="panel" style="padding:8px 12px">
+        <table><thead><tr><th>Product</th><th>SKU and variant</th><th class="r">Cost</th><th class="r">Price</th><th class="r">Margin</th><th>Selling on</th><th class="r">Stock</th><th>Status</th><th></th></tr></thead><tbody id="catalog"></tbody></table>
+      </div>
+      <p class="mu" style="font-size:.78rem;margin-top:10px">One record per product. Price and stock changes are pushed to every connected channel.</p>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="view" id="v-orders">
+      <div class="row" style="margin-bottom:14px"><div class="tabs" id="ofilter"><button class="tab on" data-of="all">All</button><button class="tab" data-of="COD">COD</button><button class="tab" data-of="In transit">In transit</button><button class="tab" data-of="Delivered">Delivered</button><button class="tab" data-of="Returned">Returned</button></div><div class="spacer"></div><button class="btn" onclick="toast('Exported 312 orders to CSV')">Export CSV</button></div>
+      <div class="panel" style="padding:8px 12px">
+        <table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Channel</th><th class="r">Total</th><th>Payment</th><th>Status</th><th class="r">Profit</th></tr></thead><tbody id="orders"></tbody></table>
+      </div>
+      <p class="mu" style="font-size:.78rem;margin-top:10px">Click an order to see its delivery tracking.</p>
+    </section>
+
+    <!-- INVENTORY -->
+    <section class="view" id="v-inventory">
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="panel kpi"><span>Stock value at cost</span><b>₱78,360</b><small class="mu">4 active products</small></div>
+        <div class="panel kpi"><span>Low or out of stock</span><b class="codc">2</b><small class="mu">Hydra Cream, Lip Tint Duo</small></div>
+        <div class="panel kpi"><span>Count mismatches this month</span><b>1</b><small class="mu">fixed by Maria on Dec 8</small></div>
+      </div>
+      <div class="grid g21">
+        <div class="panel"><div class="panel-h"><h2>Stock movements</h2><span class="mu">every change, with its reason</span></div>
+          <table><thead><tr><th>When</th><th>Product</th><th class="r">Change</th><th>Reason</th><th>By</th></tr></thead><tbody id="moves"></tbody></table></div>
+        <div class="panel"><div class="panel-h"><h2>Reorder suggestions</h2></div><div id="reorders"></div></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="v-reports">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-h"><h2>Sales and profit, last 8 weeks</h2><div class="spacer"></div><span class="row" style="gap:14px;font-size:.8rem"><span class="row" style="gap:6px"><i style="width:10px;height:3px;background:var(--brand);display:inline-block"></i>Sales</span><span class="row" style="gap:6px"><i style="width:10px;height:3px;background:var(--good);display:inline-block"></i>Net profit</span></span></div>
+        <div id="trend"></div>
+      </div>
+      <div class="grid g2">
+        <div class="panel"><div class="panel-h"><h2>Sales by channel</h2><span class="mu">this week</span></div><div id="channels"></div></div>
+        <div class="panel"><div class="panel-h"><h2>AI weekly summary</h2><span class="chip bot">Written by AI</span><div class="spacer"></div><button class="btn sm ghost" onclick="regen()">Rewrite</button></div>
+          <div id="summary" style="font-size:.9rem;line-height:1.6"></div>
+          <div class="check" style="margin-top:10px"><div>Email this report every Monday<small>to Kenneth and Ana</small></div><button class="switch on" aria-label="Email weekly report" aria-pressed="true" data-toast="Weekly email"></button></div>
+          <div class="row" style="margin-top:10px"><button class="btn sm" onclick="toast('Report downloaded as PDF')">Download PDF</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER SERVICE -->
+    <section class="view" id="v-service">
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="panel kpi"><span>Chats today</span><b>128</b><small class="mu">Messenger, Instagram, TikTok</small></div>
+        <div class="panel kpi"><span>Solved by AI</span><b class="good">84%</b><small class="mu">no staff needed</small></div>
+        <div class="panel kpi"><span>Average first reply</span><b>38s</b><small class="mu">staff only: 6 min</small></div>
+        <div class="panel kpi"><span>Orders taken in chat</span><b>41</b><small class="mu">₱38,900 in sales</small></div>
+      </div>
+      <div class="grid g2" style="margin-bottom:16px">
+        <div class="panel"><div class="panel-h"><h2>Connected chat channels</h2></div><div id="chanlist"></div></div>
+        <div class="panel"><div class="panel-h"><h2>What the AI may do</h2></div>
+          <div class="check"><div>Answer product, price and stock questions<small>uses your product catalog</small></div><button class="switch on" aria-pressed="true" aria-label="Answer questions" data-toast="Answering questions"></button></div>
+          <div class="check"><div>Take orders in chat<small>creates the order and sends a summary</small></div><button class="switch on" aria-pressed="true" aria-label="Take orders" data-toast="Taking orders"></button></div>
+          <div class="check"><div>Confirm COD orders before shipping<small>asks the buyer to reply YES</small></div><button class="switch on" aria-pressed="true" aria-label="Confirm COD" data-toast="COD confirmation"></button></div>
+          <div class="check"><div>Offer a discount to save a sale<small>up to 5%, once per customer</small></div><button class="switch" aria-pressed="false" aria-label="Offer discount" data-toast="Discount offers"></button></div>
+          <label class="mu" style="font-size:.78rem;display:block;margin-top:12px">Reply style</label>
+          <select class="inp" style="margin-top:5px" onchange="toast('Reply style: ' + this.value)"><option>Friendly Taglish</option><option>Polite English</option><option>Polite Filipino</option></select>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="panel"><div class="panel-h"><h2>Always hand to a person</h2></div><div id="handoff"></div><button class="btn sm" style="margin-top:10px" onclick="addRule()">Add a rule</button></div>
+        <div class="panel"><div class="panel-h"><h2>Test the chatbot</h2><span class="mu">try a customer question</span></div>
+          <div class="stack" id="botlog" style="gap:8px;min-height:120px;font-size:.86rem"></div>
+          <form class="row" id="botform" style="margin-top:10px"><input class="inp" name="q" placeholder="e.g. Magkano Vitamin C Serum?" aria-label="Customer question"><button class="btn pri">Ask</button></form>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="chip" data-ask="Magkano po Vitamin C Serum?">Price</button><button class="chip" data-ask="May stock pa Lip Tint?">Stock</button><button class="chip" data-ask="Ilang days delivery sa Cebu?">Delivery</button><button class="chip" data-ask="Nagka-rashes ako sa toner">Complaint</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATIVE STUDIO -->
+    <section class="view" id="v-creative">
+      <div class="grid g21">
+        <div class="stack">
+          <form class="panel" id="genform">
+            <div class="panel-h"><h2>Create content</h2></div>
+            <div class="grid g3">
+              <div><label class="mu" style="font-size:.78rem" for="gp">Product</label><select class="inp" id="gp" name="p" style="margin-top:5px"><option>Vitamin C Serum</option><option>Hydra Cream 50g</option><option>Glow Toner</option></select></div>
+              <div><label class="mu" style="font-size:.78rem" for="gt">Type</label><select class="inp" id="gt" name="t" style="margin-top:5px"><option>Video hooks</option><option>Video script</option><option>Captions</option><option>Image ideas</option></select></div>
+              <div><label class="mu" style="font-size:.78rem" for="gl">Language</label><select class="inp" id="gl" name="l" style="margin-top:5px"><option>Taglish</option><option>English</option></select></div>
+            </div>
+            <div class="row" style="margin-top:14px"><button class="btn pri" data-ic="wand">Generate 3 options</button><span class="mu" style="font-size:.78rem">Uses your product details and your best-performing past ads</span></div>
+          </form>
+          <div id="gens"></div>
+        </div>
+        <div class="panel"><div class="panel-h"><h2>Creative library</h2><span class="mu" id="libcount"></span></div><div id="library"></div></div>
+      </div>
+    </section>
+
+    <!-- PRODUCT RESEARCH -->
+    <section class="view" id="v-research">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-h"><h2>Product opportunities</h2><span class="mu">beauty and skincare, Philippines · updated today</span></div>
+        <table><thead><tr><th>Product idea</th><th>Demand, 8 weeks</th><th>Competitor prices</th><th class="r">Est. cost</th><th class="r">Est. margin</th><th>Opportunity</th><th></th></tr></thead><tbody id="opps"></tbody></table>
+        <p class="mu" style="font-size:.76rem;margin-top:10px">Estimates. Margin is before ads, shipping and returns.</p>
+      </div>
+      <div class="grid g2">
+        <div class="panel"><div class="panel-h"><h2>Competitor prices</h2><span class="mu">your products vs similar listings</span></div>
+          <table><thead><tr><th>Your product</th><th class="r">You</th><th class="r">Lowest competitor</th><th>Change</th></tr></thead><tbody id="comp"></tbody></table></div>
+        <div class="panel"><div class="panel-h"><h2>Suppliers</h2><div class="spacer"></div><button class="btn sm" onclick="addSupplier()">Add supplier</button></div>
+          <table><thead><tr><th>Supplier</th><th>Product</th><th class="r">Unit cost</th><th>Lead time</th><th></th></tr></thead><tbody id="suppliers"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section class="view" id="v-integrations">
+      <div class="panel-h"><h2>Stores and marketplaces</h2></div>
+      <div class="tiles" id="int-stores" style="margin-bottom:22px"></div>
+      <div class="panel-h"><h2>Ads, payments and couriers</h2></div>
+      <div class="tiles" id="int-other" style="margin-bottom:22px"></div>
+      <div class="panel row" style="flex-wrap:wrap"><span class="ic" data-ic="lock"></span><div style="flex:1;min-width:220px"><b style="font-weight:600">More stores and brands</b><div class="mu" style="font-size:.84rem">Run several brands from one account, with separate profit for each. Available on Professional.</div></div><button class="btn" data-go="billing">See plans</button></div>
+    </section>
+
+    <!-- BILLING -->
+    <section class="view" id="v-billing">
+      <div class="grid g21" style="margin-bottom:16px">
+        <div class="panel"><div class="panel-h"><h2>Usage this month</h2><span class="mu">Growth plan · renews Jan 5</span></div><div id="usage"></div></div>
+        <div class="panel"><div class="panel-h"><h2>Invoices</h2></div><div id="invoices"></div></div>
+      </div>
+      <div class="grid g3" id="plancards"></div>
     </section>
   </main>
 
@@ -307,10 +476,17 @@ const ICONS = {
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
   pause:'<path d="M8 5v14M16 5v14"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wand:'<path d="M4 20L16 8M14 4v3M19 9h-3M18 5l-2 2M7 3l.6 1.6L9 5l-1.4.6L7 7l-.6-1.4L5 5l1.4-.4z"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
   eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-function paintIcons(root = document) { $$('[data-ic]', root).forEach(el => { el.innerHTML = ic(el.dataset.ic) + el.innerHTML; el.removeAttribute('data-ic'); }); }
+function paintIcons(root = document) { $$('[data-ic]', root).forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); el.removeAttribute('data-ic'); }); }
 
 function toast(msg) {
   let w = $('.toast-wrap'); if (!w) { w = document.createElement('div'); w.className = 'toast-wrap'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
@@ -384,6 +560,8 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-feed]'); if (f) { AI.filter = f.dataset.feed; $$('[data-feed]').forEach(x => x.classList.toggle('on', x === f)); AI.render(); }
 });
 setInterval(() => AI.render(), 60000);
+document.addEventListener('click', e => { const w = e.target.closest('.switch'); if (!w) return; const on = w.classList.toggle('on'); w.setAttribute('aria-pressed', on); if (w.dataset.toast) toast(`${w.dataset.toast} ${on ? 'on' : 'off'}`); });
+document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { location.href = 'login.html'; } }); });
 
 const P = {
   today:{label:'Today you kept',sales:21450,parts:[6900,3100,1890,1520,640,290]},
@@ -475,6 +653,172 @@ AI.stream([
   { agent: 'Product Research', working: 'Checking competitor prices…', text: 'A competitor lowered their Vitamin C serum to ₱649. Your ₱690 still sells; no change suggested.' },
   { agent: 'Creative Assistant', working: 'Drafting video hooks…', status: 'wait', text: 'Drafted 5 TikTok hooks for Hydra Cream based on this week\'s best-selling ad.', acts: [{ k: 'ok', label: 'Send to Creatives', cls: 'ok', result: 'Saved to your creative library' }, { k: 'no', label: 'Discard', cls: 'ghost', result: 'Discarded' }] }
 ], 9000);
+
+/* ---------- 2. products ---------- */
+const CAT = [
+  { n: 'Vitamin C Serum', sku: 'SKU-101', v: '30 ml', cost: 180, price: 690, stock: 236, ch: ['TikTok Shop', 'Shopee', 'Lazada', 'Messenger'], st: 'Active', g: '#ffb36a,#ff6a88' },
+  { n: 'Hydra Cream 50g', sku: 'SKU-117', v: '50 g', cost: 210, price: 790, stock: 29, ch: ['TikTok Shop', 'Shopee', 'Messenger'], st: 'Active', g: '#8b7bff,#4de0ff' },
+  { n: 'Glow Toner', sku: 'SKU-122', v: '100 ml', cost: 150, price: 480, stock: 88, ch: ['Shopee', 'Lazada'], st: 'Active', g: '#3ddc97,#4de0ff' },
+  { n: 'Lip Tint Duo', sku: 'SKU-130', v: 'Rose, Coral', cost: 120, price: 350, stock: 0, ch: ['TikTok Shop', 'Shopee'], st: 'Active', g: '#ff6b81,#ffb547' },
+  { n: 'Sunscreen SPF 50', sku: 'SKU-140', v: '50 ml', cost: 170, price: 599, stock: 0, ch: [], st: 'Draft', g: '#ffd36a,#ff9f6a' }
+];
+let pf = 'all';
+function drawCatalog() {
+  const list = CAT.filter(p => pf === 'all' || p.st === pf || (pf === 'low' && p.st === 'Active' && p.stock < 50));
+  $('#catalog').innerHTML = list.map(p => { const i = CAT.indexOf(p), m = (p.price - p.cost) / p.price * 100; return `<tr><td><div class="row"><span class="logo-sq" style="background:linear-gradient(140deg,${p.g})">${p.n[0]}</span><b style="font-weight:500">${esc(p.n)}</b></div></td><td class="mu">${p.sku}<br><small>${esc(p.v)}</small></td><td class="r">${peso(p.cost)}</td><td class="r">${peso(p.price)}</td><td class="r">${m.toFixed(0)}%</td><td>${p.ch.length ? p.ch.map(c => `<span class="chip" style="margin:1px">${c}</span>`).join('') : '<span class="mu">Not listed</span>'}</td><td class="r ${p.stock === 0 && p.st === 'Active' ? 'bad' : p.stock < 50 && p.st === 'Active' ? 'codc' : ''}">${p.stock}</td><td><span class="chip ${p.st === 'Active' ? 'v' : ''}">${p.st}</span></td><td class="r"><button class="btn sm ghost" data-edit="${i}">Edit</button></td></tr>`; }).join('') || '<tr><td colspan="9" class="mu" style="text-align:center;padding:24px">No products here.</td></tr>';
+}
+$$('#pfilter .tab').forEach(b => b.onclick = () => { pf = b.dataset.pf; $$('#pfilter .tab').forEach(x => x.classList.toggle('on', x === b)); drawCatalog(); });
+const ALLCH = ['TikTok Shop', 'Shopee', 'Lazada', 'Shopify', 'Messenger'];
+function productForm(p) {
+  const isNew = !p; p = p || { n: '', sku: 'SKU-' + (150 + CAT.length), v: '', cost: '', price: '', stock: 0, ch: [], st: 'Draft', g: '#8b7bff,#ff6a88' };
+  modal({ title: isNew ? 'Add product' : `Edit ${p.n}`, confirm: isNew ? 'Save product' : 'Save changes',
+    body: `<div class="grid g2" style="gap:0 12px"><div><label for="fn">Name</label><input class="inp" id="fn" name="n" required value="${esc(p.n)}"></div><div><label for="fs">SKU</label><input class="inp" id="fs" name="sku" required value="${esc(p.sku)}"></div>
+      <div><label for="fv">Variant</label><input class="inp" id="fv" name="v" value="${esc(p.v)}" placeholder="e.g. 30 ml"></div><div><label for="fk">Stock</label><input class="inp" id="fk" name="stock" type="number" min="0" value="${p.stock}"></div>
+      <div><label for="fc">Cost per unit (₱)</label><input class="inp" id="fc" name="cost" type="number" min="0" required value="${p.cost}"></div><div><label for="fp">Selling price (₱)</label><input class="inp" id="fp" name="price" type="number" min="1" required value="${p.price}"></div></div>
+      <p id="fm" class="mu" style="margin:8px 0 0;font-size:.8rem"></p>
+      <label>Sell on</label><div class="row" style="flex-wrap:wrap;gap:12px;font-size:.84rem">${ALLCH.map(c => `<label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--text)"><input type="checkbox" name="ch_${c}" ${p.ch.includes(c) ? 'checked' : ''}>${c}</label>`).join('')}</div>
+      <label for="fd">Description</label><textarea class="inp" id="fd" name="d" rows="3" placeholder="Write one, or let AI draft it"></textarea>
+      <button type="button" class="btn sm" id="fai" style="margin-top:8px">${ic('wand')}Write with AI</button>`,
+    onConfirm: d => { Object.assign(p, { n: d.n, sku: d.sku, v: d.v, cost: +d.cost, price: +d.price, stock: +d.stock, ch: ALLCH.filter(c => d['ch_' + c]) }); if (isNew) CAT.push(p); drawCatalog(); toast(isNew ? `Added ${p.n}` : `Saved ${p.n}. Changes sent to ${p.ch.length} channels.`); } });
+  const upd = () => { const c = +$('#fc').value, pr = +$('#fp').value; $('#fm').textContent = pr ? `Margin before fees and ads: ${peso(pr - c)} per unit (${((pr - c) / pr * 100).toFixed(0)}%)` : ''; };
+  $('#fc').oninput = $('#fp').oninput = upd; upd();
+  $('#fai').onclick = () => { const n = $('#fn').value || 'this product'; $('#fd').value = `${n} — lightweight, fast-absorbing and made for humid Philippine weather. Dermatologist-tested and gentle enough for daily use. Free shipping on orders over ₱1,500; COD available nationwide.`; toast('Draft written. Edit it before saving.'); };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) productForm(CAT[b.dataset.edit]); });
+function syncAll() { toast('Syncing products to TikTok Shop, Shopee and Lazada…'); setTimeout(() => AI.add({ agent: 'Store Sync', status: 'done', text: 'Synced 4 active products to TikTok Shop, Shopee and Lazada. Lip Tint Duo was marked out of stock on all 3.' }, true), 1200); }
+
+/* ---------- 3. orders and inventory ---------- */
+const ORD = [
+  ['NX-10492', 'Dec 12', 'Jessa M.', 'Messenger', 1380, 'COD', 'Confirmed', null, 'Flash Express'],
+  ['NX-10491', 'Dec 12', 'Ramon D.', 'TikTok Shop', 790, 'COD', 'Packed', null, 'J&T Express'],
+  ['NX-10488', 'Dec 11', 'Ella G.', 'Shopee', 1380, 'COD', 'Delivered', 312, 'J&T Express'],
+  ['NX-10487', 'Dec 11', 'Liza P.', 'Messenger', 1580, 'Prepaid', 'In transit', 268, 'Flash Express'],
+  ['NX-10486', 'Dec 10', 'Mark S.', 'TikTok Shop', 690, 'COD', 'Returned', -146, 'J&T Express'],
+  ['NX-10485', 'Dec 10', 'Nico F.', 'Shopee', 1170, 'COD', 'In transit', 221, 'J&T Express'],
+  ['NX-10484', 'Dec 10', 'Pia R.', 'Lazada', 1580, 'Prepaid', 'Delivered', 405, 'LBC'],
+  ['NX-10483', 'Dec 9', 'Joel A.', 'Instagram', 830, 'COD', 'Delivered', 198, 'Flash Express']
+];
+const STEPS = ['Ordered', 'Confirmed', 'Packed', 'Shipped', 'Out for delivery', 'Delivered'];
+let of = 'all';
+function drawOrders() {
+  const list = ORD.filter(o => of === 'all' || o[5] === of || o[6] === of);
+  $('#orders').innerHTML = list.map(o => `<tr style="cursor:pointer" data-ord="${o[0]}" tabindex="0"><td><b style="font-weight:500">${o[0]}</b></td><td class="mu">${o[1]}</td><td>${o[2]}</td><td class="mu">${o[3]}</td><td class="r">${peso(o[4])}</td><td>${o[5] === 'COD' ? '<span class="chip e">COD</span>' : '<span class="chip">Prepaid</span>'}</td><td><span class="chip ${o[6] === 'Delivered' ? 'v' : o[6] === 'Returned' ? 'b' : ''}">${o[6]}</span></td><td class="r ${o[7] == null ? 'mu' : o[7] < 0 ? 'bad' : 'good'}">${o[7] == null ? 'pending' : (o[7] < 0 ? '−' : '') + peso(Math.abs(o[7]))}</td></tr>`).join('');
+}
+$$('#ofilter .tab').forEach(b => b.onclick = () => { of = b.dataset.of; $$('#ofilter .tab').forEach(x => x.classList.toggle('on', x === b)); drawOrders(); });
+function openOrder(id) {
+  const o = ORD.find(x => x[0] === id), ret = o[6] === 'Returned';
+  const reached = { Confirmed: 1, Packed: 2, 'In transit': 3, Delivered: 5, Returned: 4 }[o[6]];
+  const steps = ret ? [...STEPS.slice(0, 5), 'Refused at the door', 'Returned to sender'] : STEPS;
+  const tl = steps.map((s, i) => `<li class="${ret && i >= 5 ? 'bad' : i <= reached ? 'ok' : ''}">${s}<small>${i <= reached || (ret && i >= 5) ? `Dec ${10 + Math.min(i, 2)}, ${8 + i}:${i % 2 ? '15' : '40'} ${i < 4 ? 'AM' : 'PM'}` : 'waiting'}</small></li>`).join('');
+  modal({ title: `${o[0]} · ${o[2]}`, confirm: 'Message customer', text: `${o[3]} · ${peso(o[4])} ${o[5]} · ${o[8]}, tracking ${o[8].slice(0, 3).toUpperCase()}${o[0].slice(3)}PH`, body: `<ul class="timeline">${tl}</ul>${o[7] != null ? `<p style="margin:6px 0 0;font-size:.84rem">Profit on this order: <b class="${o[7] < 0 ? 'bad' : 'good'}">${o[7] < 0 ? '−' : ''}${peso(Math.abs(o[7]))}</b></p>` : ''}`, onConfirm: () => toast(`Opened chat with ${o[2]} on ${o[3]}`) });
+}
+document.addEventListener('click', e => { const r = e.target.closest('[data-ord]'); if (r) openOrder(r.dataset.ord); });
+document.addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('[data-ord]'); if (r && e.key === 'Enter') openOrder(r.dataset.ord); });
+$('#moves').innerHTML = [['Today 9:12', 'Hydra Cream 50g', -2, 'Packed NX-10489', 'Maria'], ['Today 8:50', 'Vitamin C Serum', -1, 'Packed NX-10490', 'Maria'], ['Yesterday', 'Vitamin C Serum', +1, 'Return checked: resellable', 'Paolo'], ['Dec 10', 'Glow Toner', +120, 'Delivery from PureSkin Manila', 'Paolo'], ['Dec 8', 'Hydra Cream 50g', -3, 'Count correction', 'Maria']].map(m => `<tr><td class="mu">${m[0]}</td><td>${m[1]}</td><td class="r ${m[2] < 0 ? 'bad' : 'good'}">${m[2] > 0 ? '+' : ''}${m[2]}</td><td class="mu">${m[3]}</td><td>${m[4]}</td></tr>`).join('');
+$('#reorders').innerHTML = [['Hydra Cream 50g', '120 units from PureSkin Manila', 25200, 'Runs out in ~6 days'], ['Lip Tint Duo', '200 units from ColorPop OEM', 24000, 'Out of stock since Dec 9']].map((r, i) => `<div class="sig" style="display:block;padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-weight:500">${r[0]}</b><div class="mu" style="font-size:.78rem">${r[3]} · ${r[1]} · ${peso(r[2])}</div><button class="btn sm ok" style="margin-top:8px" data-po="${i}">Create purchase order</button></div>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-po]'); if (b) { b.disabled = true; b.textContent = 'Purchase order sent'; toast('Purchase order emailed to the supplier'); } });
+
+/* ---------- 4. expenses ---------- */
+const EXP = [['Staff salaries', 45000, 'Monthly'], ['Rent and storage', 8000, 'Monthly'], ['Packaging', 12000, 'Monthly'], ['Software (incl. Nexora)', 6500, 'Monthly']];
+function drawExp() { $('#exp').innerHTML = EXP.map(x => `<tr><td>${esc(x[0])}</td><td class="mu">${x[2]}</td><td class="r">${peso(x[1])}</td></tr>`).join('') + `<tr><td><b>Total</b></td><td></td><td class="r"><b>${peso(EXP.reduce((s, x) => s + x[1], 0))}</b></td></tr>`; }
+function addExpense() { modal({ title: 'Add an expense', confirm: 'Add expense', body: `<label for="en">What is it for?</label><input class="inp" id="en" name="n" required placeholder="e.g. Photoshoot"><label for="ea">Amount (₱)</label><input class="inp" id="ea" name="a" type="number" min="1" required><label for="ef">How often</label><select class="inp" id="ef" name="f"><option>Monthly</option><option>One time</option><option>Weekly</option></select>`, onConfirm: d => { EXP.push([d.n, +d.a, d.f]); drawExp(); toast(`Added ${d.n}. Profit reports now include it.`); } }); }
+$('#fees').innerHTML = [['Shopee', 6180, '10.5% of Shopee sales'], ['TikTok Shop', 3790, '9.9% of TikTok sales'], ['Lazada', 630, '8.9% of Lazada sales']].map(f => `<div class="pl">${f[0]}<span class="mu" style="font-size:.78rem">${f[2]}</span><b>${peso(f[1])}</b></div>`).join('') + `<div class="pl total">Platform fees this week<b>${peso(10600)}</b></div>`;
+
+/* ---------- 5. reports ---------- */
+const WK = [['Oct 20', 98400, 21900], ['Oct 27', 104200, 23800], ['Nov 3', 111800, 25100], ['Nov 10', 109300, 22400], ['Nov 17', 118600, 27300], ['Nov 24', 126400, 29800], ['Dec 1', 133700, 30750], ['Dec 8', 141900, 34480]];
+function drawTrend() {
+  const W = 720, H = 220, L = 56, R = 20, T = 14, B = 30, max = 160000, x = i => L + i * (W - L - R) / (WK.length - 1), y = v => T + (1 - v / max) * (H - T - B);
+  const line = k => WK.map((w, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(w[k]).toFixed(1)}`).join('');
+  const grid = [0, 40000, 80000, 120000, 160000].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">₱${v / 1000}k</text>`).join('');
+  const xl = WK.map((w, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--dim)">${w[0]}</text>`).join('');
+  const last = WK.at(-1), n = WK.length - 1;
+  $('#trend').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Sales and net profit rose for 8 weeks">${grid}${xl}<path d="${line(1)}" fill="none" stroke="var(--brand)" stroke-width="2.5"/><path d="${line(2)}" fill="none" stroke="var(--good)" stroke-width="2.5"/>${WK.map((w, i) => `<circle cx="${x(i)}" cy="${y(w[1])}" r="3.5" fill="var(--brand)"><title>${w[0]}: sales ${peso(w[1])}</title></circle><circle cx="${x(i)}" cy="${y(w[2])}" r="3.5" fill="var(--good)"><title>${w[0]}: profit ${peso(w[2])}</title></circle>`).join('')}<text x="${x(n) - 6}" y="${y(last[1]) - 10}" text-anchor="end" font-size="12" fill="var(--text)">${peso(last[1])}</text><text x="${x(n) - 6}" y="${y(last[2]) - 10}" text-anchor="end" font-size="12" fill="var(--good)">${peso(last[2])}</text></svg>`;
+}
+const CHS = [['Shopee', 58180], ['TikTok Shop', 38310], ['Messenger', 25540], ['Instagram', 12770], ['Lazada', 7100]];
+$('#channels').innerHTML = CHS.map(c => `<div class="plan-row" style="display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;padding:8px 0;font-size:.86rem"><span>${c[0]}</span><div class="bar" style="height:10px"><i style="width:${c[1] / CHS[0][1] * 100}%;background:var(--brand)"></i></div><span style="text-align:right">${peso(c[1])}</span></div>`).join('');
+const SUMS = [
+  '<p>Sales grew for the third week in a row to <b>₱141,900</b>, and net profit rose faster, to <b>₱34,480</b> (24% of sales).</p><p style="margin-top:8px">Most of the gain came from <b>Vitamin C Serum</b> on Shopee. The one weak spot is returns: refusals in Cavite and Laguna cost ₱8,480 this week. Turning on COD confirmation for those areas is the quickest fix.</p>',
+  '<p>A strong week: <b>₱34,480</b> net profit on <b>₱141,900</b> sales, up from ₱30,750.</p><p style="margin-top:8px">Watch two things next week: Hydra Cream stock runs out in about 6 days, and the Glow Serum – Broad campaign is still below break-even. Both have suggested actions waiting in the AI feed.</p>'];
+let sumI = 0; const regen = () => { sumI = 1 - sumI; $('#summary').innerHTML = SUMS[sumI]; toast('Summary rewritten'); };
+
+/* ---------- 6. customer service ---------- */
+const CHANS = [['Messenger', '#64a8ff', 'Luna Beauty PH page', true], ['Instagram', '#ffb547', '@lunabeauty.ph', true], ['TikTok', '#ff5c8a', 'TikTok Shop chat', true], ['Shopee chat', '#ff7a45', 'Not offered by Shopee yet', null]];
+function drawChans() { $('#chanlist').innerHTML = CHANS.map((c, i) => `<div class="check"><span class="logo-sq" style="background:${c[1]}">${c[0][0]}</span><div>${c[0]}<small>${c[2]}</small></div>${c[3] === null ? '<span class="chip" style="margin-left:auto">Coming later</span>' : `<span class="chip ${c[3] ? 'v' : ''}" style="margin-left:auto">${c[3] ? 'Connected' : 'Off'}</span><button class="btn sm ghost" data-chan="${i}">${c[3] ? 'Disconnect' : 'Connect'}</button>`}</div>`).join(''); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-chan]'); if (!b) return; const c = CHANS[b.dataset.chan]; c[3] = !c[3]; drawChans(); toast(`${c[0]} ${c[3] ? 'connected' : 'disconnected'}`); });
+const RULES = ['Skin reactions or health complaints', 'Refund and return requests', 'Order changes after confirmation', 'Angry or abusive messages', 'Anything the AI is not sure about'];
+function drawRules() { $('#handoff').innerHTML = RULES.map((r, i) => `<div class="check">${esc(r)}<button class="btn sm ghost" style="margin-left:auto" data-rule="${i}" aria-label="Remove rule">${ic('x')}</button></div>`).join(''); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-rule]'); if (b) { const r = RULES.splice(b.dataset.rule, 1)[0]; drawRules(); toast(`Removed: ${r}`); } });
+function addRule() { modal({ title: 'Always hand to a person when…', confirm: 'Add rule', body: '<input class="inp" name="r" required placeholder="e.g. Bulk orders over 20 pieces" aria-label="Rule">', onConfirm: d => { RULES.push(d.r); drawRules(); toast('Rule added'); } }); }
+function botReply(q) {
+  const s = q.toLowerCase();
+  if (/rash|rashes|kati|allergy|reklamo|refund/.test(s)) return [null, 'Handed to staff: health complaint. The customer is told a person will reply within 15 minutes.'];
+  if (/stock|available/.test(s)) return /lip/.test(s) ? ['Out of stock po ang Lip Tint Duo ngayon, restock sa Dec 18. Gusto niyo po ba ma-notify?'] : ['Available po! May 236 pcs pa ng Vitamin C Serum.'];
+  if (/magkano|price|how much|presyo/.test(s)) return ['Ang Vitamin C Serum po ay ₱690 (30 ml). Free shipping sa orders over ₱1,500, at may COD po. Ilang piraso po?'];
+  if (/deliver|days|cebu|davao|ship/.test(s)) return ['3 to 5 days po sa Visayas at Mindanao, 1 to 3 days sa Metro Manila. May COD po nationwide.'];
+  return [null, 'Not sure, so the AI handed it to staff with a summary.'];
+}
+function ask(q) { const [a, sys] = botReply(q); $('#botlog').innerHTML += `<div class="bub" style="align-self:flex-start;max-width:85%;padding:8px 12px;border-radius:12px;background:var(--panel2)">${esc(q)}</div>` + (a ? `<div style="align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:12px;background:rgba(139,123,255,.14);border:1px solid rgba(139,123,255,.3)"><small style="display:block;font-size:.68rem;color:#c9c1ff">Nexora AI</small>${esc(a)}</div>` : '') + (sys ? `<div class="mu" style="align-self:center;font-size:.76rem">${esc(sys)}</div>` : ''); }
+$('#botform').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) { ask(q); e.target.reset(); } };
+document.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) ask(b.dataset.ask); });
+
+/* ---------- 7. creative studio ---------- */
+const GEN = {
+  'Video hooks': p => [`"Hindi ko in-expect na ganito kabilis mag-glow ang skin ko…" (show before/after with ${p})`, `"Stop scrolling kung oily ka pero dry din sa cheeks." Cut to ${p} texture close-up`, `"₱${p.includes('Cream') ? 790 : 690} lang pero pang-derma ang results?" Unbox ${p} in 3 seconds`],
+  'Video script': p => [`0–3s: Hook, mirror selfie, dull skin.\n3–10s: Apply ${p}, show texture.\n10–20s: Day 7 result, natural light.\n20–25s: "COD available, free shipping over ₱1,500." Tap Shop now.`, `0–3s: "3 mistakes sa morning skincare mo."\n3–15s: Mistake 3 is skipping ${p}.\n15–25s: How to use, 2 drops.\n25–30s: Offer and Shop now.`, `0–5s: Customer review read aloud.\n5–20s: Routine with ${p}.\n20–30s: Price, COD, link.`],
+  'Captions': p => [`Glow na pang-araw-araw, hindi lang pang-event ✨ ${p}, COD nationwide. Order na!`, `Humid weather, happy skin. ${p} absorbs in seconds, walang lagkit.`, `Your 30-second routine starts with ${p}. Free shipping over ₱1,500 🚚`],
+  'Image ideas': p => [`${p} on wet stone with water droplets, morning light, text "Glow in 7 days"`, `Flat lay: ${p} with calamansi slices and a white towel, price badge top right`, `Split image: before and after cheek close-up, ${p} bottle in the middle`]
+};
+const LIB = [{ t: 'Video hooks', p: 'Vitamin C Serum', x: '"Akala ko scam, pero…" honest review hook', perf: 'CTR 3.4% · best this month' }, { t: 'Captions', p: 'Hydra Cream 50g', x: 'Tulog ka na, nagwo-work pa rin ang Hydra Cream mo 😴', perf: 'CTR 2.1%' }];
+function drawLib() { $('#libcount').textContent = LIB.length + ' saved'; $('#library').innerHTML = LIB.map((l, i) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:6px"><span class="chip">${l.t}</span><span class="mu" style="font-size:.76rem">${l.p}</span></div><p style="font-size:.84rem;margin:6px 0 2px;white-space:pre-line">${esc(l.x)}</p><small class="${l.perf ? 'good' : 'mu'}" style="font-size:.74rem">${l.perf || 'Not used in an ad yet'}</small></div>`).join(''); }
+$('#genform').onsubmit = e => {
+  e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const out = GEN[d.t](d.p);
+  $('#gens').innerHTML = `<div class="panel"><div class="row"><span class="typing"><i></i><i></i><i></i></span><span class="mu">Writing ${d.t.toLowerCase()} for ${d.p}…</span></div></div>`;
+  setTimeout(() => { $('#gens').innerHTML = `<div class="stack">${out.map((x, i) => `<div class="panel"><div class="row"><span class="chip bot">Option ${i + 1}</span><span class="mu" style="font-size:.76rem">${d.t} · ${d.l}</span><div class="spacer"></div><button class="btn sm ghost" data-copy="${i}">Copy</button><button class="btn sm ok" data-save="${i}">Save to library</button></div><p style="margin-top:10px;font-size:.88rem;white-space:pre-line">${esc(x)}</p></div>`).join('')}</div>`; window._gen = { d, out }; }, 1100);
+};
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-save]'); if (s) { const g = window._gen; LIB.unshift({ t: g.d.t, p: g.d.p, x: g.out[s.dataset.save] }); drawLib(); s.disabled = true; s.textContent = 'Saved'; toast('Saved to library'); }
+  const c = e.target.closest('[data-copy]'); if (c) { navigator.clipboard && navigator.clipboard.writeText(window._gen.out[c.dataset.copy]).catch(() => {}); toast('Copied'); }
+});
+
+/* ---------- 8. product research ---------- */
+const OPPS = [['Niacinamide serum', [3, 4, 4, 5, 6, 7, 8, 9], '₱299–₱599', 95, 'High'], ['Sunscreen stick SPF 50', [4, 4, 5, 5, 6, 6, 7, 8], '₱349–₱699', 140, 'High'], ['Lip and cheek tint', [7, 7, 6, 7, 6, 6, 6, 5], '₱199–₱399', 55, 'Medium'], ['Hair growth serum', [2, 2, 3, 3, 3, 4, 4, 4], '₱399–₱899', 160, 'Medium'], ['Collagen drink', [6, 5, 5, 4, 4, 4, 3, 3], '₱499–₱1,299', 380, 'Low']];
+const spark = a => { const m = Math.max(...a); return `<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="${a.at(-1) >= a[0] ? 'Rising' : 'Falling'} demand" style="stroke:${a.at(-1) >= a[0] ? 'var(--good)' : 'var(--bad)'};stroke-width:2;fill:none"><path d="${a.map((v, i) => `${i ? 'L' : 'M'}${i * 11 + 2} ${22 - v / m * 18}`).join('')}"/></svg>`; };
+const mid = r => { const n = r.replace(/[₱,]/g, '').split('–').map(Number); return (n[0] + n[1]) / 2; };
+$('#opps').innerHTML = OPPS.map((o, i) => { const price = Math.round(mid(o[2]) / 10) * 10 - 1; return `<tr><td><b style="font-weight:500">${o[0]}</b></td><td>${spark(o[1])}</td><td class="mu">${o[2]}</td><td class="r">${peso(o[3])}</td><td class="r">${Math.round((price - o[3]) / price * 100)}%</td><td><span class="chip ${o[4] === 'High' ? 'v' : o[4] === 'Medium' ? 'e' : ''}">${o[4]}</span></td><td class="r"><button class="btn sm" data-opp="${i}">Analyze</button></td></tr>`; }).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-opp]'); if (!b) return; const o = OPPS[b.dataset.opp], price = Math.round(mid(o[2]) / 10) * 10 - 1;
+  modal({ title: o[0], confirm: 'Add to watchlist', text: `Demand is ${o[1].at(-1) > o[1][0] ? 'rising' : 'falling'} over 8 weeks. Competitors sell at ${o[2]}.`, body: `<div class="pl">Suggested price<b>${peso(price)}</b></div><div class="pl">Estimated supplier cost<b>${peso(o[3])}</b></div><div class="pl">Margin before fees and ads<b class="good">${peso(price - o[3])}</b></div><div class="pl">Fits your store<b>${o[4] === 'Low' ? 'Weak: different buyers' : 'Yes: same buyers as Vitamin C Serum'}</b></div>`, onConfirm: () => toast(`${o[0]} added to watchlist`) }); });
+$('#comp').innerHTML = [['Vitamin C Serum', 690, 649, 'Dropped ₱40 this week', 'bad'], ['Hydra Cream 50g', 790, 820, 'No change', 'mu'], ['Glow Toner', 480, 455, 'Dropped ₱25', 'bad'], ['Lip Tint Duo', 350, 299, 'No change', 'mu']].map(c => `<tr><td>${c[0]}</td><td class="r">${peso(c[1])}</td><td class="r">${peso(c[2])}</td><td class="${c[4]}" style="font-size:.8rem">${c[3]}</td></tr>`).join('');
+const SUP = [['GlowLab Supply', 'Vitamin C Serum', 180, '7 days'], ['PureSkin Manila', 'Hydra Cream 50g', 210, '4 days'], ['ColorPop OEM', 'Lip Tint Duo', 120, '14 days']];
+function drawSup() { $('#suppliers').innerHTML = SUP.map((s, i) => `<tr><td>${esc(s[0])}</td><td class="mu">${esc(s[1])}</td><td class="r">${peso(s[2])}</td><td class="mu">${esc(s[3])}</td><td class="r"><button class="btn sm ghost" data-quote="${i}">Request quote</button></td></tr>`).join(''); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-quote]'); if (b) { b.disabled = true; b.textContent = 'Requested'; toast(`Quote request sent to ${SUP[b.dataset.quote][0]}`); } });
+function addSupplier() { modal({ title: 'Add supplier', confirm: 'Add supplier', body: `<label for="sn">Supplier name</label><input class="inp" id="sn" name="n" required><label for="sp">Product</label><input class="inp" id="sp" name="p" required><label for="sc">Unit cost (₱)</label><input class="inp" id="sc" name="c" type="number" min="1" required><label for="sl">Lead time</label><input class="inp" id="sl" name="l" placeholder="e.g. 10 days">`, onConfirm: d => { SUP.push([d.n, d.p, +d.c, d.l || '—']); drawSup(); toast(`Added ${d.n}`); } }); }
+
+/* ---------- 9. integrations and billing ---------- */
+const INTS = [
+  ['stores', 'TikTok Shop', '#ff5c8a', 'Orders, products, payouts', 'on', 'Synced 4 min ago'], ['stores', 'Shopee', '#ff7a45', 'Orders, products, payouts, ads', 'on', 'Synced 12 min ago'],
+  ['stores', 'Lazada', '#5c6bff', 'Orders, products, payouts', 'off', ''], ['stores', 'Shopify', '#3ddc97', 'Your own website orders', 'off', ''],
+  ['other', 'Meta Ads', '#64a8ff', 'Facebook and Instagram ad spend', 'on', 'Synced 1 h ago'], ['other', 'TikTok Ads', '#ff5c8a', 'Ad spend and results', 'on', 'Synced 1 h ago'],
+  ['other', 'J&T Express', '#ff6b81', 'Delivery status and COD remittance', 'on', 'Synced 30 min ago'], ['other', 'Flash Express', '#ffd36a', 'Delivery status and COD remittance', 'on', 'Synced 30 min ago'],
+  ['other', 'LBC', '#ff6b81', 'CSV upload for now', 'csv', 'Last upload Dec 9'], ['other', 'GCash and Maya', '#4de0ff', 'Prepaid payment records', 'soon', '']
+];
+function drawInts() {
+  const tile = (x, i) => `<div class="tile"><div class="row"><span class="logo-sq" style="background:${x[2]}">${x[1][0]}</span><b>${x[1]}</b></div><p>${x[3]}${x[5] ? `<br><span class="dim">${x[5]}</span>` : ''}</p><div class="row">${x[4] === 'on' ? '<span class="chip v">Connected</span><div class="spacer"></div><button class="btn sm ghost" data-int="' + i + '">Disconnect</button>' : x[4] === 'csv' ? '<span class="chip e">CSV only</span>' : x[4] === 'soon' ? '<span class="chip">Coming soon</span>' : `<button class="btn sm pri" data-int="${i}">Connect</button>`}</div></div>`;
+  $('#int-stores').innerHTML = INTS.map((x, i) => x[0] === 'stores' ? tile(x, i) : '').join('');
+  $('#int-other').innerHTML = INTS.map((x, i) => x[0] === 'other' ? tile(x, i) : '').join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; const x = INTS[b.dataset.int];
+  if (x[4] === 'on') return modal({ title: `Disconnect ${x[1]}?`, text: 'New data stops coming in. Everything already imported stays.', confirm: 'Disconnect', danger: true, onConfirm: () => { x[4] = 'off'; x[5] = ''; drawInts(); toast(`${x[1]} disconnected`); } });
+  modal({ title: `Connect ${x[1]}`, text: `You will log in to ${x[1]} and allow Nexora to read ${x[3].toLowerCase()}. Nexora never changes your store without your approval.`, confirm: `Log in to ${x[1]}`, onConfirm: () => { x[4] = 'on'; x[5] = 'Importing the last 90 days…'; drawInts(); toast(`${x[1]} connected`); setTimeout(() => { x[5] = 'Synced just now'; drawInts(); AI.add({ agent: 'Store Sync', status: 'done', text: `Imported 90 days of data from <b>${x[1]}</b>. Profit reports now include it.` }, true); }, 2500); } }); });
+const PLANS = [['Starter', 1499, ['Up to 300 orders a month', '2 channels, 2 users', 'Profit per order', 'Monthly AI report', 'Chat support, 1 business day']], ['Growth', 3999, ['Up to 1,500 orders a month', '5 channels, 5 users with roles', 'Profit per product, ad and courier', 'Weekly AI reports and alerts', 'Chat support, within 4 hours']], ['Professional', 7999, ['Up to 5,000 orders a month', 'Unlimited channels, 15 users', 'Several brands and stores', 'Daily AI reports and approvals', 'Priority support and monthly review']]];
+let myPlan = 'Growth';
+function drawBilling() {
+  $('#usage').innerHTML = [['Orders', 1180, 1500], ['Team members', 4, 5], ['Connected channels', 3, 5]].map(u => `<div class="meter"><div class="row"><span>${u[0]}</span><span class="mu">${u[1].toLocaleString()} of ${u[2].toLocaleString()}</span></div><div class="bar"><i style="width:${u[1] / u[2] * 100}%;background:${u[1] / u[2] > .85 ? 'var(--cod)' : 'var(--brand)'}"></i></div></div>`).join('') + '<p class="mu" style="font-size:.78rem">At this pace you will reach 1,500 orders around Dec 27.</p>';
+  $('#invoices').innerHTML = ['Dec 5', 'Nov 5', 'Oct 5'].map(d => `<div class="pl">${d}<span class="chip v">Paid</span><b>${peso(3999)}</b></div>`).join('');
+  $('#plancards').innerHTML = PLANS.map(p => `<div class="panel" style="${p[0] === myPlan ? 'border-color:var(--brand)' : ''}"><div class="row"><h2 style="font-size:1rem;font-weight:600">${p[0]}</h2>${p[0] === myPlan ? '<span class="chip bot">Your plan</span>' : ''}</div><div style="font-size:1.6rem;font-weight:600;margin:8px 0">${peso(p[1])}<span class="mu" style="font-size:.85rem;font-weight:400"> / month</span></div><ul style="list-style:none;font-size:.84rem;display:grid;gap:6px;margin-bottom:16px">${p[2].map(f => `<li class="row" style="gap:8px;align-items:flex-start"><span class="good">${ic('check')}</span>${f}</li>`).join('')}</ul>${p[0] === myPlan ? '<button class="btn" disabled style="width:100%;justify-content:center">Current plan</button>' : `<button class="btn ${p[1] > 3999 ? 'pri' : ''}" style="width:100%;justify-content:center" data-plan="${p[0]}">${p[1] > PLANS.find(x => x[0] === myPlan)[1] ? 'Upgrade' : 'Switch'} to ${p[0]}</button>`}</div>`).join('') + '<p class="mu" style="font-size:.78rem;grid-column:1/-1">Enterprise: custom limits, API access and a dedicated contact. Talk to us.</p>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; const p = PLANS.find(x => x[0] === b.dataset.plan); modal({ title: `Switch to ${p[0]}?`, text: `${peso(p[1])} a month, starting on your next billing date (Jan 5). Your data stays exactly as it is.`, confirm: `Switch to ${p[0]}`, onConfirm: () => { myPlan = p[0]; drawBilling(); $('.nav-foot small').textContent = `Owner · ${p[0]} plan`; toast(`You are now on ${p[0]}`); } }); });
+
+drawCatalog(); drawOrders(); drawExp(); drawTrend(); $('#summary').innerHTML = SUMS[0]; drawChans(); drawRules(); drawLib(); drawSup(); drawInts(); drawBilling();
 
 paintIcons(); drawHero(); drawAds(); drawTeam(); drawImports();
 </script>
