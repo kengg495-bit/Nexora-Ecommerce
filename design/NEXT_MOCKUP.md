@@ -1,6 +1,6 @@
 # Next mockup backlog
 
-Features for the mockups. Status: **Built** means it is in the v2 mockups (`admin.html`, `staff.html`); **Agreed** means Kenneth approved it but it is not built yet.
+Features for the mockups. Status: **Built** means it is in the mockups (`login.html`, `admin.html`, `staff.html`, `platform.html`); **Agreed** means Kenneth approved it but it is not built yet. The latest round is v4 (section 4).
 
 Source research: `reports/Nexora Philippine ecommerce market research.md`.
 
@@ -87,3 +87,54 @@ All numbers used in marketing must be validated with pilot sellers first.
 - Every AI card says, in plain words, what it saw and what it did, with a status: **Done by AI** (with Undo), **Needs your OK**, **Working…** (Reading data → Checking → Deciding) or **For your info**.
 - "Why?" opens the reason; a green tag shows the effect in pesos.
 - The AI panel can be filtered by helper. Overview and the staff Orders page show "Your AI team right now".
+
+
+---
+
+## 4. Mockups v4: working demo accounts, simpler screens, 8 new features (all Built)
+
+### 4.1 Demo accounts that work
+
+The mockup now has fake but working accounts. They are saved only in the browser (localStorage); nothing is sent anywhere.
+
+| Account | Email | Password | Opens |
+|---|---|---|---|
+| Owner | kenneth@lunabeauty.ph | demo1234 | `admin.html`, full access |
+| Staff | maria@lunabeauty.ph | demo1234 | `staff.html` |
+| Partner (40% owner) | liza@lunabeauty.ph | demo1234 | `admin.html`, read-only |
+| Nexora team | team@nexora.ph | demo1234 | `platform.html` |
+
+- **Create account** makes a real (fake) owner login. The new owner gets sample data, a welcome banner and a 1-minute tour.
+- **Log in** checks email and password and shows clear errors. **Log out** clears the session.
+- Opening a page without logging in sends you to the login page. Each role only opens its own page.
+- The owner can **give a staff member a login** (Staff checks or Team) and **invite a partner** (Partner view). Those people can then log in.
+- New signups and waitlist requests appear at the top of **Owners** in the Nexora team page.
+- Data (claims, prices, to-dos, withdrawals) is saved per business, so two owners of the same business see the same numbers.
+
+### 4.2 Easier to understand ("anyone can use it")
+
+| Change | What it does |
+|---|---|
+| Plain-word menu | Home, Sell, Money, Grow, Customers, Team and trust, Setup. Each item has a one-line description on hover. |
+| Simple menu / All tools | Simple menu hides advanced tools (Live selling, Cash flow, Reports, Trend Radar, Creative Studio, Import, Billing). New accounts start in Simple. |
+| Help box on every page | "What is this page?" in one sentence, plus numbered steps. "Got it" hides it; Help brings it back. |
+| Ask Nexora bar | Type in your own words ("unpaid COD", "magkano ibebenta", "tax", "who packed") and jump to the right page. Shortcut: `/`. |
+| Today in 10 seconds | Three big cards on Home: what you kept, what needs you, money to get back. Then a "Do these today" checklist. |
+| Guided tour | Spotlight tour of the menu, Ask bar, the 3 cards, the to-do list and the AI team. Runs once for new accounts; Help → Take the tour. |
+
+### 4.3 New features
+
+| # | Feature | Where | What the owner sees |
+|---|---|---|---|
+| 4.3.1 | **Money recovery** | Money → Money recovery | Claims for unpaid COD, wrong fees, lost returns, double charges, damaged returns and refunds without a return. Each has the amount, the deadline (estimate), the proof, and a pre-written claim message. Ready → Filed → Won. "Scan again" finds new ones. |
+| 4.3.2 | **Price helper** | Sell → Price helper | Type the cost, pick the channel, set the profit you want. Nexora adds fees, ads, returns and packaging and suggests a price ending in 9, the lowest safe price, and compares with other sellers. "Use this price" updates the product. |
+| 4.3.3 | **Sale-day calendar** | Money → Sale days | Upcoming double-day sales, paydays (15th and 30th) and holiday sales with countdowns and a prep checklist. Labelled "general knowledge, not checked". The sale planner sits below it. |
+| 4.3.4 | **Tax season** | Money → Tax season | Next deadline, a readiness checklist (sales, fees, receipts, Form 2307 per platform), a quarter summary and a one-click accountant pack. Labelled "general guide; your accountant confirms". |
+| 4.3.5 | **Switch to Nexora** (Move-in Assistant) | Setup → Switch to Nexora | An AI chat guides the move: where the data is now → files → column matching with confidence → fixes (duplicates, missing costs, date formats, product names) → import → done, with a 7-day side-by-side check. |
+| 4.3.6 | **Staff checks** | Team and trust → Staff checks | Packing proof gallery (video, weight check), blind stock counts, rules for staff, and a "who did what" log with problem flags and "Ask about it". The staff app now requires a packing proof before "Mark packed". |
+| 4.3.7 | **Scale check** | Grow → Ads and scale check | Profit per order for each ad and product, a "what if I spend more / give a discount" simulator, and a warning before adding budget to an ad that loses money per order. |
+| 4.3.8 | **Partner view** | Team and trust → Partner view | Owner shares, a verified monthly statement (locked months), each owner's share and what they already took, withdrawals that need the other owner's OK, and change history. Partners log in read-only. |
+
+New AI helpers in the AI panel: Recovery Agent, Price Helper, Tax Helper, Staff Checker, Move-in Assistant.
+
+Still not built: Profit Leak Audit (section 2).

@@ -513,6 +513,41 @@ body{background:
 </div>
 
 <script>
+/* ===== fake accounts for the mockup: stored in this browser only ===== */
+const NX = {
+  key: 'nexora-demo-db-v4', skey: 'nexora-demo-session-v4', mem: null,
+  seed() {
+    return {
+      users: [
+        { id: 'u1', name: 'Kenneth Reyes', email: 'kenneth@lunabeauty.ph', pw: 'demo1234', role: 'owner', biz: 'Luna Beauty PH', plan: 'Growth', ini: 'KR', demo: true, share: 60 },
+        { id: 'u2', name: 'Maria Santos', email: 'maria@lunabeauty.ph', pw: 'demo1234', role: 'staff', biz: 'Luna Beauty PH', ini: 'MS', demo: true },
+        { id: 'u3', name: 'Liza Reyes', email: 'liza@lunabeauty.ph', pw: 'demo1234', role: 'partner', biz: 'Luna Beauty PH', ini: 'LR', demo: true, share: 40 },
+        { id: 'u4', name: 'JP Reyes', email: 'team@nexora.ph', pw: 'demo1234', role: 'hq', biz: 'Nexora HQ', ini: 'JP', demo: true }
+      ], waitlist: [], data: {}
+    };
+  },
+  load() { try { const d = JSON.parse(localStorage.getItem(this.key)); if (d) return d; } catch (e) { } return this.mem || (this.mem = this.seed()); },
+  save(db) { this.mem = db; try { localStorage.setItem(this.key, JSON.stringify(db)); } catch (e) { } },
+  ini: n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'NX',
+  find(email) { return this.load().users.find(u => u.email.toLowerCase() === String(email).trim().toLowerCase()); },
+  addUser(u) { const db = this.load(); if (db.users.some(x => x.email.toLowerCase() === u.email.toLowerCase())) return null; u.id = 'u' + Date.now().toString(36); u.ini = u.ini || this.ini(u.name); u.created = new Date().toISOString(); db.users.push(u); this.save(db); return u; },
+  sess(u, extra = {}) { return { uid: u.id, name: u.name, email: u.email, role: u.role, biz: u.biz, plan: u.plan || 'Growth', ini: u.ini, demo: !!u.demo, share: u.share || 0, ...extra }; },
+  setSession(s) { this.cur = s; try { localStorage.setItem(this.skey, JSON.stringify(s)); } catch (e) { } },
+  session() {
+    const m = location.hash.match(/s=([^&]+)/);
+    if (m) { try { const s = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); this.setSession(s); history.replaceState(null, '', location.pathname); return s; } catch (e) { } }
+    if (this.cur) return this.cur;
+    try { return this.cur = JSON.parse(localStorage.getItem(this.skey)); } catch (e) { return null; }
+  },
+  home: r => ({ owner: 'admin.html', partner: 'admin.html', staff: 'staff.html', hq: 'platform.html' })[r] || 'login.html',
+  open(page, s) { this.setSession(s); location.href = page + '#s=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(s))))); },
+  logout() { this.cur = null; try { localStorage.removeItem(this.skey); } catch (e) { } location.href = 'login.html'; },
+  guard(roles) { const s = this.session(); if (!s || !roles.includes(s.role)) { location.replace('login.html'); return null; } return s; },
+  ns() { const s = this.cur || this.session() || {}; return (s.biz || '_') + ':'; },
+  get(k, d) { const v = this.load().data[this.ns() + k]; return v === undefined ? d : v; },
+  put(k, v) { const db = this.load(); db.data[this.ns() + k] = v; this.save(db); }
+};
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const peso = n => '₱' + Math.round(n).toLocaleString('en-PH');
@@ -627,7 +662,7 @@ document.addEventListener('click', e => {
 });
 setInterval(() => AI.render(), 60000);
 document.addEventListener('click', e => { const w = e.target.closest('.switch'); if (!w) return; const on = w.classList.toggle('on'); w.setAttribute('aria-pressed', on); if (w.dataset.toast) toast(`${w.dataset.toast} ${on ? 'on' : 'off'}`); });
-document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { location.href = 'login.html'; } }); });
+document.addEventListener('click', e => { const f = e.target.closest('.nav-foot'); if (f) modal({ title: 'Log out?', text: 'You will return to the login page.', confirm: 'Log out', onConfirm: () => { typeof NX !== 'undefined' ? NX.logout() : (location.href = 'login.html'); } }); });
 
 const PRICE = { Starter: 1499, Growth: 3999, Professional: 7999 };
 const LIMIT = { Starter: 300, Growth: 1500, Professional: 5000 };
@@ -787,6 +822,235 @@ $('#v-overview .mrr').insertAdjacentHTML('afterend', `<div class="panel" style="
 $('#bt-mini').innerHTML = Object.entries(BT).map(([k, b]) => `<div class="row"><span class="logo-sq" style="background:color-mix(in srgb,${b[1]} 18%,transparent);color:${b[1]}">${ic(b[2])}</span><div><b style="font-weight:600">${b[3] ? OWNERS.flatMap(o => o.biz).filter(x => x[1] === k).length + ' businesses' : WAIT[k] + ' on waitlist'}</b><div class="mu" style="font-size:.76rem">${b[0]} · ${b[3] ? 'live' : 'coming soon'}</div></div></div>`).join('');
 const _redraw = redraw; redraw = function () { _redraw(); drawOwners(); };
 drawOwners();
+
+/* ===== v4 shared: signed-in user, plain-language help, Ask bar, tour, read-only mode ===== */
+Object.assign(ICONS, {
+  swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.2-1.5 2.5M12 17v.01"/>',
+  recover: '<path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7L4 9"/><path d="M4 4v5h5"/><path d="M12 8v8M14.5 9.5c-.5-.6-1.4-1-2.5-1-1.4 0-2.5.7-2.5 1.7s1 1.4 2.5 1.7 2.5.8 2.5 1.8-1.1 1.7-2.5 1.7c-1.1 0-2-.4-2.5-1"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  users2: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 2.7-5 6-5s6 2 6 5M14 15.2c.6-.1 1.3-.2 2-.2 3.3 0 6 2 6 5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+});
+if (typeof AGENTS !== 'undefined') Object.assign(AGENTS, {
+  'Recovery Agent': { c: '#7cf29a', ic: 'recover', role: 'Finds money owed to you' },
+  'Move-in Assistant': { c: '#5ee6ff', ic: 'swap', role: 'Moves you from your old system' },
+  'Price Helper': { c: '#ffd166', ic: 'tag', role: 'Suggests selling prices' },
+  'Tax Helper': { c: '#a0e7ff', ic: 'receipt', role: 'Gets your tax records ready' },
+  'Staff Checker': { c: '#ff9f6b', ic: 'eye', role: 'Checks packing, counts and changes' }
+});
+
+(function () {
+  const css = `
+  .help{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid rgba(139,123,255,.32);background:linear-gradient(120deg,rgba(139,123,255,.12),rgba(77,224,255,.05));border-radius:16px;margin-bottom:18px}
+  .help .hi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(139,123,255,.2);color:#d2cbff;flex:none}
+  .help .hi svg{width:19px;height:19px}
+  .help b.t{font-weight:600;font-size:.95rem;display:block}
+  .help p{font-size:.84rem;color:var(--muted);margin-top:2px;line-height:1.45}
+  .help ol{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin-top:10px;counter-reset:h}
+  .help li{font-size:.78rem;padding:5px 11px 5px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);counter-increment:h;display:flex;gap:7px;align-items:center}
+  .help li::before{content:counter(h);width:18px;height:18px;border-radius:50%;background:var(--brand);color:#06070b;font-weight:700;font-size:.7rem;display:grid;place-items:center}
+  .help .x{margin-left:auto}
+  body.help-hide .help{display:none}
+  .ask{position:relative;width:min(380px,40vw)}
+  .ask .search{width:100%;border-color:rgba(139,123,255,.45);background:linear-gradient(90deg,rgba(139,123,255,.1),var(--panel))}
+  .ask input{background:none;border:0;outline:0;color:var(--text);width:100%;font:inherit;font-size:.86rem}
+  .ask-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:6px;z-index:60;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .ask.on .ask-drop{display:block}
+  .ask-drop button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--text);cursor:pointer;font-size:.86rem}
+  .ask-drop button:hover,.ask-drop button.on{background:rgba(139,123,255,.14)}
+  .ask-drop small{display:block;color:var(--muted);font-size:.74rem}
+  .ask-drop .hint{font-size:.74rem;color:var(--dim);padding:6px 10px}
+  .nav .mode-sw{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;margin:2px 0 8px}
+  .nav .mode-sw button{flex:1;border:0;background:none;color:var(--muted);font-size:.74rem;padding:5px;border-radius:7px;cursor:pointer}
+  .nav .mode-sw button.on{background:var(--panel2);color:var(--text)}
+  body.simple .nl[data-adv]{display:none}
+  .nl .why{display:none}
+  .nl .cnt{margin-left:auto;font-size:.68rem;background:var(--good);color:#06070b;font-weight:700;border-radius:999px;padding:0 7px}
+  .tour-spot{position:fixed;z-index:120;border-radius:14px;box-shadow:0 0 0 9999px rgba(3,4,10,.72),0 0 0 2px var(--brand);transition:all .3s;pointer-events:none}
+  .tour-card{position:fixed;z-index:121;width:320px;background:var(--panel2);border:1px solid var(--brand);border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .tour-card b{font-size:1rem;font-weight:600;display:block;margin-bottom:4px}
+  .tour-card p{font-size:.86rem;color:var(--muted);line-height:1.45}
+  .tour-card .row{margin-top:12px}
+  .banner{display:flex;gap:12px;align-items:center;padding:11px 16px;border-radius:14px;margin-bottom:16px;font-size:.86rem;border:1px solid}
+  .banner.ro{border-color:rgba(255,181,71,.4);background:rgba(255,181,71,.08)}
+  .banner.new{border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.07)}
+  .banner svg{width:18px;height:18px}
+  body.ro .ro-hide{display:none!important}
+  .ten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .ten button{all:unset;cursor:pointer;border-radius:18px;padding:18px 20px;border:1px solid var(--line2);background:var(--panel);display:flex;flex-direction:column;gap:4px;transition:transform .15s,border-color .15s}
+  .ten button:hover{transform:translateY(-2px);border-color:var(--c)}
+  .ten button:focus-visible{outline:2px solid var(--brand)}
+  .ten .k{font-size:.8rem;color:var(--muted);display:flex;gap:7px;align-items:center}
+  .ten .k svg{color:var(--c);width:17px;height:17px}
+  .ten .v{font-size:2rem;font-weight:650;letter-spacing:-.03em;color:var(--c)}
+  .ten small{font-size:.8rem;color:var(--muted)}
+  .ten .go{font-size:.78rem;color:var(--text);margin-top:6px}
+  .todo{display:grid;gap:8px}
+  .todo label{display:flex;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:.9rem;background:var(--panel)}
+  .todo label.done{opacity:.5}.todo label.done span{text-decoration:line-through}
+  .todo input{width:18px;height:18px;accent-color:var(--good)}
+  .todo .btn{margin-left:auto}
+  .big-n{font-size:2.3rem;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+  .claims{display:grid;gap:10px}
+  .claim{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .claim .ty{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+  .claim .ty svg{width:20px;height:20px}
+  .claim b{font-weight:550}
+  .claim .ev{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .claim .ev span{font-size:.7rem;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--muted)}
+  .claim .ev span::before{content:'📎 '}
+  .claim .amt{text-align:right}
+  .claim .amt b{font-size:1.15rem;display:block}
+  .dl{font-size:.74rem}
+  .stepper{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .stepper span{font-size:.76rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+  .stepper span.on{color:#06070b;background:var(--brand2);border-color:var(--brand2);font-weight:600}
+  .stepper span.ok{color:var(--good);border-color:rgba(61,220,151,.35)}
+  .chatbox{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;padding-right:4px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:.86rem;line-height:1.45;background:var(--panel2);border:1px solid var(--line2)}
+  .msg.me{align-self:flex-end;background:rgba(139,123,255,.16);border-color:rgba(139,123,255,.35)}
+  .msg.bot{border-color:rgba(94,230,255,.35)}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .opts button{all:unset;cursor:pointer;padding:14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);font-size:.86rem}
+  .opts button:hover,.opts button.on{border-color:var(--brand2);background:rgba(94,230,255,.08)}
+  .opts small{display:block;color:var(--muted);font-size:.74rem;margin-top:3px}
+  .conf{font-size:.72rem;padding:2px 8px;border-radius:999px}
+  .conf.hi{color:var(--good);background:rgba(61,220,151,.1)}.conf.lo{color:var(--cod);background:rgba(255,181,71,.12)}
+  .proofs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .proof{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+  .proof .art{display:block;height:110px}
+  .proof .art svg{width:100%;height:100%}
+  .proof div{padding:9px 11px;font-size:.78rem}
+  .proof b{display:block;font-weight:550;font-size:.84rem}
+  .proof.miss{border-color:rgba(255,107,129,.5)}
+  .flagrow td{background:rgba(255,107,129,.05)}
+  .owners2{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:10px 0}
+  .lockline{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--muted)}
+  .lockline svg{width:15px;height:15px;color:var(--good)}
+  .evts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .evt{all:unset;cursor:pointer;padding:14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2)}
+  .evt:hover{border-color:var(--c)}
+  .evt .d{font-size:1.4rem;font-weight:650;color:var(--c);letter-spacing:-.02em}
+  .evt small{display:block;color:var(--muted);font-size:.74rem}
+  .evt .cd{font-size:.74rem;margin-top:6px;color:var(--text)}
+  .bigprice{font-size:3rem;font-weight:700;letter-spacing:-.04em;line-height:1;background:linear-gradient(90deg,var(--good),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stack-bar{display:flex;height:30px;border-radius:9px;overflow:hidden;gap:2px;margin:14px 0 8px}
+  .stack-bar i{display:block}
+  .seg-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 14px;font-size:.78rem}
+  .seg-l span{display:flex;gap:6px;align-items:center}.seg-l i{width:9px;height:9px;border-radius:3px}
+  .prog{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--good));transition:width .3s}
+  @media (max-width:900px){.ten{grid-template-columns:1fr}.ask{width:100%}}
+  `;
+  const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+})();
+
+/* ---------- who is signed in ---------- */
+const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Nexora team' };
+function applyMe(me, sub) {
+  const f = $('.nav-foot'); if (!f || !me) return;
+  f.innerHTML = `<span class="avatar">${esc(me.ini || 'NX')}</span><div style="min-width:0"><b>${esc(me.name)}</b><small>${esc(sub)}</small></div><span class="mini" style="margin-left:auto;flex:none" aria-hidden="true">${ic('arrow')}</span>`;
+  f.title = 'Log out'; f.style.cursor = 'pointer';
+}
+
+/* ---------- plain-language help at the top of each page ---------- */
+const HELP_OFF = NX.get('help-off', {});
+function helpBanner(id, title, text, steps) {
+  const v = $('#v-' + id); if (!v || $('.help', v)) return;
+  const d = document.createElement('div'); d.className = 'help'; d.dataset.help = id; if (HELP_OFF[id]) d.hidden = true;
+  d.innerHTML = `<span class="hi">${ic('help')}</span><div style="min-width:0"><b class="t">${title}</b><p>${text}</p>${steps ? `<ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}</div><button class="btn sm ghost x" data-helpx="${id}">Got it</button>`;
+  v.prepend(d);
+}
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-helpx]'); if (!x) return;
+  HELP_OFF[x.dataset.helpx] = 1; NX.put('help-off', HELP_OFF); x.closest('.help').hidden = true; toast('Hidden. Press Help at the top to show tips again.');
+});
+function showAllHelp() { Object.keys(HELP_OFF).forEach(k => delete HELP_OFF[k]); NX.put('help-off', HELP_OFF); $$('.help').forEach(h => h.hidden = false); }
+
+/* ---------- Ask Nexora: type what you need, go there ---------- */
+function askBar(pages, placeholder) {
+  const old = $('.top .search'); if (!old) return;
+  const w = document.createElement('div'); w.className = 'ask';
+  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Nexora" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
+  old.replaceWith(w);
+  const inp = $('#ask', w), drop = $('#ask-drop', w); let sel = 0, hits = [];
+  const score = (p, q) => { if (!q) return p.top ? 1 : 0; const t = (p.name + ' ' + p.what + ' ' + p.k).toLowerCase(); return q.split(/\s+/).filter(Boolean).reduce((s, word) => s + (t.includes(word) ? (p.name.toLowerCase().includes(word) ? 3 : 1) : 0), 0); };
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase();
+    hits = pages.map(p => [score(p, q), p]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 6).map(x => x[1]);
+    sel = 0;
+    drop.innerHTML = (q ? '' : '<div class="hint">Try: “unpaid COD”, “magkano ibebenta”, “tax”, “who packed”</div>') + (hits.length ? hits.map((p, i) => `<button data-askgo="${p.go}" class="${i === 0 ? 'on' : ''}">${ic(p.ic || 'arrow')}<span><b style="font-weight:500">${p.name}</b><small>${p.what}</small></span></button>`).join('') : '<div class="hint">No page matches. Try a simpler word like “profit” or “stock”.</div>');
+  };
+  inp.addEventListener('focus', () => { w.classList.add('on'); draw(); });
+  inp.addEventListener('input', draw);
+  inp.addEventListener('keydown', e => {
+    const bs = $$('button', drop);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % Math.max(bs.length, 1); bs.forEach((b, i) => b.classList.toggle('on', i === sel)); }
+    if (e.key === 'Enter' && hits[sel]) { go(hits[sel].go); inp.value = ''; inp.blur(); w.classList.remove('on'); }
+    if (e.key === 'Escape') { inp.blur(); w.classList.remove('on'); }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.ask')) w.classList.remove('on'); const b = e.target.closest('[data-askgo]'); if (b) { go(b.dataset.askgo); inp.value = ''; w.classList.remove('on'); } });
+  document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); inp.focus(); } });
+}
+
+/* ---------- guided tour with a spotlight ---------- */
+function tour(steps, onEnd) {
+  let i = 0; const spot = document.createElement('div'), card = document.createElement('div');
+  spot.className = 'tour-spot'; card.className = 'tour-card'; card.setAttribute('role', 'dialog'); document.body.append(spot, card);
+  const end = () => { spot.remove(); card.remove(); onEnd && onEnd(); };
+  const show = () => {
+    const s = steps[i]; if (s.before) s.before();
+    const el = $(s.el); if (!el) { i++; return i < steps.length ? show() : end(); }
+    el.scrollIntoView({ block: 'nearest' });
+    setTimeout(() => {
+      const r = el.getBoundingClientRect(), pad = 6;
+      Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Nexora' : 'Next'}</button></div>`;
+      const cw = 320, left = r.right + 16 + cw < innerWidth ? r.right + 16 : r.left - cw - 16 > 0 ? r.left - cw - 16 : Math.max(12, Math.min(innerWidth - cw - 12, r.left));
+      const top = left === Math.max(12, Math.min(innerWidth - cw - 12, r.left)) && !(r.right + 16 + cw < innerWidth) && !(r.left - cw - 16 > 0) ? Math.min(innerHeight - 200, r.bottom + 14) : Math.max(12, Math.min(innerHeight - 200, r.top));
+      Object.assign(card.style, { left: left + 'px', top: top + 'px' });
+      $('[data-tour=next]', card).focus();
+    }, 120);
+  };
+  card.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; if (b.dataset.tour === 'skip') return end(); i++; if (i >= steps.length) { end(); confetti(); toast('You are ready. Tips stay at the top of each page.'); } else show(); });
+  show();
+}
+
+/* ---------- read-only mode for partners and viewers ---------- */
+function readOnly(who) {
+  document.body.classList.add('ro');
+  const allow = '[data-go],.tab,[data-feed],.ag-btn,[data-close],.nav-foot,[data-menu],[data-helpx],[data-askgo],[data-tour],[data-ro-ok],.x,[data-period],[data-brief],[data-pf],[data-rf],[data-trend],[data-clip],[data-of],[data-cf],[data-af],[data-ev],[data-proof],summary,.mode-sw button,[data-owner]';
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button,.switch,[role=button],a.btn'); if (!b || b.closest(allow) || b.matches(allow)) return;
+    if (b.closest('.sheet') && !b.matches('.pri,.ok,.no')) return;
+    if (b.closest('#ov') && ($('#mt') || {}).textContent === 'Log out?') return;
+    e.preventDefault(); e.stopImmediatePropagation(); toast(`Read-only: ${who} can see everything but cannot change anything.`);
+  }, true);
+  document.addEventListener('change', e => { if (e.target.matches('select[data-role]')) { e.stopImmediatePropagation(); toast('Read-only'); } }, true);
+}
+
+/* ===== platform v4: Nexora team login, new signups appear in Owners ===== */
+const ME = NX.guard(['hq']) || { name: 'JP Reyes', ini: 'JP', role: 'hq', demo: true };
+applyMe(ME, 'Nexora team · platform admin');
+askBar([
+  { go: 'overview', name: 'Overview', ic: 'pulse', what: 'Revenue, clients and system health', k: 'overview mrr revenue', top: 1 },
+  { go: 'owners', name: 'Owners', ic: 'team', what: 'Every owner and their businesses', k: 'owner signup waitlist user account', top: 1 },
+  { go: 'clients', name: 'Clients', ic: 'building', what: 'Businesses, plans and payments', k: 'client plan billing trial', top: 1 },
+  { go: 'support', name: 'Support', ic: 'ticket', what: 'Tickets from owners', k: 'support ticket help' },
+  { go: 'scale', name: 'Integrations and scale', ic: 'plug', what: 'API limits and syncing', k: 'integration api sync scale' },
+  { go: 'system', name: 'System and AI', ic: 'shield', what: 'Uptime and AI costs', k: 'system ai uptime cost' }
+], 'Find a page: “owners”, “trial”, “tickets”…');
+(function addSignups() {
+  const db = NX.load(), seen = new Set(OWNERS.map(o => o.email.toLowerCase()));
+  const fresh = db.users.filter(u => u.role === 'owner' && !u.demo && !seen.has(u.email.toLowerCase()));
+  fresh.forEach(u => OWNERS.unshift({ name: u.name, email: u.email, ini: u.ini, biz: [[u.biz, 'ecom']], seats: 1, since: 'Dec 2026', login: 'Just now', fresh: 1 }));
+  (db.waitlist || []).forEach(w => { if (!seen.has((w.email || '').toLowerCase())) OWNERS.unshift({ name: w.name || 'New owner', email: w.email || '—', ini: NX.ini(w.name || 'N O'), biz: [[w.biz, w.type]], seats: 0, since: 'Dec 2026', login: 'Never', fresh: 1 }); });
+  const _h = oHealth; oHealth = o => o.fresh && o.biz[0][1] === 'ecom' ? ['New signup · trial', 'bot'] : _h(o);
+  if (fresh.length || (db.waitlist || []).length) { drawOwners(); AI.add({ agent: 'Store Sync', status: 'done', text: `${fresh.length} new owner signup${fresh.length === 1 ? '' : 's'} and ${(db.waitlist || []).length} waitlist request${(db.waitlist || []).length === 1 ? '' : 's'} from this browser are now in Owners.`, acts: [{ k: 'o', label: 'Open Owners', result: 'Opened Owners', then: () => go('owners') }] }, true); }
+})();
+helpBanner('owners', 'Owners: everyone who uses Nexora', 'Accounts made on the login page of this mockup show up here at the top, marked “New signup”.', ['Search an owner', 'Open to see their businesses']);
+
 
 </script>
 </body>
