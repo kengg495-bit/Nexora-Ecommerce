@@ -1,0 +1,21 @@
+{
+  "/(auth)/forgot-password/page": "/forgot-password",
+  "/(auth)/login/page": "/login",
+  "/(auth)/signup/page": "/signup",
+  "/(legal)/data-deletion/page": "/data-deletion",
+  "/(legal)/privacy/page": "/privacy",
+  "/(legal)/terms/page": "/terms",
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/account/password/page": "/account/password",
+  "/auth/callback/route": "/auth/callback",
+  "/b/[businessId]/activity/page": "/b/[businessId]/activity",
+  "/b/[businessId]/page": "/b/[businessId]",
+  "/b/[businessId]/settings/page": "/b/[businessId]/settings",
+  "/b/[businessId]/team/page": "/b/[businessId]/team",
+  "/businesses/page": "/businesses",
+  "/favicon.ico/route": "/favicon.ico",
+  "/invite/[token]/page": "/invite/[token]",
+  "/onboarding/page": "/onboarding",
+  "/page": "/"
+}

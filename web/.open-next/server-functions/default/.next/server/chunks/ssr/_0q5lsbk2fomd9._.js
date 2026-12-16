@@ -1,0 +1,3 @@
+module.exports=[11857,(a,b,c)=>{"use strict";b.exports=a.r(24951).vendored["react-rsc"].ReactServerDOMTurbopackServer},3363,a=>{"use strict";var b=a.i(7997),c=a.i(95936);a.s(["default",0,function(){return(0,b.jsxs)("div",{className:"narrow card stack",style:{textAlign:"center"},children:[(0,b.jsx)("h1",{children:"Page not found"}),(0,b.jsx)("p",{className:"muted",children:"The link may be old or mistyped."}),(0,b.jsx)(c.default,{className:"btn pri",href:"/",children:"Go home"})]})}])},17537,function(a){a.n(a.i(3363))}];
+
+//# sourceMappingURL=_0q5lsbk2fomd9._.js.map
