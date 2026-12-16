@@ -23,7 +23,7 @@ Platform rules change often. Every approval step, fee and limit below must be ch
 
 | Part | Tool | Why |
 |---|---|---|
-| Website and app | **Next.js + TypeScript** on **Vercel** | One codebase for pages and server code; easy deploys |
+| Website and app | **Next.js + TypeScript** on **Cloudflare Workers** (OpenNext) | One codebase for pages and server code; free plan allows commercial use (decided 2026-12-16, on Migs's suggestion, to keep costs low) |
 | Database, login, files | **Supabase** (Postgres, Auth, Storage, row-level security) | Built-in Google sign-in; each business only sees its own rows |
 | Background jobs | Supabase Edge Functions or a small worker with a queue | Syncing stores every few minutes, nightly checks |
 | AI | Claude or OpenAI API through the **Vercel AI SDK** | Chat, summaries and suggestions; profit math stays in SQL |
@@ -61,7 +61,7 @@ Until an approval comes through, that channel works through **CSV import**. This
 Each phase ends with something a real seller can use.
 
 ### Phase 0: Setup (week 1)
-1. Create the Next.js project in this repository, connect Vercel and Supabase (separate dev and production projects).
+1. Create the Next.js project in this repository, connect Cloudflare Workers and Supabase (separate dev and production projects).
 2. Add CI on GitHub: type check, lint, database tests in `supabase/tests/`.
 3. Error tracking (Sentry) and product analytics (PostHog).
 4. Start every application in section 3.
@@ -80,7 +80,7 @@ Each phase ends with something a real seller can use.
 
 > **Progress (2026-12-16):** Phase 1 code is built in `web/` and the migration
 > `20261216000001_accounts_invites_waitlist.sql`. Checked by CI: lint, types, build, database rules, and a browser
-> test of the whole flow against real Supabase Auth. Not done yet: a live Supabase and Vercel project, a real Google
+> test of the whole flow against real Supabase Auth. Not done yet: a live Supabase project and Cloudflare deployment, a real Google
 > OAuth client, invite emails (owners copy the link for now), Sentry and PostHog (Phase 0, item 3), and the
 > "suggested plan" step. Profit pages come in Phase 2; staff are already blocked from the activity log and settings.
 
@@ -161,7 +161,7 @@ There is no ready-made open-source connector we can rely on for Shopee or TikTok
 ## 6. How the pieces connect
 
 ```
-Seller's browser (Next.js on Vercel)
+Seller's browser (Next.js on Cloudflare Workers)
    │  sign in with Google / email (Supabase Auth)
    ▼
 Next.js server routes ──► Supabase Postgres (row-level security per business)
@@ -182,7 +182,7 @@ Owner approves in the app ──► action runs ──► audit log
 ## 7. Who and how much (rough)
 
 - **Team for the first version:** 1 full-stack developer (Next.js + Supabase), 1 part-time developer for integrations and AI, Kenneth on product and pilot sellers, part-time designer. Migs can own one area (for example integrations).
-- **Monthly running cost at pilot stage:** Vercel and Supabase paid tiers, AI API usage, email/SMS and a domain. Expect a few thousand pesos a month at pilot volume; check current pricing before budgeting.
+- **Monthly running cost at pilot stage:** Supabase Pro (about $25/month) and Cloudflare Workers Paid (about $5/month, only past the free limits), AI API usage, email/SMS and a domain. Expect a few thousand pesos a month at pilot volume; check current pricing before budgeting.
 - **Time:** about 4 months to a paid pilot if approvals come through on time. CSV import keeps us moving if they do not.
 
 These are estimates, not quotes.
@@ -224,7 +224,7 @@ These are estimates, not quotes.
 - [ ] Register on Shopee Open Platform (Philippines)
 - [ ] Open a PayMongo or Xendit account
 - [x] Set up Next.js + Supabase in this repository, with CI (Phase 0)
-- [ ] Create the Supabase dev project and the Vercel project, then add the keys (see `web/README.md`)
+- [ ] Create the Supabase dev project and the Cloudflare Workers project, then add the keys (see `web/README.md`)
 - [ ] Line up 3 to 5 pilot sellers who will share last month's CSV files
 
 ## Sources checked on 2026-12-16

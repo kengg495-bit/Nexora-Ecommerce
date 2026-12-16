@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - run: npx next typegen && npx tsc --noEmit
       - run: npm run build
+      - name: Build for Cloudflare Workers
+        run: npm run cf:build
 
   database:
     name: Database checks
@@ -73,13 +75,15 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Start Supabase Auth and API
         run: web/e2e/local-backend.sh | grep '^NEXT_PUBLIC' > web/.env.local
-      - name: Build and start the app
+      - name: Build and start the app on the Cloudflare Workers runtime
         working-directory: web
+        env:
+          WRANGLER_SEND_METRICS: "false"
         run: |
           npm ci
-          npm run build
-          npx next start -p 3000 > next.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf localhost:3000 -o /dev/null && break; sleep 1; done
+          npm run cf:build
+          npx wrangler dev --port 3000 --ip 127.0.0.1 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:3000 -o /dev/null && break; sleep 1; done
       - name: Install Playwright
         working-directory: web
         run: npm install --no-save playwright && npx playwright install --with-deps chromium

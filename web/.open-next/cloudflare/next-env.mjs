@@ -1,3 +1,0 @@
-export const production = {"NEXT_PUBLIC_SUPABASE_URL":"http://localhost:54321","NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NDIyNzA3LCJleHAiOjE3OTgwMjc1MDd9.M-PYZRn7cEiFHn0zP9Hur7iFvvt3DXFvNYeH5GtsyWo"};
-export const development = {"NEXT_PUBLIC_SUPABASE_URL":"http://localhost:54321","NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NDIyNzA3LCJleHAiOjE3OTgwMjc1MDd9.M-PYZRn7cEiFHn0zP9Hur7iFvvt3DXFvNYeH5GtsyWo"};
-export const test = {};

@@ -6,7 +6,7 @@ COD-aware profit intelligence for Philippine online sellers. Nexora tracks what 
 
 Phase 0 and Phase 1 are built (see `docs/BUILD_PLAN.md`): accounts, Google sign-in, business setup, team roles,
 invites, activity log and waitlist. They are tested locally and in CI, but **not yet deployed**: there is no Supabase
-project or Vercel project yet. See `web/README.md` for how to put it online.
+project or Cloudflare deployment yet. See `web/README.md` for how to put it online.
 
 ## What's here
 
