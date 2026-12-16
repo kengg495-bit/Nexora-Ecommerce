@@ -24,6 +24,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npx next typegen && npx tsc --noEmit
       - run: npm run build
       - name: Build for Cloudflare Workers
@@ -90,6 +91,9 @@ jobs:
       - name: Run the flow
         working-directory: web
         run: E2E_SHOTS=e2e-shots node e2e/flow.cjs
+      - name: Run the Phase 2 flow (uploads and profit)
+        working-directory: web
+        run: E2E_SHOTS=e2e-shots node e2e/phase2.cjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

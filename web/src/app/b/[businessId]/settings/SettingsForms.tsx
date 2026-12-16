@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteBusiness, saveSettings } from "./actions";
+import { deleteBusiness, saveEstimateRules, saveSettings } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CATEGORIES, CHANNELS, ORDER_BANDS } from "@/lib/options";
@@ -61,6 +61,36 @@ export function DeleteBusinessForm({ businessId, name }: { businessId: string; n
       </div>
       <FormMessage state={state} />
       <div><SubmitButton className="btn danger" pendingText="Deleting…">Delete business</SubmitButton></div>
+    </form>
+  );
+}
+
+export function EstimateRulesForm({ businessId, fee, delivery, rts }: { businessId: string; fee: number; delivery: number; rts: number }) {
+  const [state, action] = useActionState(saveEstimateRules, undefined);
+  const pct = (bps: number) => String(bps / 100);
+  return (
+    <form action={action} className="card stack">
+      <h2>Estimate rules</h2>
+      <p className="muted small">
+        Used only until a courier or payout report gives the real number. Then the order becomes verified.
+      </p>
+      <input type="hidden" name="business_id" value={businessId} />
+      <div className="row" style={{ alignItems: "flex-end" }}>
+        <div style={{ flex: "1 1 180px" }}>
+          <label htmlFor="collection_fee">Courier COD/COP fee (% of amount collected)</label>
+          <input id="collection_fee" name="collection_fee" type="text" inputMode="decimal" defaultValue={pct(fee)} />
+        </div>
+        <div style={{ flex: "1 1 180px" }}>
+          <label htmlFor="delivery_rate">Orders that get delivered (%)</label>
+          <input id="delivery_rate" name="delivery_rate" type="text" inputMode="decimal" defaultValue={pct(delivery)} />
+        </div>
+        <div style={{ flex: "1 1 180px" }}>
+          <label htmlFor="rts_fee">Return shipping (% of forward shipping)</label>
+          <input id="rts_fee" name="rts_fee" type="text" inputMode="decimal" defaultValue={pct(rts)} />
+        </div>
+      </div>
+      <FormMessage state={state} />
+      <div><SubmitButton className="btn pri" pendingText="Saving…">Save rules</SubmitButton></div>
     </form>
   );
 }

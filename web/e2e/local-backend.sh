@@ -27,6 +27,8 @@ do $$ begin
 end $$;
 grant anon, authenticated, service_role to authenticator;
 create schema auth authorization supabase_auth_admin;
+-- As on Supabase: functions that call auth.uid() at run time need to see the schema.
+grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 SQL
 

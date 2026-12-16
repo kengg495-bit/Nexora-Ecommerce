@@ -1,0 +1,147 @@
+// End-to-end check of Phase 2: uploads, remembered column matching, profit dashboard, staff limits.
+// Run like flow.cjs, against a fresh backend and the app on :3000:  node web/e2e/phase2.cjs
+const path = require("path");
+const { chromium } = require("playwright");
+
+const U = process.env.E2E_URL ?? "http://localhost:3000";
+const S = process.env.E2E_SHOTS ? process.env.E2E_SHOTS.replace(/\/?$/, "/") : null;
+const SAMPLES = path.join(__dirname, "..", "public", "samples");
+const errors = [];
+const shot = (p, name) => (S ? p.screenshot({ path: S + name, fullPage: true }) : null);
+const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓", m); };
+async function valueOf(p, label) {
+  const sel = p.locator(`select[aria-label="${label}"]`);
+  for (let i = 0; i < 50; i++) { const v = await sel.inputValue(); if (v) return v; await p.waitForTimeout(100); }
+  return "";
+}
+const num = (s) => Number(String(s).replace(/[^\d]/g, ""));
+
+async function ctx(browser) {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await c.newPage();
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  p.on("pageerror", (e) => errors.push(String(e)));
+  return p;
+}
+async function signup(p, name, email, next) {
+  await p.goto(U + "/signup" + (next ? `?next=${encodeURIComponent(next)}` : ""));
+  await p.fill("#full_name", name); await p.fill("#email", email); await p.fill("#password", "demo12345");
+  await p.check("input[name=agree]");
+  await p.click("button:has-text('Create account')");
+}
+async function upload(p, base, kindTitle, file, setup) {
+  await p.goto(U + base + "/import");
+  await p.click(`button.tile:has-text('${kindTitle}')`);
+  if (setup) await setup(p);
+  await p.setInputFiles("#file", path.join(SAMPLES, file));
+  await p.waitForSelector("text=2. Match the columns");
+}
+async function importNow(p) {
+  await p.click("button:has-text('Import')");
+  await p.waitForSelector("text=Imported", { timeout: 30000 });
+  const stats = {};
+  for (const el of await p.locator(".card .grid > div").all()) {
+    const label = await el.locator(".small.muted").textContent();
+    stats[label.trim()] = num(await el.locator("div").nth(1).textContent());
+  }
+  return stats;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const k = await ctx(browser);
+  await signup(k, "Joy Santos", "owner@sunskin.ph");
+  await k.waitForURL("**/onboarding");
+  await k.click("button.tile:has-text('Online selling')");
+  await k.fill("#name", "Sun Skin Shop");
+  await k.click("button:has-text('Start my 14-day free trial')");
+  await k.waitForURL(/\/b\/[0-9a-f-]{36}$/);
+  const base = new URL(k.url()).pathname;
+  ok((await k.textContent("main")).includes("Start with last month"), "empty shop asks for the first upload");
+
+  // Products with costs
+  await upload(k, base, "Products and costs", "sample-products-costs.csv");
+  let st = await importNow(k);
+  ok(st["Added"] === 5 && st["Skipped"] === 0, "5 products with costs imported");
+
+  // Orders: columns guessed, statuses understood
+  await upload(k, base, "Orders", "sample-orders.csv", async (p) => {
+    await p.selectOption("#source", "facebook");
+  });
+  ok(await valueOf(k, "Order number") === "Order No.", "order number column guessed");
+  ok(await valueOf(k, "Price per piece") === "Unit Price", "price column guessed");
+  ok(await valueOf(k, "Shipping you paid the courier") === "Shipping Cost", "shipping cost column guessed");
+  ok(await valueOf(k, "Status for Returned") === "returned_to_seller", "'Returned' understood as RTS");
+  await shot(k, "p2-01-mapping.png");
+  st = await importNow(k);
+  ok(st["New orders"] === 63 && st["Order lines"] === 87 && st["New products"] === 0 && st["Skipped"] === 0, "63 orders, 87 lines, matched to existing products");
+  await shot(k, "p2-02-imported.png");
+
+  // Same file again: remembered mapping, no duplicates
+  await upload(k, base, "Orders", "sample-orders.csv", async (p) => { await p.selectOption("#source", "facebook"); });
+  ok(await k.waitForSelector("text=We remembered how you matched this file", { timeout: 5000 }).then(() => true, () => false), "column matching remembered");
+  st = await importNow(k);
+  ok(st["New orders"] === 0 && st["Orders updated"] === 63, "re-upload updates, does not double");
+
+  // Courier remittance report
+  await upload(k, base, "Courier or payout report", "sample-courier-remittance.csv", async (p) => {
+    await p.fill("#report", "J&T and Flash remittance");
+  });
+  ok(await valueOf(k, "Order or tracking number") === "Waybill No.", "waybill column guessed");
+  st = await importNow(k);
+  ok(st["Orders matched"] === 48 && st["Skipped"] === 0, "48 courier rows matched by tracking number");
+
+  // Ad spend
+  await upload(k, base, "Ad spend", "sample-meta-ad-spend.csv");
+  st = await importNow(k);
+  ok(st["Added"] === 45, "45 days of ad spend imported");
+
+  // Dashboard
+  await k.goto(U + base + "?range=90d");
+  const main = await k.textContent("main");
+  ok(main.includes("Where the money went") && main.includes("Profit by week"), "dashboard shows breakdown and weekly chart");
+  ok(!main.includes("no cost yet"), "no products missing cost");
+  const verified = num(await k.locator(".card:has-text('Verified profit') div").nth(1).textContent());
+  ok(verified !== 0, "verified profit shown");
+  ok(await k.locator("svg[role=img] path").count() >= 4, "weekly bars drawn");
+  await k.hover("svg[role=img] rect[tabindex='0'] >> nth=1");
+  ok(await k.waitForSelector("[role=status]:has-text('Week of')", { timeout: 3000 }).then(() => true, () => false), "hover shows the week's numbers");
+  await shot(k, "p2-03-dashboard.png");
+
+  await k.goto(U + base + "/orders?status=rts");
+  ok((await k.textContent("main")).includes("Returned to seller (RTS)"), "orders can be filtered to returns");
+  await shot(k, "p2-04-orders.png");
+  await k.goto(U + base + "/products");
+  await shot(k, "p2-05-products.png");
+
+  // Staff: invite, join, no money anywhere
+  await k.goto(U + base + "/team");
+  await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
+  await k.waitForSelector("input[aria-label='Invite link']");
+  const link = await k.inputValue("input[aria-label='Invite link']");
+  const m = await ctx(browser);
+  await signup(m, "Rico Cruz", "staff@sunskin.ph", new URL(link).pathname);
+  await m.waitForURL("**/invite/**");
+  await m.click("button:has-text('Accept and join')");
+  await m.waitForURL(/\/b\/[0-9a-f-]{36}$/);
+  const staffHome = await m.textContent("main");
+  ok(staffHome.includes("To ship") && !staffHome.includes("Estimated profit") && !staffHome.includes("₱"), "staff home has no money");
+  ok(!(await m.isVisible("nav >> text=Ads and expenses")), "staff nav has no ad spend");
+  await m.goto(U + base + "/products");
+  const staffProducts = await m.textContent("main");
+  ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");
+  await m.goto(U + base + "/orders");
+  ok(!(await m.textContent("main")).includes("Profit"), "staff orders have no profit column");
+  await shot(m, "p2-06-staff-orders.png");
+
+  // Estimate rules change the numbers
+  await k.goto(U + base + "/settings");
+  await k.fill("#delivery_rate", "50"); await k.click("button:has-text('Save rules')");
+  await k.waitForSelector("text=Every estimate now uses these numbers");
+  ok(true, "estimate rules saved");
+
+  const real = errors.filter((e) => !e.includes("status of 400"));
+  console.log("console errors:", JSON.stringify(real));
+  if (real.length) process.exit(1);
+  await browser.close();
+})().catch((e) => { console.error(e); console.log("console errors:", JSON.stringify(errors)); process.exit(1); });

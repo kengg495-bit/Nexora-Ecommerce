@@ -1,0 +1,88 @@
+Order No.,Order Date,Status,Customer,City,Province,Product,SKU,Qty,Unit Price,Shipping Fee (charged),Shipping Cost,Courier,Tracking Number,Payment Method
+NX-1001,11/16/2026,Returned,Faye Tan,Quezon City,Metro Manila,Glow Serum 30ml,GS-30,2,599.00,0.00,85.00,J&T Express,JT7700037037,COD
+NX-1001,11/16/2026,Returned,Faye Tan,Quezon City,Metro Manila,Kojic Soap 3-pack,KS-3,2,249.00,,,J&T Express,JT7700037037,COD
+NX-1002,11/16/2026,Delivered,Dan Lim,Quezon City,Metro Manila,Lip Tint Duo,LT-2,1,299.00,0.00,85.00,Flash Express,FL7700037074,COD
+NX-1002,11/16/2026,Delivered,Dan Lim,Quezon City,Metro Manila,Glow Serum 30ml,GS-30,1,599.00,,,Flash Express,FL7700037074,COD
+NX-1003,11/17/2026,Delivered,Nina Bautista,Davao City,Davao del Sur,Body Scrub 250g,BS-250,1,349.00,60.00,95.00,J&T Express,JT7700037111,COD
+NX-1004,11/17/2026,Delivered,Hazel Uy,Taguig,Metro Manila,Glow Serum 30ml,GS-30,2,599.00,60.00,120.00,Flash Express,FL7700037148,COD
+NX-1005,11/18/2026,Delivered,Ivy Torres,Cagayan de Oro,Misamis Oriental,Kojic Soap 3-pack,KS-3,1,249.00,60.00,120.00,Flash Express,FL7700037185,COD
+NX-1005,11/18/2026,Delivered,Ivy Torres,Cagayan de Oro,Misamis Oriental,Lip Tint Duo,LT-2,1,299.00,,,Flash Express,FL7700037185,COD
+NX-1006,11/18/2026,Delivered,Gino Ramos,Quezon City,Metro Manila,Sunblock SPF50,SB-50,1,399.00,60.00,110.00,J&T Express,JT7700037222,COD
+NX-1006,11/18/2026,Delivered,Gino Ramos,Quezon City,Metro Manila,Body Scrub 250g,BS-250,2,349.00,,,J&T Express,JT7700037222,COD
+NX-1007,11/19/2026,Delivered,Kim Flores,Cebu City,Cebu,Sunblock SPF50,SB-50,2,399.00,60.00,110.00,J&T Express,JT7700037259,COD
+NX-1008,11/19/2026,Delivered,Faye Tan,Davao City,Davao del Sur,Sunblock SPF50,SB-50,1,399.00,0.00,120.00,J&T Express,JT7700037296,COD
+NX-1008,11/19/2026,Delivered,Faye Tan,Davao City,Davao del Sur,Body Scrub 250g,BS-250,1,349.00,,,J&T Express,JT7700037296,COD
+NX-1009,11/19/2026,Delivered,Hazel Uy,Cebu City,Cebu,Lip Tint Duo,LT-2,1,299.00,60.00,120.00,J&T Express,JT7700037333,COD
+NX-1010,11/20/2026,Returned,Faye Tan,Taguig,Metro Manila,Sunblock SPF50,SB-50,1,399.00,0.00,95.00,J&T Express,JT7700037370,GCash
+NX-1011,11/20/2026,Delivered,Jon dela Cruz,Davao City,Davao del Sur,Glow Serum 30ml,GS-30,1,599.00,0.00,110.00,Flash Express,FL7700037407,COD
+NX-1012,11/21/2026,Delivered,Lea Mendoza,Quezon City,Metro Manila,Sunblock SPF50,SB-50,2,399.00,60.00,120.00,Flash Express,FL7700037444,COD
+NX-1013,11/21/2026,Delivered,Dan Lim,Cagayan de Oro,Misamis Oriental,Lip Tint Duo,LT-2,1,299.00,60.00,85.00,J&T Express,JT7700037481,COD
+NX-1013,11/21/2026,Delivered,Dan Lim,Cagayan de Oro,Misamis Oriental,Glow Serum 30ml,GS-30,1,599.00,,,J&T Express,JT7700037481,COD
+NX-1014,11/21/2026,Delivered,Jon dela Cruz,Quezon City,Metro Manila,Glow Serum 30ml,GS-30,2,599.00,60.00,95.00,J&T Express,JT7700037518,COD
+NX-1015,11/22/2026,Delivered,Ben Santos,Cebu City,Cebu,Body Scrub 250g,BS-250,2,349.00,60.00,120.00,Flash Express,FL7700037555,GCash
+NX-1016,11/22/2026,Delivered,Hazel Uy,Davao City,Davao del Sur,Sunblock SPF50,SB-50,1,399.00,60.00,95.00,J&T Express,JT7700037592,COD
+NX-1017,11/23/2026,Delivered,Lea Mendoza,Iloilo City,Iloilo,Body Scrub 250g,BS-250,1,349.00,60.00,95.00,Flash Express,FL7700037629,GCash
+NX-1017,11/23/2026,Delivered,Lea Mendoza,Iloilo City,Iloilo,Glow Serum 30ml,GS-30,1,599.00,,,Flash Express,FL7700037629,GCash
+NX-1018,11/23/2026,Delivered,Nina Bautista,Taguig,Metro Manila,Kojic Soap 3-pack,KS-3,2,249.00,60.00,95.00,J&T Express,JT7700037666,COD
+NX-1019,11/24/2026,Delivered,Dan Lim,Baguio,Benguet,Sunblock SPF50,SB-50,1,399.00,60.00,110.00,Flash Express,FL7700037703,GCash
+NX-1020,11/24/2026,Delivered,Hazel Uy,Quezon City,Metro Manila,Kojic Soap 3-pack,KS-3,1,249.00,60.00,110.00,Flash Express,FL7700037740,COD
+NX-1021,11/25/2026,Returned,Carla Reyes,Taguig,Metro Manila,Kojic Soap 3-pack,KS-3,2,249.00,60.00,85.00,Flash Express,FL7700037777,COD
+NX-1022,11/26/2026,Delivered,Ana Cruz,Davao City,Davao del Sur,Kojic Soap 3-pack,KS-3,2,249.00,60.00,95.00,Flash Express,FL7700037814,GCash
+NX-1022,11/26/2026,Delivered,Ana Cruz,Davao City,Davao del Sur,Sunblock SPF50,SB-50,1,399.00,,,Flash Express,FL7700037814,GCash
+NX-1023,11/26/2026,Delivered,Ivy Torres,Davao City,Davao del Sur,Glow Serum 30ml,GS-30,1,599.00,0.00,95.00,Flash Express,FL7700037851,COD
+NX-1023,11/26/2026,Delivered,Ivy Torres,Davao City,Davao del Sur,Kojic Soap 3-pack,KS-3,1,249.00,,,Flash Express,FL7700037851,COD
+NX-1024,11/26/2026,Delivered,Ivy Torres,Taguig,Metro Manila,Body Scrub 250g,BS-250,1,349.00,60.00,85.00,J&T Express,JT7700037888,COD
+NX-1025,11/27/2026,Delivered,Oscar Villa,Davao City,Davao del Sur,Body Scrub 250g,BS-250,1,349.00,60.00,85.00,J&T Express,JT7700037925,GCash
+NX-1026,11/27/2026,Delivered,Jon dela Cruz,Cebu City,Cebu,Kojic Soap 3-pack,KS-3,2,249.00,60.00,110.00,J&T Express,JT7700037962,COD
+NX-1026,11/27/2026,Delivered,Jon dela Cruz,Cebu City,Cebu,Body Scrub 250g,BS-250,1,349.00,,,J&T Express,JT7700037962,COD
+NX-1027,11/27/2026,Returned,Ivy Torres,Cagayan de Oro,Misamis Oriental,Kojic Soap 3-pack,KS-3,1,249.00,60.00,85.00,J&T Express,JT7700037999,COD
+NX-1027,11/27/2026,Returned,Ivy Torres,Cagayan de Oro,Misamis Oriental,Glow Serum 30ml,GS-30,1,599.00,,,J&T Express,JT7700037999,COD
+NX-1028,11/28/2026,Delivered,Dan Lim,Iloilo City,Iloilo,Lip Tint Duo,LT-2,2,299.00,0.00,120.00,J&T Express,JT7700038036,COD
+NX-1029,11/28/2026,Delivered,Gino Ramos,Cebu City,Cebu,Glow Serum 30ml,GS-30,1,599.00,0.00,110.00,J&T Express,JT7700038073,COD
+NX-1030,11/29/2026,Delivered,Gino Ramos,Cagayan de Oro,Misamis Oriental,Lip Tint Duo,LT-2,2,299.00,0.00,95.00,J&T Express,JT7700038110,GCash
+NX-1030,11/29/2026,Delivered,Gino Ramos,Cagayan de Oro,Misamis Oriental,Glow Serum 30ml,GS-30,2,599.00,,,J&T Express,JT7700038110,GCash
+NX-1031,11/29/2026,Delivered,Ana Cruz,Baguio,Benguet,Sunblock SPF50,SB-50,1,399.00,60.00,120.00,Flash Express,FL7700038147,COD
+NX-1031,11/29/2026,Delivered,Ana Cruz,Baguio,Benguet,Lip Tint Duo,LT-2,2,299.00,,,Flash Express,FL7700038147,COD
+NX-1032,11/30/2026,Delivered,Oscar Villa,Cebu City,Cebu,Glow Serum 30ml,GS-30,1,599.00,60.00,110.00,J&T Express,JT7700038184,COD
+NX-1032,11/30/2026,Delivered,Oscar Villa,Cebu City,Cebu,Sunblock SPF50,SB-50,1,399.00,,,J&T Express,JT7700038184,COD
+NX-1033,11/30/2026,Delivered,Kim Flores,Iloilo City,Iloilo,Lip Tint Duo,LT-2,2,299.00,60.00,95.00,Flash Express,FL7700038221,COD
+NX-1034,12/01/2026,Delivered,Ben Santos,Iloilo City,Iloilo,Kojic Soap 3-pack,KS-3,1,249.00,60.00,85.00,J&T Express,JT7700038258,COD
+NX-1035,12/01/2026,Delivered,Hazel Uy,Quezon City,Metro Manila,Sunblock SPF50,SB-50,1,399.00,60.00,120.00,Flash Express,FL7700038295,COD
+NX-1036,12/02/2026,Delivered,Ella Garcia,Quezon City,Metro Manila,Glow Serum 30ml,GS-30,1,599.00,60.00,95.00,J&T Express,JT7700038332,COD
+NX-1037,12/03/2026,Delivered,Ella Garcia,Quezon City,Metro Manila,Kojic Soap 3-pack,KS-3,1,249.00,60.00,85.00,J&T Express,JT7700038369,COD
+NX-1037,12/03/2026,Delivered,Ella Garcia,Quezon City,Metro Manila,Glow Serum 30ml,GS-30,2,599.00,,,J&T Express,JT7700038369,COD
+NX-1038,12/03/2026,Delivered,Ivy Torres,Taguig,Metro Manila,Lip Tint Duo,LT-2,1,299.00,0.00,95.00,Flash Express,FL7700038406,COD
+NX-1039,12/04/2026,Returned,Faye Tan,Quezon City,Metro Manila,Kojic Soap 3-pack,KS-3,1,249.00,0.00,85.00,J&T Express,JT7700038443,COD
+NX-1040,12/04/2026,Delivered,Kim Flores,Iloilo City,Iloilo,Lip Tint Duo,LT-2,2,299.00,0.00,110.00,J&T Express,JT7700038480,COD
+NX-1041,12/05/2026,Delivered,Faye Tan,Baguio,Benguet,Sunblock SPF50,SB-50,1,399.00,60.00,85.00,J&T Express,JT7700038517,COD
+NX-1042,12/05/2026,Delivered,Ivy Torres,Bacolod,Negros Occidental,Lip Tint Duo,LT-2,1,299.00,0.00,85.00,J&T Express,JT7700038554,COD
+NX-1042,12/05/2026,Delivered,Ivy Torres,Bacolod,Negros Occidental,Sunblock SPF50,SB-50,1,399.00,,,J&T Express,JT7700038554,COD
+NX-1043,12/06/2026,Delivered,Ben Santos,Davao City,Davao del Sur,Glow Serum 30ml,GS-30,2,599.00,60.00,110.00,Flash Express,FL7700038591,COD
+NX-1043,12/06/2026,Delivered,Ben Santos,Davao City,Davao del Sur,Sunblock SPF50,SB-50,1,399.00,,,Flash Express,FL7700038591,COD
+NX-1044,12/06/2026,Delivered,Lea Mendoza,Davao City,Davao del Sur,Kojic Soap 3-pack,KS-3,1,249.00,0.00,95.00,J&T Express,JT7700038628,COD
+NX-1044,12/06/2026,Delivered,Lea Mendoza,Davao City,Davao del Sur,Body Scrub 250g,BS-250,1,349.00,,,J&T Express,JT7700038628,COD
+NX-1045,12/07/2026,Delivered,Ivy Torres,Quezon City,Metro Manila,Lip Tint Duo,LT-2,1,299.00,60.00,95.00,J&T Express,JT7700038665,GCash
+NX-1046,12/07/2026,Delivered,Ben Santos,Cebu City,Cebu,Body Scrub 250g,BS-250,1,349.00,0.00,110.00,Flash Express,FL7700038702,COD
+NX-1047,12/08/2026,Delivered,Gino Ramos,Cebu City,Cebu,Lip Tint Duo,LT-2,1,299.00,0.00,110.00,Flash Express,FL7700038739,COD
+NX-1048,12/08/2026,Delivered,Lea Mendoza,Iloilo City,Iloilo,Sunblock SPF50,SB-50,1,399.00,60.00,85.00,J&T Express,JT7700038776,COD
+NX-1049,12/09/2026,Delivered,Ella Garcia,Iloilo City,Iloilo,Kojic Soap 3-pack,KS-3,1,249.00,60.00,120.00,Flash Express,FL7700038813,COD
+NX-1050,12/09/2026,Cancelled,Oscar Villa,Cagayan de Oro,Misamis Oriental,Sunblock SPF50,SB-50,1,399.00,60.00,110.00,J&T Express,JT7700038850,COD
+NX-1051,12/09/2026,Returned,Gino Ramos,Bacolod,Negros Occidental,Lip Tint Duo,LT-2,1,299.00,60.00,85.00,J&T Express,JT7700038887,GCash
+NX-1052,12/10/2026,Delivered,Oscar Villa,Cebu City,Cebu,Sunblock SPF50,SB-50,2,399.00,60.00,95.00,Flash Express,FL7700038924,COD
+NX-1052,12/10/2026,Delivered,Oscar Villa,Cebu City,Cebu,Lip Tint Duo,LT-2,2,299.00,,,Flash Express,FL7700038924,COD
+NX-1053,12/10/2026,In Transit,Gino Ramos,Iloilo City,Iloilo,Lip Tint Duo,LT-2,2,299.00,60.00,120.00,J&T Express,JT7700038961,COD
+NX-1054,12/11/2026,In Transit,Nina Bautista,Taguig,Metro Manila,Sunblock SPF50,SB-50,1,399.00,60.00,95.00,J&T Express,JT7700038998,COD
+NX-1055,12/11/2026,Returned,Nina Bautista,Cebu City,Cebu,Sunblock SPF50,SB-50,1,399.00,60.00,120.00,Flash Express,FL7700039035,COD
+NX-1055,12/11/2026,Returned,Nina Bautista,Cebu City,Cebu,Body Scrub 250g,BS-250,1,349.00,,,Flash Express,FL7700039035,COD
+NX-1056,12/12/2026,In Transit,Gino Ramos,Baguio,Benguet,Kojic Soap 3-pack,KS-3,1,249.00,60.00,110.00,J&T Express,JT7700039072,COD
+NX-1056,12/12/2026,In Transit,Gino Ramos,Baguio,Benguet,Lip Tint Duo,LT-2,2,299.00,,,J&T Express,JT7700039072,COD
+NX-1057,12/13/2026,In Transit,Mark Aquino,Davao City,Davao del Sur,Lip Tint Duo,LT-2,1,299.00,0.00,120.00,Flash Express,FL7700039109,COD
+NX-1058,12/13/2026,Pending,Gino Ramos,Bacolod,Negros Occidental,Sunblock SPF50,SB-50,2,399.00,60.00,120.00,Flash Express,FL7700039146,COD
+NX-1058,12/13/2026,Pending,Gino Ramos,Bacolod,Negros Occidental,Lip Tint Duo,LT-2,1,299.00,,,Flash Express,FL7700039146,COD
+NX-1059,12/14/2026,In Transit,Hazel Uy,Bacolod,Negros Occidental,Body Scrub 250g,BS-250,2,349.00,60.00,110.00,Flash Express,FL7700039183,COD
+NX-1060,12/14/2026,Pending,Faye Tan,Bacolod,Negros Occidental,Glow Serum 30ml,GS-30,1,599.00,60.00,110.00,Flash Express,FL7700039220,COD
+NX-1060,12/14/2026,Pending,Faye Tan,Bacolod,Negros Occidental,Kojic Soap 3-pack,KS-3,1,249.00,,,Flash Express,FL7700039220,COD
+NX-1061,12/15/2026,Pending,Faye Tan,Quezon City,Metro Manila,Kojic Soap 3-pack,KS-3,1,249.00,60.00,110.00,Flash Express,FL7700039257,COD
+NX-1062,12/15/2026,Pending,Gino Ramos,Taguig,Metro Manila,Kojic Soap 3-pack,KS-3,1,249.00,60.00,120.00,Flash Express,FL7700039294,COD
+NX-1062,12/15/2026,Pending,Gino Ramos,Taguig,Metro Manila,Sunblock SPF50,SB-50,1,399.00,,,Flash Express,FL7700039294,COD
+NX-1063,12/15/2026,Pending,Hazel Uy,Quezon City,Metro Manila,Lip Tint Duo,LT-2,2,299.00,60.00,120.00,J&T Express,JT7700039331,COD

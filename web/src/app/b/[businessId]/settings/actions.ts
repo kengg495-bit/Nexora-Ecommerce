@@ -38,3 +38,29 @@ export async function deleteBusiness(_prev: FormState, formData: FormData): Prom
   if (error) return { error: "Could not delete. Please try again." };
   redirect("/businesses");
 }
+
+/** "2.5" (percent) -> 250 basis points; null when not a number in range. */
+function percentToBps(v: FormDataEntryValue | null, max: number) {
+  const s = String(v ?? "").trim().replace("%", "");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const [w, f = ""] = s.split(".");
+  const bps = Number(w) * 100 + Number((f + "00").slice(0, 2));
+  return bps <= max ? bps : null;
+}
+
+export async function saveEstimateRules(_prev: FormState, formData: FormData): Promise<FormState> {
+  const businessId = String(formData.get("business_id"));
+  const { supabase, role } = await requireMembership(businessId);
+  if (role !== "owner" && role !== "admin") return { error: "Only the owner or an admin can change these." };
+  const fee = percentToBps(formData.get("collection_fee"), 10000);
+  const delivery = percentToBps(formData.get("delivery_rate"), 10000);
+  const rts = percentToBps(formData.get("rts_fee"), 30000);
+  if (fee === null || delivery === null || rts === null) return { error: "Use numbers like 2.5 (percent)." };
+  const { error } = await supabase
+    .from("businesses")
+    .update({ collection_fee_bps: fee, est_delivery_rate_bps: delivery, rts_fee_bps: rts })
+    .eq("id", businessId);
+  if (error) return { error: "Could not save." };
+  revalidatePath(`/b/${businessId}`, "layout");
+  return { message: "Saved. Every estimate now uses these numbers." };
+}

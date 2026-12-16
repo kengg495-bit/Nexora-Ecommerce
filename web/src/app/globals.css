@@ -90,7 +90,7 @@ code { font-family: var(--font-geist-mono), monospace; font-size: .9em; }
 
 /* Forms */
 label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-input[type="text"], input[type="email"], input[type="password"], select, textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, textarea {
   width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
   border-radius: 10px; padding: 11px 12px; font: inherit;
 }

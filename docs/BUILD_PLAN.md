@@ -93,6 +93,24 @@ Each phase ends with something a real seller can use.
 
 **Done when:** 3 to 5 pilot sellers upload last month's files and agree the profit number matches their own count.
 
+> **Progress (2026-12-17):** Items 1–4 are built, with migration `20261217000001_imports_costs_reports.sql`.
+> - Upload `.csv` or `.xlsx` for orders, courier or payout reports, products with costs, and ad spend. Nexora
+>   guesses the columns, the seller fixes any it got wrong, and the matching is remembered per file layout.
+>   Status words ("Returned", "Completed"…) are matched to Nexora statuses. Uploading the same file again updates
+>   orders instead of doubling them.
+> - A courier or payout report marks orders **Verified**; everything else stays **Estimated** using the shop's
+>   rules (COD fee, delivery rate, RTS fee) in Settings. New shops start at 2% COD fee and 85% delivered.
+> - Profit per order, product and week is computed in SQL. Product costs and profit are hidden from staff by the
+>   database itself (column grants and owner-rights views), not just by the pages.
+> - Home: "Today in 10 seconds" sentence, estimated vs verified profit, money still owed by couriers, return rate,
+>   "where the money went" breakdown, weekly profit chart, best and losing products.
+> - Checked by `supabase/tests/03_imports_reports_check.sql` (hand-computed numbers) and the browser test
+>   `web/e2e/phase2.cjs`, which uploads the sample files in `web/public/samples/`.
+>
+> Item 5 is only started: the home page shows money couriers still owe and flags credit-terms buyers past due. Fee-mismatch and
+> "return not received" checks are next. Not done yet: built-in presets for each marketplace's exact export
+> columns (needs real export files from pilot sellers) and files larger than 20,000 rows.
+
 ### Phase 3: Daily operations (weeks 8–10)
 1. Orders board for staff (confirm, pack, ship, returns), with packing proof photo or video upload. Staff use phones, so the staff app must work well on mobile (installable web app); videos need storage limits and auto-delete after a set time.
 2. Stock that goes down when packed and up when a good return comes back; blind stock counts.

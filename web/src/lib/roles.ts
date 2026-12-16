@@ -20,3 +20,6 @@ export const ROLE_HELP: Record<Role, string> = {
 
 /** Roles that may see profit, costs and ad spend. */
 export const SEES_MONEY: Role[] = ["owner", "admin", "viewer", "partner"];
+
+/** Roles that may upload files and change orders (viewers and partners only read). */
+export const CAN_WRITE: Role[] = ["owner", "admin", "staff"];

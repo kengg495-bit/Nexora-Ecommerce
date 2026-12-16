@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DeleteBusinessForm, SettingsForm } from "./SettingsForms";
+import { DeleteBusinessForm, EstimateRulesForm, SettingsForm } from "./SettingsForms";
 import { requireMembership } from "@/lib/auth";
 import { bandLabel, channelLabel } from "@/lib/options";
 
@@ -22,6 +22,18 @@ export default async function SettingsPage({ params }: PageProps<"/b/[businessId
           <p className="muted small">Channels: {business.channels.map(channelLabel).join(", ") || "Not set"}</p>
           <p className="muted small">Size: {bandLabel(business.monthly_orders_band)}</p>
           <p className="muted small">Only the owner or an admin can change these.</p>
+        </div>
+      )}
+      {canEdit ? (
+        <EstimateRulesForm businessId={business.id} fee={business.collection_fee_bps}
+          delivery={business.est_delivery_rate_bps} rts={business.rts_fee_bps} />
+      ) : (
+        <div className="card stack">
+          <h2>Estimate rules</h2>
+          <p className="muted small">
+            COD fee {business.collection_fee_bps / 100}% · delivered {business.est_delivery_rate_bps / 100}% · return
+            shipping {business.rts_fee_bps / 100}% of forward shipping
+          </p>
         </div>
       )}
       <div className="card stack">

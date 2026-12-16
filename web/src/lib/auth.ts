@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { Role } from "@/lib/roles";
 
-export { ROLE_HELP, ROLE_LABEL, SEES_MONEY, type Role } from "@/lib/roles";
+export { CAN_WRITE, ROLE_HELP, ROLE_LABEL, SEES_MONEY, type Role } from "@/lib/roles";
 
 /** Only a safe, same-site path is allowed as a redirect target. */
 export function safeNext(next: unknown, fallback = "/businesses") {
@@ -30,13 +30,16 @@ export type Business = {
   category: string | null;
   channels: string[];
   monthly_orders_band: string | null;
+  collection_fee_bps: number;
+  est_delivery_rate_bps: number;
+  rts_fee_bps: number;
 };
 
 export async function myBusinesses() {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("business_members")
-    .select("role, businesses(id, name, plan, trial_ends_at, category, channels, monthly_orders_band)")
+    .select("role, businesses(id, name, plan, trial_ends_at, category, channels, monthly_orders_band, collection_fee_bps, est_delivery_rate_bps, rts_fee_bps)")
     .eq("user_id", user.id)
     .order("created_at");
   const list = (data ?? [])
