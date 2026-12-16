@@ -1,0 +1,54 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+import type { Role } from "@/lib/roles";
+
+export { ROLE_HELP, ROLE_LABEL, SEES_MONEY, type Role } from "@/lib/roles";
+
+/** Only a safe, same-site path is allowed as a redirect target. */
+export function safeNext(next: unknown, fallback = "/businesses") {
+  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+}
+
+export async function getUser() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  return { supabase, user: data.user };
+}
+
+export async function requireUser(next = "/businesses") {
+  const { supabase, user } = await getUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  return { supabase, user };
+}
+
+export type Business = {
+  id: string;
+  name: string;
+  plan: string;
+  trial_ends_at: string | null;
+  category: string | null;
+  channels: string[];
+  monthly_orders_band: string | null;
+};
+
+export async function myBusinesses() {
+  const { supabase, user } = await requireUser();
+  const { data } = await supabase
+    .from("business_members")
+    .select("role, businesses(id, name, plan, trial_ends_at, category, channels, monthly_orders_band)")
+    .eq("user_id", user.id)
+    .order("created_at");
+  const list = (data ?? [])
+    .map((m) => ({ role: m.role as Role, business: m.businesses as unknown as Business | null }))
+    .filter((m): m is { role: Role; business: Business } => Boolean(m.business));
+  return { supabase, user, list };
+}
+
+/** The signed-in user's role in a business, or a redirect if they are not a member. */
+export async function requireMembership(businessId: string) {
+  const { supabase, user, list } = await myBusinesses();
+  const current = list.find((m) => m.business.id === businessId);
+  if (!current) redirect("/businesses");
+  return { supabase, user, list, role: current.role, business: current.business };
+}

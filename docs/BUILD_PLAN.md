@@ -78,6 +78,12 @@ Each phase ends with something a real seller can use.
 
 **Done when:** a seller can sign up with Google, create a business, invite staff, and staff cannot see profit pages.
 
+> **Progress (2026-12-16):** Phase 1 code is built in `web/` and the migration
+> `20261216000001_accounts_invites_waitlist.sql`. Checked by CI: lint, types, build, database rules, and a browser
+> test of the whole flow against real Supabase Auth. Not done yet: a live Supabase and Vercel project, a real Google
+> OAuth client, invite emails (owners copy the link for now), Sentry and PostHog (Phase 0, item 3), and the
+> "suggested plan" step. Profit pages come in Phase 2; staff are already blocked from the activity log and settings.
+
 ### Phase 2: Profit engine with CSV import (weeks 4–7) — the core value
 1. Upload CSV files from Shopee, TikTok Shop, Lazada, J&T and Flash. Map columns once per file type and remember them (the "Move-in Assistant" from the mockup, first without AI).
 2. Products with costs; expenses; packaging.
@@ -211,13 +217,14 @@ These are estimates, not quotes.
 
 - [ ] Business registration papers ready (DTI/SEC, BIR, bank)
 - [ ] Buy domain, set up business email
-- [ ] Draft privacy policy, terms and data deletion page
+- [x] Draft privacy policy, terms and data deletion page (in the app; needs a lawyer's review)
 - [ ] Create Google Cloud project and OAuth consent screen
 - [ ] Start Meta Business verification and create a Meta developer app
 - [ ] Register in TikTok Shop Partner Center (Southeast Asia) as an app developer
 - [ ] Register on Shopee Open Platform (Philippines)
 - [ ] Open a PayMongo or Xendit account
-- [ ] Set up Next.js + Supabase + Vercel in this repository (Phase 0)
+- [x] Set up Next.js + Supabase in this repository, with CI (Phase 0)
+- [ ] Create the Supabase dev project and the Vercel project, then add the keys (see `web/README.md`)
 - [ ] Line up 3 to 5 pilot sellers who will share last month's CSV files
 
 ## Sources checked on 2026-12-16

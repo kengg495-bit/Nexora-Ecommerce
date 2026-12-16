@@ -4,10 +4,17 @@ COD-aware profit intelligence for Philippine online sellers. Nexora tracks what 
 
 ## Status
 
-Planning stage. The Supabase files in this repo are **plans only** and have not been run against any Supabase project.
+Phase 0 and Phase 1 are built (see `docs/BUILD_PLAN.md`): accounts, Google sign-in, business setup, team roles,
+invites, activity log and waitlist. They are tested locally and in CI, but **not yet deployed**: there is no Supabase
+project or Vercel project yet. See `web/README.md` for how to put it online.
 
 ## What's here
 
+- `web/`: the Next.js app. Start with `web/README.md`.
+- `supabase/migrations/20261216000001_accounts_invites_waitlist.sql`: profiles, business setup, invites, waitlist, owner rules.
+- `supabase/config.toml`: Supabase CLI settings (Google sign-in reads its keys from environment variables).
+- `.github/workflows/ci.yml`: lint, types, build, database checks and the end-to-end flow.
+- `docs/BUILD_PLAN.md`: the step-by-step plan for the full product.
 - `supabase/migrations/20261211000001_init_schema.sql`: multi-tenant tables, row level security and audit log.
 - `supabase/migrations/20261211000002_profit_rules.sql`: deterministic per-order profit rules in SQL.
 - `supabase/tests/`: a local stub and a profit and RLS check script.
