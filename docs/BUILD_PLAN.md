@@ -88,7 +88,7 @@ Each phase ends with something a real seller can use.
 **Done when:** 3 to 5 pilot sellers upload last month's files and agree the profit number matches their own count.
 
 ### Phase 3: Daily operations (weeks 8–10)
-1. Orders board for staff (confirm, pack, ship, returns), with packing proof photo or video upload.
+1. Orders board for staff (confirm, pack, ship, returns), with packing proof photo or video upload. Staff use phones, so the staff app must work well on mobile (installable web app); videos need storage limits and auto-delete after a set time.
 2. Stock that goes down when packed and up when a good return comes back; blind stock counts.
 3. Price helper and sale-day planner (pure math, no API needed).
 
@@ -116,7 +116,7 @@ Start with the helpers that only **read and suggest**, then add ones that **act 
 
 | Order | Helper | What it uses |
 |---|---|---|
-| 1 | Daily brief ("kita kahapon") by email or Messenger | Profit data + AI to write the summary |
+| 1 | Daily brief ("kita kahapon") by email first; Messenger or Viber later | Profit data + AI to write the summary. Meta limits messages sent more than 24 hours after the person last wrote, so a daily Messenger brief needs an approved message type; check before promising it. |
 | 2 | Customer chat AI with handoff to staff | Chatwoot + our AI service, Messenger and Instagram first |
 | 3 | Ads Analyst: pause losing ads (owner approves) | Meta and TikTok ad spend + profit per order |
 | 4 | Restock forecast | statsforecast or Chronos-2 |
@@ -192,10 +192,22 @@ These are estimates, not quotes.
 | Wrong profit numbers | Profit math in SQL with tests; "Verified" vs "Estimated" labels; pilot sellers check against their own count |
 | AI says something wrong | AI only uses real data, owner approves actions, audit log and Undo |
 | Data privacy | Row-level security, encrypted tokens, privacy policy, Data Privacy Act compliance, breach process |
+| Platform data rules | Shopee, TikTok and Meta limit how buyer data may be stored and used, and may ask for a security questionnaire or audit. Keep only the buyer data we need, and read each platform's data policy before going live. |
+| Running Chatwoot ourselves | It is a separate server to host, update and back up. Start with Messenger and Instagram through Chatwoot only when the chat AI phase begins. |
 
 ---
 
-## 9. Next 2 weeks checklist
+## 9. Decisions Kenneth needs to make before Phase 0
+
+1. **Who builds it:** hire a developer, Migs, an agency, or a developer working with AI coding tools.
+2. **Monthly budget** for the build and for running costs.
+3. **Business registration status:** which papers already exist (needed for every platform application).
+4. **Domain name** for the product.
+5. **First channels for the pilot:** for example Shopee + TikTok Shop + J&T.
+6. **Pilot sellers:** 3 to 5 names who will share last month's files.
+7. **Other verticals:** keep the database ready for several business types (as in the login mockup), but build only e-commerce until the pilot works.
+
+## 10. Next 2 weeks checklist
 
 - [ ] Business registration papers ready (DTI/SEC, BIR, bank)
 - [ ] Buy domain, set up business email
