@@ -1,0 +1,265 @@
+import Link from "next/link";
+import { WeeklyProfitChart, type Week } from "@/components/WeeklyProfitChart";
+import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
+import { formatBps, formatPeso } from "@/lib/money";
+import { RANGES, resolveRange } from "@/lib/period";
+
+function daysLeft(iso: string | null) {
+  if (!iso) return null;
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
+}
+
+type Breakdown = {
+  delivered_revenue_centavos: number;
+  delivered_cogs_centavos: number;
+  delivered_shipping_centavos: number;
+  delivered_fees_centavos: number;
+  delivered_profit_centavos: number;
+  rts_loss_centavos: number;
+  open_expected_centavos: number;
+  ad_spend_centavos: number;
+  expenses_centavos: number;
+  estimated_profit_centavos: number;
+  products_missing_cost: number;
+};
+type Summary = {
+  orders_count: number;
+  delivered_count: number;
+  rts_count: number;
+  open_count: number;
+  rts_rate_bps: number | null;
+  verified_profit_centavos: number;
+  estimated_profit_centavos: number;
+  awaiting_settlement_centavos: number;
+  overdue_centavos: number;
+};
+type ProductRow = {
+  product_id: string | null;
+  product_name: string;
+  orders_count: number;
+  units_delivered: number;
+  rts_orders: number;
+  revenue_centavos: number;
+  profit_centavos: number;
+  missing_cost: boolean;
+};
+
+export default async function BusinessHome({ params, searchParams }: PageProps<"/b/[businessId]">) {
+  const { businessId } = await params;
+  const sp = await searchParams;
+  const { supabase, user, role, business } = await requireMembership(businessId);
+  const base = `/b/${business.id}`;
+  const firstName = String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").split(" ")[0];
+  const left = business.plan === "trial" ? daysLeft(business.trial_ends_at) : null;
+  const canWrite = CAN_WRITE.includes(role);
+
+  const { count: totalOrders } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", business.id);
+
+  const header = (
+    <>
+      <h1>Hi{firstName ? ` ${firstName}` : ""} 👋</h1>
+      {left !== null && (
+        <p className="notice">
+          Free trial: <b>{left} {left === 1 ? "day" : "days"} left</b>. Everything is unlocked while you try it.
+        </p>
+      )}
+    </>
+  );
+
+  if (!totalOrders) {
+    return (
+      <div className="stack">
+        {header}
+        <div className="card stack">
+          <h2>Start with last month&apos;s orders</h2>
+          <p className="muted">
+            Upload the order export from Shopee, TikTok Shop or Lazada, or your own order sheet. Verity shows what you
+            really kept after returns, COD fees, shipping and ads.
+          </p>
+          {canWrite ? (
+            <div className="row">
+              <Link className="btn pri" href={`${base}/import`}>Upload orders</Link>
+              <a className="btn" href="/samples/sample-orders.csv" download>Download a sample file</a>
+            </div>
+          ) : (
+            <p className="muted small">Ask the owner or staff to upload the first orders.</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!SEES_MONEY.includes(role)) return <StaffHome base={base} businessId={business.id} header={header} />;
+
+  const range = resolveRange(sp.range);
+  const args = { p_business_id: business.id, p_from: range.from, p_to: range.to };
+  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }] = await Promise.all([
+    supabase.rpc("profit_breakdown", args).single<Breakdown>(),
+    supabase.rpc("profit_summary", args).single<Summary>(),
+    supabase.rpc("profit_by_week", args),
+    supabase.rpc("profit_by_product", args),
+  ]);
+  const b = bd as Breakdown;
+  const s = sm as Summary;
+  const prods = (products ?? []) as ProductRow[];
+  const winners = prods.filter((p) => p.profit_centavos > 0).slice(0, 5);
+  const losers = prods.filter((p) => p.profit_centavos < 0).sort((a, c) => a.profit_centavos - c.profit_centavos).slice(0, 5);
+  const est = Number(b.estimated_profit_centavos);
+  const sales = Number(b.delivered_revenue_centavos);
+
+  return (
+    <div className="stack">
+      <div className="row between">
+        <div>{header}</div>
+      </div>
+
+      <nav className="row" aria-label="Period">
+        {RANGES.map((r) => (
+          <Link key={r.key} href={`${base}?range=${r.key}`} className={`btn small${r.key === range.key ? " pri" : ""}`}
+            aria-current={r.key === range.key ? "page" : undefined}>{r.label}</Link>
+        ))}
+      </nav>
+
+      {/* Today in 10 seconds */}
+      <p style={{ fontSize: 18 }}>
+        {range.label}: from <b>{formatPeso(sales, { whole: true })}</b> in delivered sales, you {est >= 0 ? "kept" : "lost"}{" "}
+        <b className={est >= 0 ? "good" : "bad"}>{formatPeso(Math.abs(est), { whole: true })}</b> after every cost.{" "}
+        {Number(s.awaiting_settlement_centavos) > 0 && (
+          <>Couriers and platforms still owe you <b>{formatPeso(s.awaiting_settlement_centavos, { whole: true })}</b>.</>
+        )}
+      </p>
+
+      {Number(b.products_missing_cost) > 0 && (
+        <p className="notice warn">
+          ⚠ {b.products_missing_cost} {Number(b.products_missing_cost) === 1 ? "product has" : "products have"} no cost yet, so
+          profit shows higher than it really is. <Link href={`${base}/products`}>Add the costs</Link>.
+        </p>
+      )}
+
+      <div className="grid">
+        <Tile label="Estimated profit" value={formatPeso(est, { whole: true })} tone={est >= 0 ? "good" : "bad"}
+          help="Every order, with orders still on the way counted at your expected delivery rate, minus ads and expenses." />
+        <Tile label="Verified profit" value={formatPeso(s.verified_profit_centavos, { whole: true })}
+          help="Only orders proven by a remittance or payout report, minus all ads and expenses." />
+        <Tile label="Still owed to you" value={formatPeso(s.awaiting_settlement_centavos, { whole: true })}
+          help="Delivered orders the courier or marketplace has not paid out yet." />
+        <Tile label="Return rate (RTS)" value={formatBps(s.rts_rate_bps)}
+          help={`${s.rts_count} returned of ${Number(s.delivered_count) + Number(s.rts_count)} finished orders.`} />
+      </div>
+
+      {Number(s.overdue_centavos) > 0 && (
+        <p className="notice error">Overdue: {formatPeso(s.overdue_centavos)} from buyers on credit terms is past due.</p>
+      )}
+
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
+        <div className="card">
+          <h2>Where the money went</h2>
+          <table>
+            <tbody>
+              <Line label="Delivered sales" value={b.delivered_revenue_centavos} />
+              <Line label="Cost of goods (puhunan)" value={-b.delivered_cogs_centavos} />
+              <Line label="Shipping and packaging" value={-b.delivered_shipping_centavos} />
+              <Line label="COD and marketplace fees" value={-b.delivered_fees_centavos} />
+              <Line label="Profit from delivered orders" value={b.delivered_profit_centavos} strong />
+              <Line label={`Returned parcels (${s.rts_count})`} value={b.rts_loss_centavos} />
+              <Line label={`Orders still on the way (${s.open_count}), expected`} value={b.open_expected_centavos} />
+              <Line label="Ad spend" value={-b.ad_spend_centavos} />
+              <Line label="Other expenses" value={-b.expenses_centavos} />
+              <Line label="Estimated profit" value={b.estimated_profit_centavos} strong />
+            </tbody>
+          </table>
+        </div>
+        <div className="card">
+          <h2>Profit by week</h2>
+          <WeeklyProfitChart weeks={(weeks ?? []) as Week[]} />
+        </div>
+      </div>
+
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
+        <ProductList title="Best products" rows={winners} empty="No profitable products in this period yet." />
+        <ProductList title="Products losing money" rows={losers} empty="None. Every product made money. 🎉" />
+      </div>
+
+      {canWrite && (
+        <p className="small muted">
+          Numbers come from your uploads. <Link href={`${base}/import`}>Upload the latest orders or courier report</Link> to
+          keep them fresh.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Tile({ label, value, help, tone }: { label: string; value: string; help: string; tone?: "good" | "bad" }) {
+  return (
+    <div className="card">
+      <div className="small muted">{label}</div>
+      <div className={tone} style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-.02em" }}>{value}</div>
+      <div className="small muted">{help}</div>
+    </div>
+  );
+}
+
+function Line({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
+  const v = Number(value);
+  return (
+    <tr style={strong ? { fontWeight: 700 } : undefined}>
+      <td>{label}</td>
+      <td style={{ textAlign: "right", whiteSpace: "nowrap" }} className={strong ? (v >= 0 ? "good" : "bad") : undefined}>
+        {formatPeso(v)}
+      </td>
+    </tr>
+  );
+}
+
+function ProductList({ title, rows, empty }: { title: string; rows: ProductRow[]; empty: string }) {
+  return (
+    <div className="card tablewrap">
+      <h2>{title}</h2>
+      {rows.length === 0 ? (
+        <p className="muted small">{empty}</p>
+      ) : (
+        <table>
+          <thead><tr><th>Product</th><th>Sold</th><th>Returned</th><th style={{ textAlign: "right" }}>Profit</th></tr></thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr key={`${p.product_id}-${p.product_name}`}>
+                <td>{p.product_name}{p.missing_cost && <span className="pill" title="No cost yet"> no cost</span>}</td>
+                <td>{p.units_delivered}</td>
+                <td>{p.rts_orders}</td>
+                <td style={{ textAlign: "right" }} className={p.profit_centavos >= 0 ? "good" : "bad"}>{formatPeso(p.profit_centavos)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+async function StaffHome({ base, businessId, header }: { base: string; businessId: string; header: React.ReactNode }) {
+  const { supabase } = await requireMembership(businessId);
+  const counts = await Promise.all(
+    [["pending", "confirmed"], ["shipped"], ["refused", "failed_delivery", "unclaimed", "returned_to_seller"]].map((st) =>
+      supabase.from("orders").select("id", { count: "exact", head: true }).eq("business_id", businessId).in("status", st),
+    ),
+  );
+  const [toShip, onTheWay, returned] = counts.map((c) => c.count ?? 0);
+  return (
+    <div className="stack">
+      {header}
+      <div className="grid">
+        <div className="card"><div className="small muted">To ship</div><div style={{ fontSize: 28, fontWeight: 700 }}>{toShip}</div></div>
+        <div className="card"><div className="small muted">On the way</div><div style={{ fontSize: 28, fontWeight: 700 }}>{onTheWay}</div></div>
+        <div className="card"><div className="small muted">Returned (RTS)</div><div style={{ fontSize: 28, fontWeight: 700 }}>{returned}</div></div>
+      </div>
+      <div className="row">
+        <Link className="btn pri" href={`${base}/import`}>Upload orders or courier report</Link>
+        <Link className="btn" href={`${base}/orders`}>See orders</Link>
+      </div>
+    </div>
+  );
+}

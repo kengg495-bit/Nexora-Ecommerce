@@ -1,5 +1,5 @@
 -- =====================================================================
--- Nexora MVP schema: multi-tenant tables, row level security, audit log
+-- Verity MVP schema: multi-tenant tables, row level security, audit log
 -- Status: PLAN ONLY. Do not run on Supabase until KENNETH approves.
 -- Money rule: every amount is a whole number of centavos (bigint).
 --   PHP 599.00 is stored as 59900. No float, no numeric with decimals.

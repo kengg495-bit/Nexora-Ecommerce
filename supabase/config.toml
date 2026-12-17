@@ -1,0 +1,31 @@
+# Settings for the Supabase CLI (`supabase start` for local development, `supabase link` + `supabase db push`).
+# Secrets are read from environment variables; never write them here.
+
+project_id = "verity-ecommerce"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 17
+
+[auth]
+# Where people land after email links. In the hosted project set these in
+# Authentication → URL Configuration instead.
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+# Sign in with Google. Create an OAuth client in Google Cloud Console
+# (APIs & Services → Credentials → OAuth client ID → Web application) and add
+# http://localhost:54321/auth/v1/callback as an authorized redirect URI for local use.
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false

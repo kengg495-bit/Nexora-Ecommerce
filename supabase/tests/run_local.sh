@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs every migration and check against a plain Postgres database (no Supabase needed).
+# Usage: PGHOST=... PGPORT=... PGUSER=postgres supabase/tests/run_local.sh
+# Lines with "expect:" in the check files are meant to fail; the script only fails
+# when a check file stops early or a final "passed" line is missing.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+DB="verity_check_$$"
+psql -q -d postgres -c "create database $DB" >/dev/null
+trap 'psql -q -d postgres -c "drop database if exists $DB" >/dev/null' EXIT
+run() { psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$1"; }
+run supabase/tests/00_supabase_stub_for_local_check.sql >/dev/null
+for f in supabase/migrations/*.sql; do run "$f" >/dev/null; done
+run supabase/tests/01_profit_and_rls_check.sql >/dev/null 2>&1
+out=$(run supabase/tests/02_accounts_invites_check.sql 2>&1) || true
+echo "$out" | grep -q "accounts checks passed" || { echo "$out"; echo "FAILED: 02_accounts_invites_check"; exit 1; }
+out=$(run supabase/tests/03_imports_reports_check.sql 2>&1) || true
+echo "$out" | grep -q "phase 2 checks passed" || { echo "$out"; echo "FAILED: 03_imports_reports_check"; exit 1; }
+echo "All database checks passed"

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXORA — App (Interactive Mockup)</title>
+<title>VERITY — App (Interactive Mockup)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -214,7 +214,7 @@ tbody tr.cl{cursor:pointer}tbody tr:hover td{background:rgba(255,255,255,.025)}
 
 <div class="app">
 <aside class="sb" id="sb">
-  <div class="logo"><div class="lm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5l14 14V5"/></svg></div>NEXORA</div>
+  <div class="logo"><div class="lm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5l14 14V5"/></svg></div>VERITY</div>
   <a class="biz" href="#/settings"><div class="av" id="bav">LB</div><div><b id="bname">Luna Beauty PH</b><small>Owner · Pro plan</small></div></a>
   <div class="grp">Overview</div>
   <a class="nav" data-r="dashboard" href="#/dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
@@ -252,7 +252,7 @@ tbody tr.cl{cursor:pointer}tbody tr:hover td{background:rgba(255,255,255,.025)}
 <div id="toasts"></div>
 <div class="login" id="login"><div class="box">
   <div class="lm" style="width:36px;height:36px;border-radius:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5l14 14V5"/></svg></div>
-  <h2>Welcome back</h2><p>Sign in to your NEXORA workspace.</p>
+  <h2>Welcome back</h2><p>Sign in to your VERITY workspace.</p>
   <form id="lf"><div class="fld"><label>Email</label><input class="inp" type="email" value="juan@lunabeauty.ph" required></div>
   <div class="fld"><label>Password</label><input class="inp" type="password" value="password123" required></div>
   <button class="btn btn-p" style="width:100%;padding:12px" type="submit">Sign in</button></form>
@@ -446,7 +446,7 @@ pages.creatives=()=>{const o=S.cg||{},lib=S.library;
 
 /* --- assistant --- */
 function chatThread(){const c=S.convos.find(x=>x.id===S.chat);return`<div class="cth"><div style="display:flex;align-items:center;gap:11px"><div class="av" style="border-radius:50%">${c.name[0]}</div><div><b>${esc(c.name)}</b><div class="mu" style="font-size:.72rem">${c.ch} · ${c.human?'<span class="am">Human agent</span>':'<span class="up">AI handling</span>'}</div></div></div>${c.human?`<button class="btn btn-sm" data-a="chat-ai">Hand back to AI</button>`:`<button class="btn btn-sm btn-d" data-a="chat-esc">Escalate to human</button>`}</div>
- <div class="msgs" id="msgs">${c.msgs.map(m=>m.f==='sys'?`<div class="bub sys">— ${esc(m.t)} —</div>`:m.typing?`<div class="bub ai"><div class="typing"><i></i><i></i><i></i></div></div>`:`<div class="bub ${m.f}"><small>${m.f==='c'?esc(c.name):m.f==='ai'?'NEXORA AI':'You (agent)'}</small>${esc(m.t)}</div>`).join('')}</div>
+ <div class="msgs" id="msgs">${c.msgs.map(m=>m.f==='sys'?`<div class="bub sys">— ${esc(m.t)} —</div>`:m.typing?`<div class="bub ai"><div class="typing"><i></i><i></i><i></i></div></div>`:`<div class="bub ${m.f}"><small>${m.f==='c'?esc(c.name):m.f==='ai'?'VERITY AI':'You (agent)'}</small>${esc(m.t)}</div>`).join('')}</div>
  <div class="cf"><div class="chips mu">${c.human?'':'Simulate customer: '}${c.human?'':['How much is the Glow Serum?','Is Sunscreen in stock?','Where is my order?','I want a refund'].map(q=>`<button data-a="chat-quick" data-q="${q}">${q}</button>`).join('')}</div><form id="cf" class="sendr"><input class="inp" id="ci" autocomplete="off" placeholder="${c.human?'Reply as human agent…':'Type as the customer to test the AI…'}"><button class="btn btn-p" type="submit">Send</button></form></div>`}
 pages.assistant=()=>{const rep=S.convos.reduce((s,c)=>s+c.msgs.filter(m=>m.f==='ai').length,0);
   return ph('AI Assistant','Customer conversations across Messenger, Instagram and web chat.','')+
@@ -525,7 +525,7 @@ const A={
  'ins-pause':()=>{S.campaigns.find(c=>c.id===3).status='paused';toast('Campaign "Glow Serum – Broad" paused');rr()},
  /* profit */
  sort:a=>{const k=a.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:-1};rr()},
- 'profit-export':()=>{const M=S.M;dl('nexora-profit-report.csv',`Line,Amount\nRevenue,${M.rev.toFixed(0)}\nProduct costs,${M.cogs.toFixed(0)}\nAdvertising,${M.ads.toFixed(0)}\nShipping & COD,${M.ship.toFixed(0)}\nReturns,${M.ref.toFixed(0)}\nPlatform fees,${M.fees.toFixed(0)}\nOperating expenses,${M.ox.toFixed(0)}\nEstimated net profit,${M.net.toFixed(0)}\n`);toast('Report downloaded')},
+ 'profit-export':()=>{const M=S.M;dl('verity-profit-report.csv',`Line,Amount\nRevenue,${M.rev.toFixed(0)}\nProduct costs,${M.cogs.toFixed(0)}\nAdvertising,${M.ads.toFixed(0)}\nShipping & COD,${M.ship.toFixed(0)}\nReturns,${M.ref.toFixed(0)}\nPlatform fees,${M.fees.toFixed(0)}\nOperating expenses,${M.ox.toFixed(0)}\nEstimated net profit,${M.net.toFixed(0)}\n`);toast('Report downloaded')},
  'exp-add':()=>modal({title:'Add monthly expense',body:SEL('Category','cat',['Staff salaries','Packaging','Software','Rent','Utilities','Other'])+F('Monthly amount (₱)','amt','','number','min="1"'),submit:'Add expense',onSubmit:d=>{S.expenses.push({id:Date.now(),cat:d.cat,amt:+d.amt});toast('Expense added — profit updated');rr()}}),
  'exp-del':a=>{S.expenses=S.expenses.filter(e=>e.id!=a.dataset.id);toast('Expense removed');rr()},
  /* orders */
@@ -533,7 +533,7 @@ const A={
  'order-open':a=>openOrder(a.dataset.id),
  ostatus:a=>{const o=S.orders.find(x=>x.id===a.dataset.id);o.st=a.dataset.v;toast(`${o.id} marked as ${o.st}`);if(o.st==='Delivered'){}rr();openOrder(o.id)},
  'order-new':()=>modal({title:'New order',body:F('Customer name','c','','text','placeholder="e.g. Ella Domingo"')+SEL('Product','pid',S.products.map(p=>p.sku+' · '+p.name))+`<div class="row2c">${F('Quantity','q','1','number','min="1" max="20"')}${SEL('Payment','pay',['COD','GCash','Card','Maya'])}</div>`+SEL('City','city',['Quezon City','Cebu City','Davao City','Makati','Pasig','Olongapo','Baguio']),submit:'Create order',onSubmit:d=>{const sku=d.pid.split(' · ')[0],p=prodBy(sku),id='NX-'+(Math.max(...S.orders.map(o=>+o.id.slice(3)))+1);S.orders.unshift({id,c:d.c,city:d.city,pid:sku,qty:+d.q,total:p.price*+d.q,pay:d.pay,st:'Pending',day:0});p.stock=Math.max(0,p.stock-+d.q);toast(`Order ${id} created`);rr()}}),
- 'orders-export':()=>{dl('nexora-orders.csv','order_id,customer,city,product,qty,total,payment,status\n'+S.orders.map(o=>[o.id,`"${o.c}"`,o.city,prodBy(o.pid).name,o.qty,o.total,o.pay,o.st].join(',')).join('\n'));toast('Orders exported')},
+ 'orders-export':()=>{dl('verity-orders.csv','order_id,customer,city,product,qty,total,payment,status\n'+S.orders.map(o=>[o.id,`"${o.c}"`,o.city,prodBy(o.pid).name,o.qty,o.total,o.pay,o.st].join(',')).join('\n'));toast('Orders exported')},
  /* inventory */
  itab:a=>{S.itab=a.dataset.v;rr()},
  restock:a=>{const p=prodBy(a.dataset.id);modal({title:'Restock '+p.name,body:`<p class="mu" style="margin-bottom:14px;font-size:.84rem">Current stock: <b style="color:#fff">${p.stock}</b> · Reorder level: ${p.reorder}</p>`+F('Units to add','q','100','number','min="1"'),submit:'Add stock',onSubmit:d=>{p.stock+=+d.q;toast(`${p.name}: +${d.q} units (now ${p.stock})`);rr()}})},
@@ -554,7 +554,7 @@ const A={
  'chat-esc':()=>{const c=S.convos.find(x=>x.id===S.chat);c.human=true;c.msgs.push({f:'sys',t:'Escalated to a human agent by you'});toast('Chat escalated to human agent');rr()},
  'chat-ai':()=>{const c=S.convos.find(x=>x.id===S.chat);c.human=false;c.msgs.push({f:'sys',t:'Handed back to AI'});toast('AI is handling this chat again');rr()},
  /* import */
- 'imp-sample':()=>{dl('nexora-sample-expenses.csv','date,category,amount,description\n2026-12-01,Software,2500,Canva Pro\n2026-12-03,Packaging,8000,Boxes and tape\n2026-12-05,Other,1500,Photoshoot props\n');toast('Sample CSV downloaded — try importing it!')},
+ 'imp-sample':()=>{dl('verity-sample-expenses.csv','date,category,amount,description\n2026-12-01,Software,2500,Canva Pro\n2026-12-03,Packaging,8000,Boxes and tape\n2026-12-05,Other,1500,Photoshoot props\n');toast('Sample CSV downloaded — try importing it!')},
  'imp-clear':()=>{S.file=null;rr()},
  'imp-run':()=>{const f=S.file;let n=0;if(f.type==='Expenses'){const ci=f.head.findIndex(h=>/categ/i.test(h)),ai=f.head.findIndex(h=>/amount/i.test(h));f.rows.forEach(r=>{const amt=parseFloat(r[ai]);if(amt>0){S.expenses.push({id:Date.now()+n++,cat:r[ci]||'Other',amt})}})}
    S.verified=Math.min(S.total,S.verified+f.rows.length);S.imports.unshift({n:f.name,type:f.type,rows:f.rows.length,when:'Just now',st:'Verified'});S.notifs.unshift({t:'CSV import complete',s:`${f.rows.length} rows imported from ${f.name}`,r:'import',u:true});S.file=null;toast(f.type==='Expenses'?`Imported ${f.rows.length} rows — expenses added to profit`:`Imported ${f.rows.length} rows`);rr()},
@@ -562,7 +562,7 @@ const A={
  'team-invite':()=>modal({title:'Invite teammate',body:F('Email','e','','email','placeholder="name@company.com"')+SEL('Role','r',['Admin','Staff']),submit:'Send invite',onSubmit:d=>{S.team.push({id:Date.now(),name:d.e.split('@')[0].replace(/^./,c=>c.toUpperCase()),email:d.e,role:d.r});toast(`Invite sent to ${d.e}`);rr()}}),
  'team-del':a=>{S.team=S.team.filter(m=>m.id!=a.dataset.id);toast('Member removed');rr()},
  'int-toggle':a=>{const i=S.ints.find(x=>x.id===a.dataset.id);if(i.on){i.on=false;toast(`${i.n} disconnected`);return rr()}
-   modal({title:'Connect '+i.n,body:`<p class="mu" style="font-size:.86rem;line-height:1.6">NEXORA will request read access to <b style="color:#fff">${i.d.toLowerCase()}</b>. You can disconnect anytime.</p>`,submit:'Authorize',onSubmit:()=>{setTimeout(()=>{i.on=true;toast(`${i.n} connected`);rr()},500)}})},
+   modal({title:'Connect '+i.n,body:`<p class="mu" style="font-size:.86rem;line-height:1.6">VERITY will request read access to <b style="color:#fff">${i.d.toLowerCase()}</b>. You can disconnect anytime.</p>`,submit:'Authorize',onSubmit:()=>{setTimeout(()=>{i.on=true;toast(`${i.n} connected`);rr()},500)}})},
  'del-biz':()=>modal({title:'Delete business?',body:`<p class="mu" style="margin-bottom:14px">Type <b style="color:#fff">${esc(S.bizName)}</b> to confirm. (Demo only — nothing is deleted.)</p>`+F('Business name','c'),submit:'Delete',onSubmit:d=>{if(d.c!==S.bizName){toast('Name does not match',1);return false}toast('Demo mode: nothing was deleted')}})
 };
 
