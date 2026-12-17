@@ -13,9 +13,9 @@ export type Week = {
   estimated_profit_centavos: number;
 };
 
-// Diverging pair checked for color blindness and contrast on the dark panel (#0d0f16).
-const GAIN = "#8b7bff";
-const LOSS = "#e5484d";
+// Diverging pair checked for color blindness and contrast on the white panel (#ffffff).
+const GAIN = "#5148f0";
+const LOSS = "#d6304b";
 
 const W = 640;
 const H = 220;
@@ -94,7 +94,7 @@ export function WeeklyProfitChart({ weeks }: { weeks: Week[] }) {
           <div role="status" style={{
             position: "absolute", top: 0,
             left: `${Math.min(70, Math.max(0, ((PAD.left + band * hover + band / 2) / W) * 100 - 10))}%`,
-            background: "var(--panel2)", border: "1px solid var(--line)", borderRadius: 10, padding: "8px 10px",
+            background: "var(--panel)", border: "1px solid var(--line)", borderRadius: 10, padding: "8px 10px", boxShadow: "0 6px 20px rgba(17,24,47,.10)",
             fontSize: 13, pointerEvents: "none", minWidth: 190,
           }}>
             <div className="muted">Week of {shortDate(hw.week_start)}</div>

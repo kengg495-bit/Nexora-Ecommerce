@@ -16,7 +16,7 @@ export default async function Home() {
   const user = isConfigured ? (await getUser()).user : null;
   return (
     <>
-      <header className="topbar">
+      <header className="topbar landing-top">
         <Logo />
         <div className="row">
           {user ? (
@@ -29,8 +29,8 @@ export default async function Home() {
           )}
         </div>
       </header>
-      <main className="wrap">
-        <section className="hero">
+      <div className="landing-hero">
+        <section className="hero wrap">
           <SetupNotice />
           <h1>
             Your whole business. <span className="grad">One platform.</span>
@@ -44,6 +44,8 @@ export default async function Home() {
             <Link className="btn" href="/login">I already have an account</Link>
           </div>
         </section>
+      </div>
+      <main className="wrap" style={{ paddingTop: 40 }}>
         <section className="grid">
           {FEATURES.map((f) => (
             <div className="card" key={f.title}>

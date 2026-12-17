@@ -51,7 +51,7 @@ export function SettingsForm({ business }: { business: B }) {
 export function DeleteBusinessForm({ businessId, name }: { businessId: string; name: string }) {
   const [state, action] = useActionState(deleteBusiness, undefined);
   return (
-    <form action={action} className="card stack" style={{ borderColor: "rgba(255,107,129,.35)" }}>
+    <form action={action} className="card stack" style={{ borderColor: "#f1c4cd" }}>
       <h2 className="bad">Delete this business</h2>
       <p className="muted small">This removes the business, its team and all its data for good. It cannot be undone.</p>
       <input type="hidden" name="business_id" value={businessId} />

@@ -139,7 +139,8 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         </p>
       )}
 
-      <div className="grid">
+      <Section title="Store performance" right={range.label}>
+        <div className="metrics">
         <Tile label="Estimated profit" value={formatPeso(est, { whole: true })} tone={est >= 0 ? "good" : "bad"}
           help="Every order, with orders still on the way counted at your expected delivery rate, minus ads and expenses." />
         <Tile label="Verified profit" value={formatPeso(s.verified_profit_centavos, { whole: true })}
@@ -148,15 +149,15 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
           help="Delivered orders the courier or marketplace has not paid out yet." />
         <Tile label="Return rate (RTS)" value={formatBps(s.rts_rate_bps)}
           help={`${s.rts_count} returned of ${Number(s.delivered_count) + Number(s.rts_count)} finished orders.`} />
-      </div>
+        </div>
+      </Section>
 
       {Number(s.overdue_centavos) > 0 && (
         <p className="notice error">Overdue: {formatPeso(s.overdue_centavos)} from buyers on credit terms is past due.</p>
       )}
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
-        <div className="card">
-          <h2>Where the money went</h2>
+        <Section title="Where the money went" tone="lilac">
           <table>
             <tbody>
               <Line label="Delivered sales" value={b.delivered_revenue_centavos} />
@@ -171,16 +172,15 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
               <Line label="Estimated profit" value={b.estimated_profit_centavos} strong />
             </tbody>
           </table>
-        </div>
-        <div className="card">
-          <h2>Profit by week</h2>
+        </Section>
+        <Section title="Profit by week">
           <WeeklyProfitChart weeks={(weeks ?? []) as Week[]} />
-        </div>
+        </Section>
       </div>
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
-        <ProductList title="Best products" rows={winners} empty="No profitable products in this period yet." />
-        <ProductList title="Products losing money" rows={losers} empty="None. Every product made money. 🎉" />
+        <ProductList title="Best products" tone="mint" rows={winners} empty="No profitable products in this period yet." />
+        <ProductList title="Products losing money" tone="apricot" rows={losers} empty="None. Every product made money. 🎉" />
       </div>
 
       {canWrite && (
@@ -193,11 +193,23 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
   );
 }
 
+function Section({ title, right, tone, children }: { title: string; right?: React.ReactNode; tone?: "mint" | "lilac" | "apricot"; children: React.ReactNode }) {
+  return (
+    <section className={`section${tone ? ` ${tone}` : ""}`}>
+      <div className="section-h">
+        <h2>{title}</h2>
+        {right && <span className="muted">{right}</span>}
+      </div>
+      <div className="section-body tablewrap">{children}</div>
+    </section>
+  );
+}
+
 function Tile({ label, value, help, tone }: { label: string; value: string; help: string; tone?: "good" | "bad" }) {
   return (
-    <div className="card">
-      <div className="small muted">{label}</div>
-      <div className={tone} style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-.02em" }}>{value}</div>
+    <div className="metric">
+      <div className="muted">{label}</div>
+      <div className={`value${tone ? ` ${tone}` : ""}`}>{value}</div>
       <div className="small muted">{help}</div>
     </div>
   );
@@ -215,10 +227,9 @@ function Line({ label, value, strong }: { label: string; value: number; strong?:
   );
 }
 
-function ProductList({ title, rows, empty }: { title: string; rows: ProductRow[]; empty: string }) {
+function ProductList({ title, tone, rows, empty }: { title: string; tone: "mint" | "apricot"; rows: ProductRow[]; empty: string }) {
   return (
-    <div className="card tablewrap">
-      <h2>{title}</h2>
+    <Section title={title} tone={tone}>
       {rows.length === 0 ? (
         <p className="muted small">{empty}</p>
       ) : (
@@ -236,7 +247,7 @@ function ProductList({ title, rows, empty }: { title: string; rows: ProductRow[]
           </tbody>
         </table>
       )}
-    </div>
+    </Section>
   );
 }
 
