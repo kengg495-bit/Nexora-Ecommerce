@@ -7,9 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "cf:build": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
@@ -23,14 +20,12 @@
     "read-excel-file": "^9.3.29"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.0",
     "@types/node": "^20",
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
-    "typescript": "^5",
-    "wrangler": "^4.174.0"
+    "typescript": "^5"
   }
 }

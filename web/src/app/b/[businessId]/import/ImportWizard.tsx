@@ -113,6 +113,11 @@ export function ImportWizard({ businessId, canImportAds }: { businessId: string;
       const v = r[i];
       return v instanceof Date ? v.toISOString().slice(0, 10) : v ?? null;
     }));
+    // The host accepts about 4.5 MB per request; stop early with a clear message instead of a failed upload.
+    if (new Blob([JSON.stringify(rows)]).size > 3_800_000) {
+      setResult({ ok: false, error: "This file is too big to upload at once. Split it into smaller files (for example one per week) and upload each." });
+      return;
+    }
     const mapping: Mapping = { fields, statusValues };
     startTransition(async () => {
       try {

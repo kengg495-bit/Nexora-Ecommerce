@@ -8,7 +8,7 @@ The product was called **Nexora** until December 2026. The market research in `r
 
 Phases 0–2 are built (see `docs/BUILD_PLAN.md`): accounts, Google sign-in, business setup, team roles,
 invites, activity log, waitlist, CSV and Excel uploads, and the profit dashboard (Verified vs Estimated). They are tested locally and in CI, but **not yet deployed**: there is no Supabase
-project or Cloudflare deployment yet. See `web/README.md` for how to put it online.
+deployment yet (Kenneth's Supabase dev database is set up; hosting will be Vercel). See `web/README.md` for how to put it online.
 
 ## What's here
 

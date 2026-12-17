@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     // Order exports can have thousands of rows; the upload sends only the columns it needs.
-    serverActions: { bodySizeLimit: "8mb" },
+    // Vercel accepts at most 4.5 MB per request, so stay under it (the upload page checks the size first).
+    serverActions: { bodySizeLimit: "4mb" },
   },
 };
 
