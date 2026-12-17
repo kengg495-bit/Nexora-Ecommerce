@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Verity", template: "%s · Verity" },
-  description: "Know your real profit after returns, COD, fees and ads. Built for Philippine online sellers.",
+  description: "One business platform for Filipino companies: sales, orders, COD remittances, costs and team in one place, with profit you can trust.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

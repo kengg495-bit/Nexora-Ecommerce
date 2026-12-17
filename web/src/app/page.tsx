@@ -6,10 +6,10 @@ import { getUser } from "@/lib/auth";
 import { isConfigured } from "@/lib/env";
 
 const FEATURES = [
-  { title: "Real profit, not just sales", body: "See what you keep after COD fees, returns (RTS), platform fees, shipping and ads." },
-  { title: "Money recovery", body: "Find remittances that never came, wrong fees and lost parcels, then claim them." },
-  { title: "Safe for your team", body: "Staff see orders, not your costs. Partners can read numbers but change nothing." },
-  { title: "Every change recorded", body: "An activity log nobody can edit, so you always know who did what." },
+  { title: "Real profit, not just sales", body: "See what you keep after COD fees, returns (RTS), platform fees, shipping and ads. Every number says if it is verified or estimated." },
+  { title: "Every channel in one place", body: "Bring in orders from Shopee, TikTok Shop, Lazada, Facebook and your couriers. Verity remembers each file, so the next upload takes seconds." },
+  { title: "Safe for your team", body: "Staff see orders, not your costs. Partners can read numbers but change nothing. Every change is recorded." },
+  { title: "AI agents, coming next", body: "Agents that chase unpaid COD, watch your stock and pause losing ads. They do the routine work and wait for your OK." },
 ];
 
 export default async function Home() {
@@ -33,11 +33,11 @@ export default async function Home() {
         <section className="hero">
           <SetupNotice />
           <h1>
-            Know your <span className="grad">real profit</span> after returns, COD and ads.
+            Your whole business. <span className="grad">One platform.</span>
           </h1>
           <p className="muted">
-            Verity is the money dashboard for Philippine online sellers on Shopee, TikTok Shop, Lazada and Facebook.
-            Free for 14 days.
+            Sales, orders, COD remittances, costs and your team from every store and channel, together in one system,
+            with profit you can trust. Built for Filipino companies, starting with online sellers. Free for 14 days.
           </p>
           <div className="row">
             <Link className="btn pri" href="/signup">Create my free account</Link>

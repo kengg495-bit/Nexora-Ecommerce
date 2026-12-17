@@ -1,0 +1,43 @@
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.pitch{padding:48px 56px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:radial-gradient(800px 500px at 0% 100%,rgba(139,123,255,.12),transparent 60%),var(--ink)}
+.pitch h1{font-size:clamp(2rem,4vw,3.2rem);font-weight:600;letter-spacing:-.035em;line-height:1.08;margin:auto 0 18px;max-width:14ch}
+.pitch h1 span{color:var(--good)}
+.pitch p.lead{color:var(--muted);font-size:1rem;max-width:44ch;margin-bottom:28px}
+.preview{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:18px;max-width:480px}
+.preview .flow{display:flex;height:14px;border-radius:6px;overflow:hidden;gap:2px;margin:12px 0 8px}
+.preview small{color:var(--muted);font-size:.78rem}
+.fine{margin-top:auto;padding-top:32px;color:var(--dim);font-size:.78rem}
+.formside{display:grid;place-items:center;padding:40px 24px}
+.card{width:min(420px,100%)}
+.card h2{font-size:1.4rem;font-weight:600;letter-spacing:-.02em;margin:18px 0 4px}
+.card .mu{font-size:.86rem}
+.card label{display:block;font-size:.8rem;color:var(--muted);margin:14px 0 6px}
+.card .btn.pri{width:100%;justify-content:center;padding:11px;margin-top:18px}
+.steps{display:flex;gap:6px;margin-top:16px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line2)}.steps i.on{background:var(--brand)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick label{margin:0;padding:7px 12px;border:1px solid var(--line2);border-radius:999px;font-size:.82rem;color:var(--muted);cursor:pointer}
+.pick input:checked+label{border-color:var(--brand);color:var(--text);background:rgba(139,123,255,.12)}
+.pick input:focus-visible+label{outline:2px solid var(--brand);outline-offset:2px}
+.rec{margin-top:16px;padding:14px;border-radius:var(--r);border:1px solid rgba(139,123,255,.4);background:rgba(139,123,255,.07);font-size:.86rem}
+.roles{display:grid;gap:8px;margin-top:10px}
+.roles a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.roles a:hover{border-color:var(--brand)}
+.roles b{font-weight:500;display:block}.roles small{color:var(--muted);font-size:.78rem}
+.divider{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:.78rem;margin:18px 0 4px}.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.type{position:relative;display:block;margin:0!important;color:var(--text)!important;font-size:.86rem!important}
+.type input{position:absolute;opacity:0;pointer-events:none}
+.type .tb{display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid var(--line2);border-radius:14px;cursor:pointer;height:100%;background:var(--panel);transition:border-color .15s,background .15s}
+.type .tb:hover{border-color:var(--bc)}
+.type input:checked+.tb{border-color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc);background:color-mix(in srgb,var(--bc) 10%,var(--panel))}
+.type input:focus-visible+.tb{outline:2px solid var(--bc);outline-offset:2px}
+.type b{font-weight:600}.type small{color:var(--muted);font-size:.75rem;line-height:1.35}
+.bicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--bc);background:color-mix(in srgb,var(--bc) 16%,transparent)}
+.tag-live{font-size:.66rem;font-weight:600;color:var(--good)}.tag-soon{font-size:.66rem;font-weight:600;color:var(--muted)}
+.typechips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.typechips span{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.typechips span.on{color:var(--text);border-color:rgba(61,220,151,.45)}
+.typechips i{width:7px;height:7px;border-radius:50%}
+.roles a .chip{margin-left:auto}
+@media (max-width:900px){.auth{grid-template-columns:1fr}.pitch{border-right:0;border-bottom:1px solid var(--line);padding:32px 24px}.pitch h1{margin-top:24px}.fine{display:none}}
