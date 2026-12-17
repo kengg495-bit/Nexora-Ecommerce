@@ -2,16 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NavIcon } from "./NavIcon";
 
-export function SideNav({ items }: { items: { href: string; label: string }[] }) {
+export type NavItem = { href: string; label: string; icon: string; section?: string };
+
+export function SideNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   return (
     <>
-      {items.map((i) => (
-        <Link key={i.href} href={i.href} aria-current={path === i.href ? "page" : undefined}>
-          {i.label}
-        </Link>
-      ))}
+      {items.map((i, n) => {
+        const heading = i.section && i.section !== items[n - 1]?.section ? i.section : null;
+        return (
+          <div key={i.href} style={{ display: "contents" }}>
+            {heading && <div className="navsec">{heading}</div>}
+            <Link href={i.href} className="nl" aria-current={path === i.href ? "page" : undefined}>
+              <NavIcon name={i.icon} />
+              {i.label}
+            </Link>
+          </div>
+        );
+      })}
     </>
   );
 }

@@ -101,7 +101,7 @@ async function importNow(p) {
   const main = await k.textContent("main");
   ok(main.includes("Where the money went") && main.includes("Profit by week"), "dashboard shows breakdown and weekly chart");
   ok(!main.includes("no cost yet"), "no products missing cost");
-  const verified = num(await k.locator(".card:has-text('Verified profit') div").nth(1).textContent());
+  const verified = num(await k.locator(".metric:has-text('Verified profit') .value").textContent());
   ok(verified !== 0, "verified profit shown");
   ok(await k.locator("svg[role=img] path").count() >= 4, "weekly bars drawn");
   await k.hover("svg[role=img] rect[tabindex='0'] >> nth=1");
