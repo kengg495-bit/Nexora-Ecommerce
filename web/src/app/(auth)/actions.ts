@@ -52,6 +52,8 @@ export async function signUpWithPassword(_prev: FormState, formData: FormData): 
   if (error) {
     if (error.code === "user_already_exists") return { error: "That email already has an account. Log in instead." };
     if (error.code === "weak_password") return { error: "That password is too easy to guess. Try a longer one." };
+    if (error.code === "over_email_send_rate_limit")
+      return { error: "Too many sign-up emails were sent in the last hour. Please try again later." };
     return { error: error.message };
   }
   // If email confirmation is off, Supabase signs the user in right away.
