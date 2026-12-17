@@ -4,7 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Nexora", template: "%s · Nexora" },
+  title: { default: "Verity", template: "%s · Verity" },
   description: "Know your real profit after returns, COD, fees and ads. Built for Philippine online sellers.",
 };
 

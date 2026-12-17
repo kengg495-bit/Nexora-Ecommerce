@@ -36,5 +36,5 @@ export async function joinWaitlist(_prev: FormState, formData: FormData): Promis
     needs,
   });
   if (error) return { error: "Could not save. Please try again." };
-  return { message: "You are on the list. We will email you when Nexora is ready for your business." };
+  return { message: "You are on the list. We will email you when Verity is ready for your business." };
 }

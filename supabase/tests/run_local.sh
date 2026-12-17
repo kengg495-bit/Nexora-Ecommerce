@@ -5,7 +5,7 @@
 # when a check file stops early or a final "passed" line is missing.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-DB="nexora_check_$$"
+DB="verity_check_$$"
 psql -q -d postgres -c "create database $DB" >/dev/null
 trap 'psql -q -d postgres -c "drop database if exists $DB" >/dev/null' EXIT
 run() { psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$1"; }

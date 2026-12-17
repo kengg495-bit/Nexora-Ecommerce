@@ -6,11 +6,11 @@
 # It prints the two lines to put in web/.env.local. Stop with: web/e2e/local-backend.sh stop
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-DB=${E2E_DB:-nexora_e2e}
-STATE=${TMPDIR:-/tmp}/nexora-e2e
+DB=${E2E_DB:-verity_e2e}
+STATE=${TMPDIR:-/tmp}/verity-e2e
 
 if [[ "${1:-}" == "stop" ]]; then
-  docker rm -f nexora-auth nexora-rest >/dev/null 2>&1 || true
+  docker rm -f verity-auth verity-rest >/dev/null 2>&1 || true
   [[ -f "$STATE/gateway.pid" ]] && kill "$(cat "$STATE/gateway.pid")" 2>/dev/null || true
   echo "stopped"; exit 0
 fi
@@ -41,8 +41,8 @@ const p = b({ role: "anon", iss: "supabase", iat: now, exp: now + 7 * 86400 });
 console.log(s, h + "." + p + "." + c.createHmac("sha256", s).update(h + "." + p).digest("base64url"));')
 
 PGADDR="${PGHOST:-127.0.0.1}:${PGPORT:-5432}"
-docker rm -f nexora-auth nexora-rest >/dev/null 2>&1 || true
-docker run -d --name nexora-auth --network host \
+docker rm -f verity-auth verity-rest >/dev/null 2>&1 || true
+docker run -d --name verity-auth --network host \
   -e GOTRUE_API_HOST=127.0.0.1 -e PORT=9999 -e API_EXTERNAL_URL=http://localhost:54321/auth/v1 \
   -e GOTRUE_DB_DRIVER=postgres -e "GOTRUE_DB_DATABASE_URL=postgres://supabase_auth_admin:e2e@$PGADDR/$DB?search_path=auth" \
   -e GOTRUE_SITE_URL=http://localhost:3000 -e "GOTRUE_URI_ALLOW_LIST=http://localhost:3000/**" \
@@ -57,7 +57,7 @@ docker run -d --name nexora-auth --network host \
 for i in $(seq 1 30); do curl -sf localhost:9999/health >/dev/null && break; sleep 1; done
 for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f" >/dev/null; done
 
-docker run -d --name nexora-rest --network host \
+docker run -d --name verity-rest --network host \
   -e "PGRST_DB_URI=postgres://authenticator:e2e@$PGADDR/$DB" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon \
   -e PGRST_JWT_SECRET="$SECRET" -e PGRST_SERVER_PORT=3001 -e PGRST_DB_CHANNEL_ENABLED=false \
   postgrest/postgrest:v14.1 >/dev/null

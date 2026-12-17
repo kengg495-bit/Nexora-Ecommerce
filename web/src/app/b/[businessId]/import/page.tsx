@@ -29,7 +29,7 @@ export default async function ImportPage({ params }: PageProps<"/b/[businessId]/
       <h1>Upload files</h1>
       <p className="muted">
         Export your orders from Shopee, TikTok Shop or Lazada, or use your own sheet. Then add the courier remittance
-        report so Nexora can tell <b>verified</b> money from <b>estimates</b>. Uploading the same file again updates it,
+        report so Verity can tell <b>verified</b> money from <b>estimates</b>. Uploading the same file again updates it,
         it does not double count.
       </p>
       <ImportWizard businessId={business.id} canImportAds={role === "owner" || role === "admin"} />

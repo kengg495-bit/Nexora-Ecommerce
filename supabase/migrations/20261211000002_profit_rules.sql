@@ -1,5 +1,5 @@
 -- =====================================================================
--- Nexora profit rules: deterministic SQL. AI never calculates money.
+-- Verity profit rules: deterministic SQL. AI never calculates money.
 -- Status: PLAN ONLY. Do not run on Supabase until KENNETH approves.
 -- All amounts are bigint centavos. Percentages are basis points (10000 = 100%).
 -- Rounding: round() on numeric = half away from zero, to the nearest centavo.

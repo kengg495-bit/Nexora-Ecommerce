@@ -7,7 +7,7 @@ export function SiteFooter() {
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/data-deletion">Delete my data</Link>
-        <span>© {new Date().getFullYear()} Nexora</span>
+        <span>© {new Date().getFullYear()} Verity</span>
       </div>
     </footer>
   );

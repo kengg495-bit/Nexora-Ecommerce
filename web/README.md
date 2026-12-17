@@ -1,4 +1,4 @@
-# Nexora web app
+# Verity web app
 
 Next.js 16 (App Router) + Supabase. This is Phases 0–2 of `docs/BUILD_PLAN.md`:
 accounts, Google sign-in, business setup, team roles, invites, activity log, waitlist, draft legal pages,
@@ -41,13 +41,13 @@ GitHub Pages cannot run this app: it only serves static files, and the app needs
    Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`.
    Paste the client ID and secret in Supabase → Authentication → Sign In / Providers → Google.
 3. **Cloudflare**: Workers & Pages → Create → Import a repository → pick this repo.
-   - Project name: `nexora-web` (must match `name` in `wrangler.jsonc`)
+   - Project name: `verity-web` (must match `name` in `wrangler.jsonc`)
    - Root directory: `web`
    - Build command: `npm run cf:build`
    - Deploy command: `npx opennextjs-cloudflare deploy`
    - Build variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and
      `NEXT_PUBLIC_SITE_URL`. They are baked in at build time, so change them here and rebuild.
-   The site appears at `https://nexora-web.<your-subdomain>.workers.dev`. A custom domain can be added later.
+   The site appears at `https://verity-web.<your-subdomain>.workers.dev`. A custom domain can be added later.
 4. **Supabase URLs**: Authentication → URL Configuration. Site URL = the Cloudflare address.
    Add `https://<that address>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
 5. **Email**: Supabase's built-in email only reaches your Supabase team members and is rate-limited. Before real

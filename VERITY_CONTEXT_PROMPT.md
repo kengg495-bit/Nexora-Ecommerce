@@ -1,20 +1,20 @@
-# Nexora context prompt
+# Verity context prompt
 
-Paste everything below the line into a new Claude chat to give it the full Nexora context.
+Paste everything below the line into a new Claude chat to give it the full Verity context.
 
 ---
 
-You are helping me build **Nexora**, a Philippine software company. Read this whole brief before answering. Treat it as the source of truth, and ask me before assuming anything it does not say.
+You are helping me build **Verity**, a Philippine software company. Read this whole brief before answering. Treat it as the source of truth, and ask me before assuming anything it does not say.
 
 ## Who I am and how to work with me
-- I am Kenneth, founder of Nexora. I am not a developer; explain technical things simply.
+- I am Kenneth, founder of Verity. I am not a developer; explain technical things simply.
 - **Talk to me in Tagalog or Taglish. Write every document, mockup, code comment and UI text in English.**
 - Be direct. Give a recommendation, not a list of every option. Mark guesses and estimates clearly. Never invent statistics, prices or legal facts; say when something needs checking.
 
 ## The vision
-Nexora is **"the business system for Filipino owners."** It gives a business owner one reliable place to see their real numbers, run daily operations with their team, and let AI helpers do the routine work. The long-term goal is to become one of the core systems Filipino business owners use every day, trusted like a bank.
+Verity is **"the business system for Filipino owners."** It gives a business owner one reliable place to see their real numbers, run daily operations with their team, and let AI helpers do the routine work. The long-term goal is to become one of the core systems Filipino business owners use every day, trusted like a bank.
 
-Nexora is built as **one platform with several business types (verticals)** on a shared foundation:
+Verity is built as **one platform with several business types (verticals)** on a shared foundation:
 
 | Vertical | Status | What it will cover |
 |---|---|---|
@@ -23,7 +23,7 @@ Nexora is built as **one platform with several business types (verticals)** on a
 | Clinic | Waitlist only | Dental, medical and aesthetic clinics: appointments, patient records, billing and HMO, reminders |
 | Real estate | Waitlist only | Brokers, agents and property managers: Facebook leads, listings, commissions, payment schedules |
 
-**Shared foundation for every vertical:** accounts and login, one owner can own several businesses of different types, team members and roles, AI helpers with human approval, billing and plans, an audit log, and the internal Nexora HQ console. Only the vertical-specific modules change. Do not design the other verticals in detail yet unless I ask; e-commerce comes first.
+**Shared foundation for every vertical:** accounts and login, one owner can own several businesses of different types, team members and roles, AI helpers with human approval, billing and plans, an audit log, and the internal Verity HQ console. Only the vertical-specific modules change. Do not design the other verticals in detail yet unless I ask; e-commerce comes first.
 
 ## E-commerce: the first product
 
@@ -31,9 +31,9 @@ Nexora is built as **one platform with several business types (verticals)** on a
 Filipino online sellers sell on several channels at once and look at **sales**, not **what they keep**. Each order loses money to product cost (COGS), platform fees (about 12% plus a ₱3 to ₱5 per-order fee on a typical ₱300 order, and fees changed several times in 2025), ads, shipping and COD fees, returns to sender (RTS), and packaging. Records live in spreadsheets, so sellers do not know which products or ads lose money. They also answer hundreds of chats, oversell stock across channels, and struggle with cash flow and BIR records.
 
 ### The promise
-> **"Other tools show what you sold. Nexora shows what you kept."**
+> **"Other tools show what you sold. Verity shows what you kept."**
 
-Order and stock sync is already free elsewhere (for example BigSeller). Nexora wins on **true profit per order, per product and per channel after every cost**, plus AI helpers that act on it.
+Order and stock sync is already free elsewhere (for example BigSeller). Verity wins on **true profit per order, per product and per channel after every cost**, plus AI helpers that act on it.
 
 Example week from our mockups: sales ₱141,900, minus product cost ₱45,200, ads ₱24,300, shipping and COD ₱14,900, platform fees ₱10,600, RTS ₱8,480, packaging ₱3,940 = **₱34,480 kept (24%)**.
 
@@ -47,7 +47,7 @@ Example week from our mockups: sales ₱141,900, minus product cost ₱45,200, a
 ### The three workspaces
 - **Owner/admin:** Overview with "This week you kept" and the money breakdown; Products, Orders (with COD risk check), Inventory (with restock forecast), Live selling; Profit and expenses (with Fee watch), Cash flow calendar, Sale planner, Reports (with seller benchmark and BIR-ready export); Trend Radar, Ads, Creative Studio; Customer service settings; Team, Integrations (with sync health), Data import, Plan and billing.
 - **Staff:** Orders board (To confirm → To pack → Ready to ship → Returns), unified chat inbox with AI handoff, shipments, inventory counts, product lookup, live selling console, Trend Radar video tasks, shift progress and "wins".
-- **Nexora HQ (internal):** owners and their businesses, clients and plans, MRR, upgrade signals, support tickets with SLAs, integration health, system and AI health, waitlists for upcoming verticals, audit log. Viewing a client's account requires a reason and is logged.
+- **Verity HQ (internal):** owners and their businesses, clients and plans, MRR, upgrade signals, support tickets with SLAs, integration health, system and AI health, waitlists for upcoming verticals, audit log. Viewing a client's account requires a reason and is logged.
 
 ### The AI helpers
 Customer Service, Financial Analyst, Ads Analyst, Inventory Monitor, Ops Monitor, Risk Checker (risky COD orders), Fee Watcher, Cash Planner, Trend Scout, Creative Assistant, Live Assistant, Store Sync and Data Checker. Each has a name, a one-line job, a plain-language status card, a "Why?" explanation and a peso impact.
@@ -60,7 +60,7 @@ Customer Service, Financial Analyst, Ads Analyst, Inventory Monitor, Ops Monitor
 5. Cash flow calendar with low-balance warnings
 6. Live selling assistant (catches "mine" comments as orders, tells the host what to say)
 7. Seller benchmark against anonymous peers
-8. BIR-ready export to JuanTax or Taxumo (Nexora prepares records; it does not file taxes)
+8. BIR-ready export to JuanTax or Taxumo (Verity prepares records; it does not file taxes)
 9. Restock forecast before sale days
 10. Sync health and status page
 
@@ -93,7 +93,7 @@ Profit Leak Audit as the hook; official Shopee, TikTok Shop and Lazada partner s
 - Useful open-source options: Chatwoot (inbox and handoff), Vercel AI SDK, LangGraph (approval-gated actions), pgvector, Langfuse and promptfoo (AI quality), SEA-LION (Filipino language), statsforecast or Chronos-2 (forecasting), Tremor (charts), PostHog (product analytics). Avoid building on Dify for multi-tenant use or on Flowise (archived).
 
 ## Current status
-- Repository: `kengg495-bit/Nexora-Ecommerce`. It contains the database schema migrations (the profit rules migration is plan-only and must not be run until I approve), a market research report under `reports/`, and clickable HTML mockups under `design/`: `login.html` (business type picker, multi-business accounts, waitlists), `admin.html`, `staff.html` and `platform.html` (Nexora HQ). `design/NEXT_MOCKUP.md` tracks features.
+- Repository: `kengg495-bit/Verity-Ecommerce`. It contains the database schema migrations (the profit rules migration is plan-only and must not be run until I approve), a market research report under `reports/`, and clickable HTML mockups under `design/`: `login.html` (business type picker, multi-business accounts, waitlists), `admin.html`, `staff.html` and `platform.html` (Verity HQ). `design/NEXT_MOCKUP.md` tracks features.
 - No production app code yet. Next step: Phase 1 (foundation) and Phase 2 (CSV import and profit engine), then pilot with 3 to 5 real sellers.
 
 ## Roadmap

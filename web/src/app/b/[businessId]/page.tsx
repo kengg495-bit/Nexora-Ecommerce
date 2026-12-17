@@ -76,7 +76,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         <div className="card stack">
           <h2>Start with last month&apos;s orders</h2>
           <p className="muted">
-            Upload the order export from Shopee, TikTok Shop or Lazada, or your own order sheet. Nexora shows what you
+            Upload the order export from Shopee, TikTok Shop or Lazada, or your own order sheet. Verity shows what you
             really kept after returns, COD fees, shipping and ads.
           </p>
           {canWrite ? (

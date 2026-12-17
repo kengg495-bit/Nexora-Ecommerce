@@ -10,8 +10,8 @@ export default function TermsPage() {
 
       <h2>1. The service</h2>
       <p>
-        Nexora gives online sellers reports about sales, costs, returns, payouts and ads. Numbers depend on the data you
-        connect or upload. Estimates are marked as estimates. Nexora is a tool to help you decide; it is not
+        Verity gives online sellers reports about sales, costs, returns, payouts and ads. Numbers depend on the data you
+        connect or upload. Estimates are marked as estimates. Verity is a tool to help you decide; it is not
         accounting, tax or legal advice.
       </p>
 
@@ -31,7 +31,7 @@ export default function TermsPage() {
       <p>New businesses get a 14-day free trial. Paid plans, prices and billing terms will be shown before you pay.</p>
 
       <h2>5. Acceptable use</h2>
-      <p>Do not use Nexora to break the law, break platform rules, or access data you are not allowed to access.</p>
+      <p>Do not use Verity to break the law, break platform rules, or access data you are not allowed to access.</p>
 
       <h2>6. Ending your account</h2>
       <p>You can delete your business at any time in Settings. We may suspend accounts that break these terms.</p>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexora · Log in or create an account (mockup)</title>
+<title>Verity · Log in or create an account (mockup)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -433,7 +433,7 @@ body{background:
 <body>
 <div class="auth">
   <section class="pitch">
-    <div class="brand"><span class="mark">N</span><div>Nexora<small>The business system for Filipino owners</small></div></div>
+    <div class="brand"><span class="mark">N</span><div>Verity<small>The business system for Filipino owners</small></div></div>
     <h1>See what your store <span>really keeps.</span></h1>
     <p class="lead">Orders, COD remittances, ads and returns from every channel in one place, with profit you can trust and an AI that does the routine work.</p>
     <div class="preview" aria-hidden="true">
@@ -472,7 +472,7 @@ body{background:
         <div class="divider">mockup shortcuts</div>
         <div class="roles">
           <a href="staff.html"><span class="avatar" style="background:linear-gradient(140deg,#6ee7c8,#4de0ff)">MS</span><div><b>Log in as staff</b><small>Orders, shipments, inventory and customer chats</small></div></a>
-          <a href="platform.html"><span class="avatar" style="background:linear-gradient(140deg,#ffb547,#ff6b81)">JP</span><div><b>Nexora team</b><small>Owners, clients, plans, support and system health</small></div></a>
+          <a href="platform.html"><span class="avatar" style="background:linear-gradient(140deg,#ffb547,#ff6b81)">JP</span><div><b>Verity team</b><small>Owners, clients, plans, support and system health</small></div></a>
         </div>
       </div>
 
@@ -487,7 +487,7 @@ body{background:
           <button class="btn pri" type="button" data-next="2">Continue</button>
         </div>
         <div data-step="2" hidden>
-          <h2>What kind of business?</h2><p class="mu">Nexora sets up your dashboard for your type of business. You can add more businesses later.</p>
+          <h2>What kind of business?</h2><p class="mu">Verity sets up your dashboard for your type of business. You can add more businesses later.</p>
           <div class="types">${TYPES}</div>
           <div class="row" style="margin-top:4px"><button class="btn ghost" type="button" data-next="1" style="margin-top:18px" id="back1">Back</button><button class="btn pri" type="button" onclick="pickType()" style="flex:1">Continue</button></div>
         </div>
@@ -527,14 +527,14 @@ body{background:
 <script>
 /* ===== fake accounts for the mockup: stored in this browser only ===== */
 const NX = {
-  key: 'nexora-demo-db-v4', skey: 'nexora-demo-session-v4', mem: null,
+  key: 'verity-demo-db-v4', skey: 'verity-demo-session-v4', mem: null,
   seed() {
     return {
       users: [
         { id: 'u1', name: 'Kenneth Reyes', email: 'kenneth@lunabeauty.ph', pw: 'demo1234', role: 'owner', biz: 'Luna Beauty PH', plan: 'Growth', ini: 'KR', demo: true, share: 60 },
         { id: 'u2', name: 'Maria Santos', email: 'maria@lunabeauty.ph', pw: 'demo1234', role: 'staff', biz: 'Luna Beauty PH', ini: 'MS', demo: true },
         { id: 'u3', name: 'Liza Reyes', email: 'liza@lunabeauty.ph', pw: 'demo1234', role: 'partner', biz: 'Luna Beauty PH', ini: 'LR', demo: true, share: 40 },
-        { id: 'u4', name: 'JP Reyes', email: 'team@nexora.ph', pw: 'demo1234', role: 'hq', biz: 'Nexora HQ', ini: 'JP', demo: true }
+        { id: 'u4', name: 'JP Reyes', email: 'team@verity.ph', pw: 'demo1234', role: 'hq', biz: 'Verity HQ', ini: 'JP', demo: true }
       ], waitlist: [], data: {}
     };
   },
@@ -707,7 +707,7 @@ function step(n, force) {
 function pickType() {
   const t = BTYPES.find(x => x[0] === $('[name=btype]:checked').value);
   if (t[5]) return step(3);
-  $('#w-title').textContent = `Nexora for ${({ logi: 'logistics', clinic: 'clinics', realty: 'real estate' })[t[0]]} is coming soon`;
+  $('#w-title').textContent = `Verity for ${({ logi: 'logistics', clinic: 'clinics', realty: 'real estate' })[t[0]]} is coming soon`;
   $('#wneeds').innerHTML = NEEDS[t[0]].map((n, i) => `<input type="checkbox" id="wn${i}" value="${n}"><label for="wn${i}">${n}</label>`).join('');
   $('#wdone').hidden = true; $('#wjoin').disabled = false; step('w');
 }
@@ -718,7 +718,7 @@ function joinWait() {
   toast(`Added to the ${t[1]} waitlist`);
 }
 function addBiz() { $$('[data-mode]')[1].click(); step(2, true); $('#back1').style.display = 'none'; toast('Add a business to your account'); }
-document.addEventListener('click', e => { const s = e.target.closest('[data-soon]'); if (s) { e.preventDefault(); toast(`Nexora for ${s.dataset.soon.toLowerCase()} is coming soon. You are on the waitlist.`); } });
+document.addEventListener('click', e => { const s = e.target.closest('[data-soon]'); if (s) { e.preventDefault(); toast(`Verity for ${s.dataset.soon.toLowerCase()} is coming soon. You are on the waitlist.`); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) step(+b.dataset.next); });
 $('#signup').onsubmit = e => e.preventDefault();
 rec(); paintIcons();
@@ -742,7 +742,7 @@ $('#login button.pri').insertAdjacentHTML('beforebegin', '<div class="err" id="l
 const DEMO = [['kenneth@lunabeauty.ph', 'Kenneth', 'Owner', 'Sees everything, approves AI actions', 'linear-gradient(140deg,#a597ff,#6fd9ff)', 'KR'],
   ['maria@lunabeauty.ph', 'Maria', 'Staff', 'Packs orders, answers chats, counts stock', 'linear-gradient(140deg,#6ee7c8,#4de0ff)', 'MS'],
   ['liza@lunabeauty.ph', 'Liza', 'Partner, 40% owner', 'Reads every number, cannot change anything', 'linear-gradient(140deg,#ff7eb6,#ffb547)', 'LR'],
-  ['team@nexora.ph', 'JP', 'Nexora team', 'Sees all owners and businesses', 'linear-gradient(140deg,#ffb547,#ff6b81)', 'JP']];
+  ['team@verity.ph', 'JP', 'Verity team', 'Sees all owners and businesses', 'linear-gradient(140deg,#ffb547,#ff6b81)', 'JP']];
 $('#login').insertAdjacentHTML('beforeend', `<div class="demo-acc"><b class="h">Try a demo account · password: demo1234</b>${DEMO.map(d => `<button type="button" data-demo="${d[0]}"><span class="avatar" style="background:${d[4]}">${d[5]}</span><span><b style="font-weight:500">${d[1]} · ${d[2]}</b><small>${d[3]}</small></span><span class="r">Tap to fill</span></button>`).join('')}</div>`);
 document.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (!b) return; $('#le').value = b.dataset.demo; $('#lp').value = 'demo1234'; $('#lerr').textContent = ''; $('#login button.pri').focus(); toast('Filled in. Press Log in.'); });
 

@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <p className="muted">Last updated: December 16, 2026</p>
 
       <p>
-        Nexora (&quot;we&quot;) helps online sellers in the Philippines see their real profit. This policy explains what
+        Verity (&quot;we&quot;) helps online sellers in the Philippines see their real profit. This policy explains what
         personal data we collect, why, and your rights under the Data Privacy Act of 2012 (Republic Act No. 10173).
       </p>
 

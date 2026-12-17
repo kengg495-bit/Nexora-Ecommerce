@@ -1,4 +1,4 @@
-# Nexora build plan: from mockup to a working website
+# Verity build plan: from mockup to a working website
 
 Written 2026-12-16. This plan turns the mockups in `design/` into a real product that sellers can sign up for and use. It covers the order of work, sign-in with Google, store and ad connections (Meta, TikTok, Shopee, Lazada, couriers), and the open-source AI pieces to reuse.
 
@@ -10,11 +10,11 @@ Platform rules change often. Every approval step, fee and limit below must be ch
 
 | | What it is | Example | Who uses it |
 |---|---|---|---|
-| **Sign in to Nexora** | The seller creates a Nexora account and logs in | "Continue with Google", or email and password | Every user |
-| **Connect a store or ad account** | After logging in, the seller lets Nexora read their store data | "Connect Shopee", "Connect TikTok Shop", "Connect Meta Ads" | Owners and admins only |
+| **Sign in to Verity** | The seller creates a Verity account and logs in | "Continue with Google", or email and password | Every user |
+| **Connect a store or ad account** | After logging in, the seller lets Verity read their store data | "Connect Shopee", "Connect TikTok Shop", "Connect Meta Ads" | Owners and admins only |
 
 - Google (and later Facebook) is only for **signing in**.
-- Shopee, TikTok Shop, Lazada and Meta Ads are **connections**. Each one asks the seller to log in to that platform and press "Allow". Nexora then gets a token to read orders, payouts or ad spend.
+- Shopee, TikTok Shop, Lazada and Meta Ads are **connections**. Each one asks the seller to log in to that platform and press "Allow". Verity then gets a token to read orders, payouts or ad spend.
 - A seller can sign in with Google and still connect Shopee, TikTok and Meta. The two do not depend on each other.
 
 ---
@@ -27,7 +27,7 @@ Platform rules change often. Every approval step, fee and limit below must be ch
 | Database, login, files | **Supabase** (Postgres, Auth, Storage, row-level security) | Built-in Google sign-in; each business only sees its own rows |
 | Background jobs | Supabase Edge Functions or a small worker with a queue | Syncing stores every few minutes, nightly checks |
 | AI | Claude or OpenAI API through the **Vercel AI SDK** | Chat, summaries and suggestions; profit math stays in SQL |
-| Payments for Nexora plans | **PayMongo** or **Xendit** | GCash, Maya and cards in the Philippines |
+| Payments for Verity plans | **PayMongo** or **Xendit** | GCash, Maya and cards in the Philippines |
 | Email and SMS | Resend (email); Semaphore or similar (SMS) | Login links, daily brief, alerts |
 
 Money is stored as whole centavos and percentages as basis points, as in `supabase/migrations/`.
@@ -41,7 +41,7 @@ Platform approvals are the slowest part. Apply in week 1, while the code is bein
 | # | What | Why we need it | Notes |
 |---|---|---|---|
 | 1 | Business registration (DTI or SEC), BIR, business bank account | Every platform asks for a verified business | Needed before most items below |
-| 2 | Domain (e.g. nexora.ph) and business email | Login pages, privacy policy URL, app reviews | Platforms reject apps without a real website and policy pages |
+| 2 | Domain (e.g. verity.ph) and business email | Login pages, privacy policy URL, app reviews | Platforms reject apps without a real website and policy pages |
 | 3 | Privacy policy, terms, data deletion page | Required by Google, Meta, TikTok and the Data Privacy Act | Draft with a lawyer; register with the NPC if required |
 | 4 | **Google Cloud project + OAuth consent screen** | "Continue with Google" | Basic scopes (email, name, photo) are simple; logo display needs brand verification |
 | 5 | **Meta Business verification + Meta developer app** | Meta Ads spend, Facebook Page and Instagram messages | Managing other businesses' ad accounts needs **Advanced Access** to `ads_read`, which needs App Review and business verification. Meta also asks for real API usage before Advanced Access, so we start with Standard Access and our own test ad account. |
@@ -50,7 +50,7 @@ Platform approvals are the slowest part. Apply in week 1, while the code is bein
 | 8 | **Shopee Open Platform** partner account (Philippines) | Shopee orders, products, payouts | Rules differ per country; follow the Philippines developer guide. We get a Partner ID and Partner Key after approval. |
 | 9 | **Lazada Open Platform** app | Lazada orders and payouts | Can come after Shopee and TikTok |
 | 10 | Courier accounts: J&T, Flash, Ninja Van, LBC | Delivery status and COD remittance | Many couriers only give API access to partners or large shippers. **CSV upload is the fallback.** |
-| 11 | PayMongo or Xendit merchant account | Charging Nexora subscriptions | Needs the business registration from item 1 |
+| 11 | PayMongo or Xendit merchant account | Charging Verity subscriptions | Needs the business registration from item 1 |
 
 Until an approval comes through, that channel works through **CSV import**. This is why CSV import is built first.
 
@@ -94,9 +94,9 @@ Each phase ends with something a real seller can use.
 **Done when:** 3 to 5 pilot sellers upload last month's files and agree the profit number matches their own count.
 
 > **Progress (2026-12-17):** Items 1–4 are built, with migration `20261217000001_imports_costs_reports.sql`.
-> - Upload `.csv` or `.xlsx` for orders, courier or payout reports, products with costs, and ad spend. Nexora
+> - Upload `.csv` or `.xlsx` for orders, courier or payout reports, products with costs, and ad spend. Verity
 >   guesses the columns, the seller fixes any it got wrong, and the matching is remembered per file layout.
->   Status words ("Returned", "Completed"…) are matched to Nexora statuses. Uploading the same file again updates
+>   Status words ("Returned", "Completed"…) are matched to Verity statuses. Uploading the same file again updates
 >   orders instead of doubling them.
 > - A courier or payout report marks orders **Verified**; everything else stays **Estimated** using the shop's
 >   rules (COD fee, delivery rate, RTS fee) in Settings. New shops start at 2% COD fee and 85% delivered.
@@ -116,7 +116,7 @@ Each phase ends with something a real seller can use.
 2. Stock that goes down when packed and up when a good return comes back; blind stock counts.
 3. Price helper and sale-day planner (pure math, no API needed).
 
-**Done when:** pilot sellers' staff use Nexora daily instead of a spreadsheet.
+**Done when:** pilot sellers' staff use Verity daily instead of a spreadsheet.
 
 ### Phase 4: Billing (weeks 10–11)
 1. 14-day trial, then Starter ₱1,499, Growth ₱3,999, Pro ₱7,999 through PayMongo or Xendit (GCash, Maya, cards).

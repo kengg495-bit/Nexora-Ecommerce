@@ -213,7 +213,7 @@ export function ImportWizard({ businessId, canImportAds }: { businessId: string;
           )}
           <div className="tablewrap">
             <table>
-              <thead><tr><th>Nexora needs</th><th>Column in your file</th><th>First row</th></tr></thead>
+              <thead><tr><th>Verity needs</th><th>Column in your file</th><th>First row</th></tr></thead>
               <tbody>
                 {def.fields.map((f) => {
                   const col = fields[f.key] ?? "";

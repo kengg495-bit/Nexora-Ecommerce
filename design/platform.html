@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexora · Platform management (mockup)</title>
+<title>Verity · Platform management (mockup)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -413,10 +413,10 @@ body{background:
 </style>
 </head>
 <body>
-<div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Nexora HQ</b></div>
+<div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Verity HQ</b></div>
 <div class="shell no-rail">
   <nav class="nav" aria-label="Main">
-    <div class="brand"><span class="mark int">N</span><div>Nexora HQ<small>Platform team</small></div></div>
+    <div class="brand"><span class="mark int">N</span><div>Verity HQ<small>Platform team</small></div></div>
     <button class="nl on" data-go="overview" data-title="Platform overview" data-ic="pulse">Overview</button>
     <button class="nl" data-go="owners" data-title="Owners" data-ic="team">Owners<span class="new">NEW</span></button>
     <button class="nl" data-go="clients" data-title="Clients" data-ic="building">Clients</button>
@@ -428,7 +428,7 @@ body{background:
 
   <main class="main">
     <header class="top">
-      <div><h1><span id="page-title">Platform overview</span><span class="internal">Internal</span></h1><div class="sub">Only the Nexora team can see this. Every action here is logged.</div></div>
+      <div><h1><span id="page-title">Platform overview</span><span class="internal">Internal</span></h1><div class="sub">Only the Verity team can see this. Every action here is logged.</div></div>
       <div class="spacer"></div>
       <label class="search" data-ic="search"><input placeholder="Find a client" aria-label="Find a client" id="find"></label>
       <button class="btn sm pri" onclick="addClient()">Add client</button>
@@ -515,14 +515,14 @@ body{background:
 <script>
 /* ===== fake accounts for the mockup: stored in this browser only ===== */
 const NX = {
-  key: 'nexora-demo-db-v4', skey: 'nexora-demo-session-v4', mem: null,
+  key: 'verity-demo-db-v4', skey: 'verity-demo-session-v4', mem: null,
   seed() {
     return {
       users: [
         { id: 'u1', name: 'Kenneth Reyes', email: 'kenneth@lunabeauty.ph', pw: 'demo1234', role: 'owner', biz: 'Luna Beauty PH', plan: 'Growth', ini: 'KR', demo: true, share: 60 },
         { id: 'u2', name: 'Maria Santos', email: 'maria@lunabeauty.ph', pw: 'demo1234', role: 'staff', biz: 'Luna Beauty PH', ini: 'MS', demo: true },
         { id: 'u3', name: 'Liza Reyes', email: 'liza@lunabeauty.ph', pw: 'demo1234', role: 'partner', biz: 'Luna Beauty PH', ini: 'LR', demo: true, share: 40 },
-        { id: 'u4', name: 'JP Reyes', email: 'team@nexora.ph', pw: 'demo1234', role: 'hq', biz: 'Nexora HQ', ini: 'JP', demo: true }
+        { id: 'u4', name: 'JP Reyes', email: 'team@verity.ph', pw: 'demo1234', role: 'hq', biz: 'Verity HQ', ini: 'JP', demo: true }
       ], waitlist: [], data: {}
     };
   },
@@ -734,7 +734,7 @@ function drawTickets() {
   const t = TICKETS.find(x => x.id === tk);
   if (!t) { $('#tk-title').textContent = 'No chat selected'; $('#tk-meta').textContent = ''; $('#tk-chat').innerHTML = ''; return; }
   $('#tk-title').textContent = t.subj; $('#tk-meta').textContent = `${t.c} · ${t.plan}`;
-  $('#tk-chat').innerHTML = t.msgs.map(m => `<div class="bub ${m[0]}"><small>${m[0] === 'us' ? 'Nexora support' : t.c}</small>${esc(m[1])}</div>`).join('');
+  $('#tk-chat').innerHTML = t.msgs.map(m => `<div class="bub ${m[0]}"><small>${m[0] === 'us' ? 'Verity support' : t.c}</small>${esc(m[1])}</div>`).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tk]'); if (b) { tk = +b.dataset.tk; drawTickets(); } });
 $('#tk-form').onsubmit = e => { e.preventDefault(); const t = TICKETS.find(x => x.id === tk); const v = e.target.t.value.trim(); if (!t || !v) return; t.msgs.push(['us', v]); t.sla = 'waiting for client'; t.urgent = false; t.due = 99999; e.target.reset(); drawTickets(); toast(`Reply sent to ${t.c}`); };
@@ -800,7 +800,7 @@ function drawOwners() {
     <div class="panel kpi"><span>Own 2 or more businesses</span><b>${OWNERS.filter(o => o.biz.length > 1).length}</b><small class="mu">best candidates for new modules</small></div>
     <div class="panel kpi"><span>Need attention</span><b class="codc">${OWNERS.filter(o => oHealth(o)[0] === 'Needs attention').length}</b><small class="mu">payment failed or inactive</small></div>`;
   $('#btypes').innerHTML = Object.entries(BT).map(([k, b]) => `<div class="tile" style="--bc:${b[1]}"><div class="row"><span class="logo-sq" style="background:color-mix(in srgb,${b[1]} 18%,transparent);color:${b[1]}">${ic(b[2])}</span><b>${b[0]}</b><span class="spacer"></span><span class="chip ${b[3] ? 'v' : ''}">${b[3] ? 'Live' : 'Coming soon'}</span></div>
-    <p>${b[3] ? `${ecomBiz.length} businesses · ${ecomBiz.filter(x => { const c = cl(x[0]); return c && paying(c); }).length} paying` : `${WAIT[k]} owners on the waitlist · ${OWNERS.filter(o => o.biz.some(x => x[1] === k)).length} are already Nexora owners`}</p>
+    <p>${b[3] ? `${ecomBiz.length} businesses · ${ecomBiz.filter(x => { const c = cl(x[0]); return c && paying(c); }).length} paying` : `${WAIT[k]} owners on the waitlist · ${OWNERS.filter(o => o.biz.some(x => x[1] === k)).length} are already Verity owners`}</p>
     ${b[3] ? '<button class="btn sm" data-go="clients">See e-commerce clients</button>' : `<button class="btn sm" data-notify="${k}">Email the waitlist</button>`}</div>`).join('');
   paintIcons($('#v-owners'));
 }
@@ -947,7 +947,7 @@ if (typeof AGENTS !== 'undefined') Object.assign(AGENTS, {
 })();
 
 /* ---------- who is signed in ---------- */
-const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Nexora team' };
+const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Verity team' };
 function applyMe(me, sub) {
   const f = $('.nav-foot'); if (!f || !me) return;
   f.innerHTML = `<span class="avatar">${esc(me.ini || 'NX')}</span><div style="min-width:0"><b>${esc(me.name)}</b><small>${esc(sub)}</small></div><span class="mini" style="margin-left:auto;flex:none" aria-hidden="true">${ic('arrow')}</span>`;
@@ -968,11 +968,11 @@ document.addEventListener('click', e => {
 });
 function showAllHelp() { Object.keys(HELP_OFF).forEach(k => delete HELP_OFF[k]); NX.put('help-off', HELP_OFF); $$('.help').forEach(h => h.hidden = false); }
 
-/* ---------- Ask Nexora: type what you need, go there ---------- */
+/* ---------- Ask Verity: type what you need, go there ---------- */
 function askBar(pages, placeholder) {
   const old = $('.top .search'); if (!old) return;
   const w = document.createElement('div'); w.className = 'ask';
-  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Nexora" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
+  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Verity" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
   old.replaceWith(w);
   const inp = $('#ask', w), drop = $('#ask-drop', w); let sel = 0, hits = [];
   const score = (p, q) => { if (!q) return p.top ? 1 : 0; const t = (p.name + ' ' + p.what + ' ' + p.k).toLowerCase(); return q.split(/\s+/).filter(Boolean).reduce((s, word) => s + (t.includes(word) ? (p.name.toLowerCase().includes(word) ? 3 : 1) : 0), 0); };
@@ -1006,7 +1006,7 @@ function tour(steps, onEnd) {
     setTimeout(() => {
       const r = el.getBoundingClientRect(), pad = 6;
       Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
-      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Nexora' : 'Next'}</button></div>`;
+      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Verity' : 'Next'}</button></div>`;
       const cw = 320, left = r.right + 16 + cw < innerWidth ? r.right + 16 : r.left - cw - 16 > 0 ? r.left - cw - 16 : Math.max(12, Math.min(innerWidth - cw - 12, r.left));
       const top = left === Math.max(12, Math.min(innerWidth - cw - 12, r.left)) && !(r.right + 16 + cw < innerWidth) && !(r.left - cw - 16 > 0) ? Math.min(innerHeight - 200, r.bottom + 14) : Math.max(12, Math.min(innerHeight - 200, r.top));
       Object.assign(card.style, { left: left + 'px', top: top + 'px' });
@@ -1030,9 +1030,9 @@ function readOnly(who) {
   document.addEventListener('change', e => { if (e.target.matches('select[data-role]')) { e.stopImmediatePropagation(); toast('Read-only'); } }, true);
 }
 
-/* ===== platform v4: Nexora team login, new signups appear in Owners ===== */
+/* ===== platform v4: Verity team login, new signups appear in Owners ===== */
 const ME = NX.guard(['hq']) || { name: 'JP Reyes', ini: 'JP', role: 'hq', demo: true };
-applyMe(ME, 'Nexora team · platform admin');
+applyMe(ME, 'Verity team · platform admin');
 askBar([
   { go: 'overview', name: 'Overview', ic: 'pulse', what: 'Revenue, clients and system health', k: 'overview mrr revenue', top: 1 },
   { go: 'owners', name: 'Owners', ic: 'team', what: 'Every owner and their businesses', k: 'owner signup waitlist user account', top: 1 },
@@ -1049,7 +1049,7 @@ askBar([
   const _h = oHealth; oHealth = o => o.fresh && o.biz[0][1] === 'ecom' ? ['New signup · trial', 'bot'] : _h(o);
   if (fresh.length || (db.waitlist || []).length) { drawOwners(); AI.add({ agent: 'Store Sync', status: 'done', text: `${fresh.length} new owner signup${fresh.length === 1 ? '' : 's'} and ${(db.waitlist || []).length} waitlist request${(db.waitlist || []).length === 1 ? '' : 's'} from this browser are now in Owners.`, acts: [{ k: 'o', label: 'Open Owners', result: 'Opened Owners', then: () => go('owners') }] }, true); }
 })();
-helpBanner('owners', 'Owners: everyone who uses Nexora', 'Accounts made on the login page of this mockup show up here at the top, marked “New signup”.', ['Search an owner', 'Open to see their businesses']);
+helpBanner('owners', 'Owners: everyone who uses Verity', 'Accounts made on the login page of this mockup show up here at the top, marked “New signup”.', ['Search an owner', 'Open to see their businesses']);
 
 
 </script>

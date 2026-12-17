@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexora · Staff workspace (mockup)</title>
+<title>Verity · Staff workspace (mockup)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -437,10 +437,10 @@ body{background:
 </style>
 </head>
 <body data-page="staff">
-<div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Nexora</b></div>
+<div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Verity</b></div>
 <div class="shell">
   <nav class="nav" aria-label="Main">
-    <div class="brand"><span class="mark">N</span><div>Nexora<small>Luna Beauty PH</small></div></div>
+    <div class="brand"><span class="mark">N</span><div>Verity<small>Luna Beauty PH</small></div></div>
     <button class="nl on" data-go="orders" data-title="Orders" data-ic="orders" style="--nc:#5ee6ff">Orders<span class="n" id="n-orders"></span></button>
     <button class="nl" data-go="inbox" data-title="Inbox" data-ic="chat" style="--nc:#ff7eb6">Inbox<span class="n" id="n-inbox"></span></button>
     <button class="nl" data-go="shipments" data-title="Shipments" data-ic="truck" style="--nc:#6fb6ff">Shipments<span class="n" id="n-ship"></span></button>
@@ -509,7 +509,7 @@ body{background:
 
   <aside class="rail" aria-label="AI activity">
     <div class="rail-h">
-      <div class="row"><span class="orb"></span><div><b>Nexora AI on your shift</b><small>Handles routine chats and checks; asks you when unsure</small></div></div>
+      <div class="row"><span class="orb"></span><div><b>Verity AI on your shift</b><small>Handles routine chats and checks; asks you when unsure</small></div></div>
       <div class="rail-stats"><div><b id="ai-wait">0</b><span>Need you</span></div><div><b>38</b><span>Chats answered</span></div><div><b>12</b><span>COD confirmed</span></div></div>
     </div>
     <div class="rail-filter"><button class="tab on" data-feed="all">All</button><button class="tab" data-feed="wait">Need you</button><button class="tab" data-feed="done">Done</button></div>
@@ -520,14 +520,14 @@ body{background:
 <script>
 /* ===== fake accounts for the mockup: stored in this browser only ===== */
 const NX = {
-  key: 'nexora-demo-db-v4', skey: 'nexora-demo-session-v4', mem: null,
+  key: 'verity-demo-db-v4', skey: 'verity-demo-session-v4', mem: null,
   seed() {
     return {
       users: [
         { id: 'u1', name: 'Kenneth Reyes', email: 'kenneth@lunabeauty.ph', pw: 'demo1234', role: 'owner', biz: 'Luna Beauty PH', plan: 'Growth', ini: 'KR', demo: true, share: 60 },
         { id: 'u2', name: 'Maria Santos', email: 'maria@lunabeauty.ph', pw: 'demo1234', role: 'staff', biz: 'Luna Beauty PH', ini: 'MS', demo: true },
         { id: 'u3', name: 'Liza Reyes', email: 'liza@lunabeauty.ph', pw: 'demo1234', role: 'partner', biz: 'Luna Beauty PH', ini: 'LR', demo: true, share: 40 },
-        { id: 'u4', name: 'JP Reyes', email: 'team@nexora.ph', pw: 'demo1234', role: 'hq', biz: 'Nexora HQ', ini: 'JP', demo: true }
+        { id: 'u4', name: 'JP Reyes', email: 'team@verity.ph', pw: 'demo1234', role: 'hq', biz: 'Verity HQ', ini: 'JP', demo: true }
       ], waitlist: [], data: {}
     };
   },
@@ -700,7 +700,7 @@ const AGENTS = {
   'Store Sync': { c: '#6fb6ff', ic: 'plug', role: 'Keeps stores in sync' },
   'Data Checker': { c: '#a0a6bd', ic: 'upload', role: 'Checks imported files' }
 };
-const ag = n => AGENTS[n] || { c: '#9a8bff', ic: 'spark', role: 'Nexora AI' };
+const ag = n => AGENTS[n] || { c: '#9a8bff', ic: 'spark', role: 'Verity AI' };
 const agAv = n => `<span class="ag-av" style="--ag:${ag(n).c}">${ic(ag(n).ic)}</span>`;
 
 AI.agent = null;
@@ -807,9 +807,9 @@ const syncRows = () => STORES.map(s => `<div class="sync"><span class="logo-sq" 
 
 /* ---------- Trend Radar data ---------- */
 const TRENDS = [
-  { id: 't1', name: 'Tinted sunscreen SPF 50', cat: 'Beauty', kind: 'tube', pal: 'peach', sig: 'strong', sl: 'Strong opportunity', up: 180, pts: [8, 9, 12, 15, 22, 30, 41, 55], price: 399, cost: 85, ads: 70, sellers: 42, comp: 24, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glowwithbea', views: '1.2M', likes: '84.1K', hooks: ['No white cast, even on morena skin', 'Sunscreen + light coverage in 1 step', 'Survived a commute in 34°C heat'], why: 'Searches tripled in 6 weeks and only 42 sellers carry it in the Philippines. It fits your beauty store and your buyers already buy Vitamin C Serum.', src: ['TikTok Creative Center', 'Google Trends', 'Nexora sellers (anonymous)'] },
+  { id: 't1', name: 'Tinted sunscreen SPF 50', cat: 'Beauty', kind: 'tube', pal: 'peach', sig: 'strong', sl: 'Strong opportunity', up: 180, pts: [8, 9, 12, 15, 22, 30, 41, 55], price: 399, cost: 85, ads: 70, sellers: 42, comp: 24, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glowwithbea', views: '1.2M', likes: '84.1K', hooks: ['No white cast, even on morena skin', 'Sunscreen + light coverage in 1 step', 'Survived a commute in 34°C heat'], why: 'Searches tripled in 6 weeks and only 42 sellers carry it in the Philippines. It fits your beauty store and your buyers already buy Vitamin C Serum.', src: ['TikTok Creative Center', 'Google Trends', 'Verity sellers (anonymous)'] },
   { id: 't2', name: 'Vanilla body mist', cat: 'Beauty', kind: 'mist', pal: 'sand', sig: 'strong', sl: 'Strong opportunity', up: 120, pts: [10, 11, 13, 17, 21, 28, 34, 42], price: 299, cost: 60, ads: 60, sellers: 65, comp: 30, fit: 1, moq: 150, sup: 'Local fragrance maker, Laguna', lead: '5 days', creator: '@scentsbyjoy', views: '860K', likes: '51.3K', hooks: ['Smell expensive for under ₱300', 'The "who is wearing that" scent', 'Layer it with your lotion'], why: 'Gift season boosts fragrance. A local supplier means a short wait and low risk.', src: ['TikTok Creative Center', 'Meta Ad Library'] },
-  { id: 't3', name: 'Holiday skincare gift set', cat: 'Beauty', kind: 'gift', pal: 'rose', sig: 'season', sl: 'Seasonal: sell before Dec 20', up: 240, pts: [4, 5, 6, 9, 14, 24, 38, 52], price: 899, cost: 330, ads: 120, sellers: 150, comp: 48, fit: 1, moq: 60, sup: 'Bundle your own products', lead: '2 days', creator: '@ate.gifts', views: '2.4M', likes: '132K', hooks: ['Last-minute gift that looks premium', 'Unboxing the Christmas set', 'Serum + cream + toner in one box'], why: 'You can bundle Vitamin C Serum, Hydra Cream and Glow Toner. No new supplier needed. Demand drops sharply after Dec 24.', src: ['Google Trends', 'Nexora sellers (anonymous)'] },
+  { id: 't3', name: 'Holiday skincare gift set', cat: 'Beauty', kind: 'gift', pal: 'rose', sig: 'season', sl: 'Seasonal: sell before Dec 20', up: 240, pts: [4, 5, 6, 9, 14, 24, 38, 52], price: 899, cost: 330, ads: 120, sellers: 150, comp: 48, fit: 1, moq: 60, sup: 'Bundle your own products', lead: '2 days', creator: '@ate.gifts', views: '2.4M', likes: '132K', hooks: ['Last-minute gift that looks premium', 'Unboxing the Christmas set', 'Serum + cream + toner in one box'], why: 'You can bundle Vitamin C Serum, Hydra Cream and Glow Toner. No new supplier needed. Demand drops sharply after Dec 24.', src: ['Google Trends', 'Verity sellers (anonymous)'] },
   { id: 't4', name: 'Ceramide barrier cream', cat: 'Beauty', kind: 'jar', pal: 'sky', sig: 'good', sl: 'Good opportunity', up: 70, pts: [14, 15, 17, 18, 21, 24, 27, 30], price: 449, cost: 110, ads: 85, sellers: 90, comp: 40, fit: 1, moq: 200, sup: 'OEM supplier, Seoul', lead: '14 days', creator: '@skinwithmarco', views: '540K', likes: '29.8K', hooks: ['Fix a damaged skin barrier in 7 days', 'Dermatologist-style routine, drugstore price', 'Before and after: redness'], why: 'Steady growth for 8 weeks. Longer supplier wait, so order early.', src: ['Google Trends', 'TikTok Creative Center'] },
   { id: 't5', name: 'Rice water toner', cat: 'Beauty', kind: 'toner', pal: 'mint', sig: 'good', sl: 'Good opportunity', up: 60, pts: [18, 19, 20, 22, 24, 26, 28, 31], price: 329, cost: 80, ads: 70, sellers: 120, comp: 52, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glasskinph', views: '410K', likes: '22.6K', hooks: ['The glass skin step you skip', 'Rice water, but make it skincare', '30 days of this toner'], why: 'Similar to your Glow Toner buyers. Medium competition.', src: ['TikTok Creative Center'] },
   { id: 't6', name: 'Cherry lip oil', cat: 'Beauty', kind: 'lip', pal: 'cherry', sig: 'crowd', sl: 'Crowded', up: 95, pts: [20, 24, 30, 38, 44, 48, 50, 51], price: 249, cost: 55, ads: 75, sellers: 310, comp: 82, fit: 1, moq: 300, sup: 'OEM supplier, Yiwu', lead: '12 days', creator: '@lipsbyclaire', views: '3.1M', likes: '210K', hooks: ['Juicy lips in one swipe', 'Lip oil that does not feel sticky', 'Swatching 5 shades'], why: 'Very popular, but 310 sellers already compete and ads are expensive. Your profit per order would be small.', src: ['TikTok Creative Center', 'Meta Ad Library'] },
@@ -849,7 +849,7 @@ function openTrend(id, mode = 'admin') {
           <div><div class="mini" style="margin-bottom:6px">Where this signal comes from</div><div class="sources">${t.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
         </div>
       </div>
-      <p class="mini" style="margin:14px 0">These are signals, not guarantees. Numbers are estimates from public trends and anonymous Nexora data.</p>
+      <p class="mini" style="margin:14px 0">These are signals, not guarantees. Numbers are estimates from public trends and anonymous Verity data.</p>
       <div class="row" style="flex-wrap:wrap">${mode === 'staff'
       ? `<button class="btn pri" onclick="filmTask('${t.id}')">I can film this</button><button class="btn" onclick="askSample('${t.id}')">Ask owner to order a sample</button><span class="mini" data-ic="lock" style="display:inline-flex;gap:6px;align-items:center">Only the owner can add new products</span>`
       : `<button class="btn pri" onclick="draftFromTrend('${t.id}')">Create draft product</button><button class="btn" onclick="briefFromTrend('${t.id}')">Make content brief</button><button class="btn" onclick="quoteFromTrend('${t.id}')">Ask supplier for a quote</button><button class="btn ghost" data-wl="${t.id}">${WATCH.has(t.id) ? '★ Watching' : '☆ Add to watchlist'}</button>`}</div>
@@ -995,7 +995,7 @@ function drawConvs() {
 function drawThread() {
   const c = CONVOS.find(x => x.id === cur);
   $('#thread').innerHTML = `<div class="th-h"><span class="pfp" style="background:${c.col}">${c.who[0]}</span><div><b style="font-weight:600">${esc(c.who)}</b><div class="mu" style="font-size:.76rem"><span class="${CH[c.ch][1]}">${CH[c.ch][0]}</span> · ${c.mode === 'ai' ? 'AI is replying' : 'You are replying'}</div></div><div class="spacer"></div>${c.mode === 'ai' ? '<button class="btn sm" data-mode="you">Take over</button>' : '<button class="btn sm" data-mode="ai" data-ic="spark">Hand back to AI</button>'}</div>
-    <div class="msgs" id="msgs">${c.msgs.map(m => m[0] === 'sys' ? `<div class="m sys">${esc(m[1])}</div>` : `<div class="m ${m[0]}"><small>${m[0] === 'c' ? esc(c.who) : m[0] === 'ai' ? 'Nexora AI' : 'You'}</small>${esc(m[1])}</div>`).join('')}</div>
+    <div class="msgs" id="msgs">${c.msgs.map(m => m[0] === 'sys' ? `<div class="m sys">${esc(m[1])}</div>` : `<div class="m ${m[0]}"><small>${m[0] === 'c' ? esc(c.who) : m[0] === 'ai' ? 'Verity AI' : 'You'}</small>${esc(m[1])}</div>`).join('')}</div>
     ${c.mode === 'you' && c.suggest ? `<div class="suggest"><span><b>AI suggestion:</b> ${esc(c.suggest)}</span><button class="btn sm" data-use>Use</button></div>` : ''}
     <form class="compose" id="compose"><input class="inp" name="t" placeholder="${c.mode === 'ai' ? 'Take over to reply yourself' : 'Type a reply'}" ${c.mode === 'ai' ? 'disabled' : ''} aria-label="Reply"><button class="btn pri" ${c.mode === 'ai' ? 'disabled' : ''}>Send</button></form>`;
   $('#cust').innerHTML = `<b style="font-size:.95rem">${esc(c.who)}</b><div class="mu">${CH[c.ch][0]} customer</div><h3>Current order</h3><div class="kv">Order <b>${c.order}</b></div>${(() => { const o = ORDERS.find(x => x.id === c.order); return o ? `<div class="kv">Items <b>${esc(o.items)}</b></div><div class="kv">Total <b>${peso(o.total)}</b></div><div class="kv">Payment <b>${o.pay}</b></div>` : '<div class="kv">Status <b>Delivered</b></div>'; })()}<h3>History</h3><div class="kv">Orders <b>${c.orders}</b></div><div class="kv">Returns <b>${c.id === 1 ? '1 refused' : 'None'}</b></div><div style="margin-top:14px"><button class="btn sm" style="width:100%" data-go="orders">Open in orders</button></div>`;
@@ -1081,7 +1081,7 @@ paintIcons(); drawShips(); drawLook(); drawOrders(); drawConvs(); drawThread(); 
 document.body.dataset.page = 'staff';
 setupRail(['Customer Service', 'Risk Checker', 'Inventory Monitor', 'Ops Monitor', 'Live Assistant', 'Trend Scout', 'Ads Analyst', 'Fee Watcher']);
 $('.rail-h small').textContent = 'Handles routine work and asks you when unsure. You also see what the other AI helpers do.';
-syncPill(() => sheet(`<h3>Sync health</h3><p class="mu" style="margin:6px 0 12px;font-size:.86rem">If a store is late, new orders may show up a few minutes later. Nexora retries by itself.</p>${syncRows()}`, false));
+syncPill(() => sheet(`<h3>Sync health</h3><p class="mu" style="margin:6px 0 12px;font-size:.86rem">If a store is late, new orders may show up a few minutes later. Verity retries by itself.</p>${syncRows()}`, false));
 AI.items.forEach(i => { if (/Answered 38 chats/.test(i.text)) i.undo = true; if (/NX-10492<\/b> is a COD order/.test(i.text)) i.impact = 'Saves about ₱160 if they refuse'; });
 
 /* ---- shift card ---- */
@@ -1114,7 +1114,7 @@ function drawVT() { $('#vtasks').innerHTML = VT.map((v, i) => `<div class="check
 document.addEventListener('click', e => { const b = e.target.closest('[data-vt]'); if (b) { const v = VT[+b.dataset.vt]; v.done = b.classList.contains('on'); toast(v.done ? 'Task done. Nice!' : 'Task reopened'); setTimeout(drawVT, 200); } });
 filmTask = (orig => id => { orig(id); const t = TRENDS.find(x => x.id === id); VT.unshift({ t: `Film 3 clips for ${t.name}`, due: 'Tomorrow', done: false }); drawVT(); })(filmTask);
 $('#radar').innerHTML = `
-  <div class="panel" style="margin-bottom:6px"><div class="row" style="gap:14px;align-items:flex-start">${agAv('Trend Scout')}<div><b style="font-weight:600">What is trending this week</b><p class="mu" style="font-size:.86rem;margin-top:4px;max-width:70ch">The Trend Scout checks TikTok, Google and anonymous Nexora sales every morning. Kenneth decides what the store sells. You can help by filming videos for the trends he picks. Tap a picture to watch the top video.</p></div></div></div>
+  <div class="panel" style="margin-bottom:6px"><div class="row" style="gap:14px;align-items:flex-start">${agAv('Trend Scout')}<div><b style="font-weight:600">What is trending this week</b><p class="mu" style="font-size:.86rem;margin-top:4px;max-width:70ch">The Trend Scout checks TikTok, Google and anonymous Verity sales every morning. Kenneth decides what the store sells. You can help by filming videos for the trends he picks. Tap a picture to watch the top video.</p></div></div></div>
   <div class="grid g21" style="margin-top:16px"><div><div class="sec-title" style="margin-top:0">Picked by Kenneth</div><div class="tgrid">${['t3', 't1'].map(id => trendCard(TRENDS.find(t => t.id === id), 'staff')).join('')}</div></div>
     <div><div class="sec-title" style="margin-top:0">My video tasks</div><div class="panel" id="vtasks"></div></div></div>
   <div class="sec-title">All trends this week <span class="mu">signals, not guarantees</span></div>
@@ -1257,7 +1257,7 @@ if (typeof AGENTS !== 'undefined') Object.assign(AGENTS, {
 })();
 
 /* ---------- who is signed in ---------- */
-const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Nexora team' };
+const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Verity team' };
 function applyMe(me, sub) {
   const f = $('.nav-foot'); if (!f || !me) return;
   f.innerHTML = `<span class="avatar">${esc(me.ini || 'NX')}</span><div style="min-width:0"><b>${esc(me.name)}</b><small>${esc(sub)}</small></div><span class="mini" style="margin-left:auto;flex:none" aria-hidden="true">${ic('arrow')}</span>`;
@@ -1278,11 +1278,11 @@ document.addEventListener('click', e => {
 });
 function showAllHelp() { Object.keys(HELP_OFF).forEach(k => delete HELP_OFF[k]); NX.put('help-off', HELP_OFF); $$('.help').forEach(h => h.hidden = false); }
 
-/* ---------- Ask Nexora: type what you need, go there ---------- */
+/* ---------- Ask Verity: type what you need, go there ---------- */
 function askBar(pages, placeholder) {
   const old = $('.top .search'); if (!old) return;
   const w = document.createElement('div'); w.className = 'ask';
-  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Nexora" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
+  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Verity" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
   old.replaceWith(w);
   const inp = $('#ask', w), drop = $('#ask-drop', w); let sel = 0, hits = [];
   const score = (p, q) => { if (!q) return p.top ? 1 : 0; const t = (p.name + ' ' + p.what + ' ' + p.k).toLowerCase(); return q.split(/\s+/).filter(Boolean).reduce((s, word) => s + (t.includes(word) ? (p.name.toLowerCase().includes(word) ? 3 : 1) : 0), 0); };
@@ -1316,7 +1316,7 @@ function tour(steps, onEnd) {
     setTimeout(() => {
       const r = el.getBoundingClientRect(), pad = 6;
       Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
-      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Nexora' : 'Next'}</button></div>`;
+      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Verity' : 'Next'}</button></div>`;
       const cw = 320, left = r.right + 16 + cw < innerWidth ? r.right + 16 : r.left - cw - 16 > 0 ? r.left - cw - 16 : Math.max(12, Math.min(innerWidth - cw - 12, r.left));
       const top = left === Math.max(12, Math.min(innerWidth - cw - 12, r.left)) && !(r.right + 16 + cw < innerWidth) && !(r.left - cw - 16 > 0) ? Math.min(innerHeight - 200, r.bottom + 14) : Math.max(12, Math.min(innerHeight - 200, r.top));
       Object.assign(card.style, { left: left + 'px', top: top + 'px' });
@@ -1352,7 +1352,7 @@ askBar([
   { go: 'products', name: 'Product lookup', ic: 'tag', what: 'Prices, sizes and how to use', k: 'product price size' },
   { go: 'live', name: 'Live selling', ic: 'live', what: 'Run a live show', k: 'live selling' },
   { go: 'radar', name: 'Trend Radar', ic: 'radar', what: 'Trends and videos to film', k: 'trend video film' }
-], 'Ask Nexora: “pack”, “count stock”, “chat”…');
+], 'Ask Verity: “pack”, “count stock”, “chat”…');
 const SHELP = {
   orders: ['Your orders for today', 'Move each order from left to right: confirm, pack, then hand to the courier. Every packed order needs a short packing video.', ['Confirm COD orders', 'Record the packing proof', 'Mark packed', 'Hand to courier']],
   inbox: ['Customer chats', 'The AI answers easy questions. Chats it could not answer come here for you.', ['Open a chat', 'Reply or use a suggested answer']],

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexora · Admin dashboard (mockup)</title>
+<title>Verity · Admin dashboard (mockup)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -412,10 +412,10 @@ body{background:
 </style>
 </head>
 <body data-page="admin">
-<div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Nexora</b></div>
+<div class="mobile-bar"><button class="btn sm ghost" data-menu aria-label="Open menu" data-ic="menu"></button><b>Verity</b></div>
 <div class="shell">
   <nav class="nav" aria-label="Main">
-    <div class="brand"><span class="mark">N</span><div>Nexora<small>Luna Beauty PH</small></div></div>
+    <div class="brand"><span class="mark">N</span><div>Verity<small>Luna Beauty PH</small></div></div>
     <button class="nl on" data-go="overview" data-title="Overview" data-ic="home" style="--nc:#9a8bff">Overview</button>
     <div class="nav-sec">Sell</div>
     <button class="nl" data-go="products" data-title="Products" data-ic="tag" style="--nc:#6fb6ff">Products</button>
@@ -700,7 +700,7 @@ body{background:
 
   <aside class="rail" aria-label="AI activity">
     <div class="rail-h">
-      <div class="row"><span class="orb"></span><div><b>Nexora AI</b><small>Watching your store · 7 agents</small></div></div>
+      <div class="row"><span class="orb"></span><div><b>Verity AI</b><small>Watching your store · 7 agents</small></div></div>
       <div class="rail-stats"><div><b id="ai-wait">0</b><span>Need your OK</span></div><div><b id="ai-done">0</b><span>Done today</span></div><div><b>3.5h</b><span>Time saved</span></div></div>
     </div>
     <div class="rail-filter"><button class="tab on" data-feed="all">All</button><button class="tab" data-feed="wait">Needs OK</button><button class="tab" data-feed="done">Done</button></div>
@@ -711,14 +711,14 @@ body{background:
 <script>
 /* ===== fake accounts for the mockup: stored in this browser only ===== */
 const NX = {
-  key: 'nexora-demo-db-v4', skey: 'nexora-demo-session-v4', mem: null,
+  key: 'verity-demo-db-v4', skey: 'verity-demo-session-v4', mem: null,
   seed() {
     return {
       users: [
         { id: 'u1', name: 'Kenneth Reyes', email: 'kenneth@lunabeauty.ph', pw: 'demo1234', role: 'owner', biz: 'Luna Beauty PH', plan: 'Growth', ini: 'KR', demo: true, share: 60 },
         { id: 'u2', name: 'Maria Santos', email: 'maria@lunabeauty.ph', pw: 'demo1234', role: 'staff', biz: 'Luna Beauty PH', ini: 'MS', demo: true },
         { id: 'u3', name: 'Liza Reyes', email: 'liza@lunabeauty.ph', pw: 'demo1234', role: 'partner', biz: 'Luna Beauty PH', ini: 'LR', demo: true, share: 40 },
-        { id: 'u4', name: 'JP Reyes', email: 'team@nexora.ph', pw: 'demo1234', role: 'hq', biz: 'Nexora HQ', ini: 'JP', demo: true }
+        { id: 'u4', name: 'JP Reyes', email: 'team@verity.ph', pw: 'demo1234', role: 'hq', biz: 'Verity HQ', ini: 'JP', demo: true }
       ], waitlist: [], data: {}
     };
   },
@@ -891,7 +891,7 @@ const AGENTS = {
   'Store Sync': { c: '#6fb6ff', ic: 'plug', role: 'Keeps stores in sync' },
   'Data Checker': { c: '#a0a6bd', ic: 'upload', role: 'Checks imported files' }
 };
-const ag = n => AGENTS[n] || { c: '#9a8bff', ic: 'spark', role: 'Nexora AI' };
+const ag = n => AGENTS[n] || { c: '#9a8bff', ic: 'spark', role: 'Verity AI' };
 const agAv = n => `<span class="ag-av" style="--ag:${ag(n).c}">${ic(ag(n).ic)}</span>`;
 
 AI.agent = null;
@@ -998,9 +998,9 @@ const syncRows = () => STORES.map(s => `<div class="sync"><span class="logo-sq" 
 
 /* ---------- Trend Radar data ---------- */
 const TRENDS = [
-  { id: 't1', name: 'Tinted sunscreen SPF 50', cat: 'Beauty', kind: 'tube', pal: 'peach', sig: 'strong', sl: 'Strong opportunity', up: 180, pts: [8, 9, 12, 15, 22, 30, 41, 55], price: 399, cost: 85, ads: 70, sellers: 42, comp: 24, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glowwithbea', views: '1.2M', likes: '84.1K', hooks: ['No white cast, even on morena skin', 'Sunscreen + light coverage in 1 step', 'Survived a commute in 34°C heat'], why: 'Searches tripled in 6 weeks and only 42 sellers carry it in the Philippines. It fits your beauty store and your buyers already buy Vitamin C Serum.', src: ['TikTok Creative Center', 'Google Trends', 'Nexora sellers (anonymous)'] },
+  { id: 't1', name: 'Tinted sunscreen SPF 50', cat: 'Beauty', kind: 'tube', pal: 'peach', sig: 'strong', sl: 'Strong opportunity', up: 180, pts: [8, 9, 12, 15, 22, 30, 41, 55], price: 399, cost: 85, ads: 70, sellers: 42, comp: 24, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glowwithbea', views: '1.2M', likes: '84.1K', hooks: ['No white cast, even on morena skin', 'Sunscreen + light coverage in 1 step', 'Survived a commute in 34°C heat'], why: 'Searches tripled in 6 weeks and only 42 sellers carry it in the Philippines. It fits your beauty store and your buyers already buy Vitamin C Serum.', src: ['TikTok Creative Center', 'Google Trends', 'Verity sellers (anonymous)'] },
   { id: 't2', name: 'Vanilla body mist', cat: 'Beauty', kind: 'mist', pal: 'sand', sig: 'strong', sl: 'Strong opportunity', up: 120, pts: [10, 11, 13, 17, 21, 28, 34, 42], price: 299, cost: 60, ads: 60, sellers: 65, comp: 30, fit: 1, moq: 150, sup: 'Local fragrance maker, Laguna', lead: '5 days', creator: '@scentsbyjoy', views: '860K', likes: '51.3K', hooks: ['Smell expensive for under ₱300', 'The "who is wearing that" scent', 'Layer it with your lotion'], why: 'Gift season boosts fragrance. A local supplier means a short wait and low risk.', src: ['TikTok Creative Center', 'Meta Ad Library'] },
-  { id: 't3', name: 'Holiday skincare gift set', cat: 'Beauty', kind: 'gift', pal: 'rose', sig: 'season', sl: 'Seasonal: sell before Dec 20', up: 240, pts: [4, 5, 6, 9, 14, 24, 38, 52], price: 899, cost: 330, ads: 120, sellers: 150, comp: 48, fit: 1, moq: 60, sup: 'Bundle your own products', lead: '2 days', creator: '@ate.gifts', views: '2.4M', likes: '132K', hooks: ['Last-minute gift that looks premium', 'Unboxing the Christmas set', 'Serum + cream + toner in one box'], why: 'You can bundle Vitamin C Serum, Hydra Cream and Glow Toner. No new supplier needed. Demand drops sharply after Dec 24.', src: ['Google Trends', 'Nexora sellers (anonymous)'] },
+  { id: 't3', name: 'Holiday skincare gift set', cat: 'Beauty', kind: 'gift', pal: 'rose', sig: 'season', sl: 'Seasonal: sell before Dec 20', up: 240, pts: [4, 5, 6, 9, 14, 24, 38, 52], price: 899, cost: 330, ads: 120, sellers: 150, comp: 48, fit: 1, moq: 60, sup: 'Bundle your own products', lead: '2 days', creator: '@ate.gifts', views: '2.4M', likes: '132K', hooks: ['Last-minute gift that looks premium', 'Unboxing the Christmas set', 'Serum + cream + toner in one box'], why: 'You can bundle Vitamin C Serum, Hydra Cream and Glow Toner. No new supplier needed. Demand drops sharply after Dec 24.', src: ['Google Trends', 'Verity sellers (anonymous)'] },
   { id: 't4', name: 'Ceramide barrier cream', cat: 'Beauty', kind: 'jar', pal: 'sky', sig: 'good', sl: 'Good opportunity', up: 70, pts: [14, 15, 17, 18, 21, 24, 27, 30], price: 449, cost: 110, ads: 85, sellers: 90, comp: 40, fit: 1, moq: 200, sup: 'OEM supplier, Seoul', lead: '14 days', creator: '@skinwithmarco', views: '540K', likes: '29.8K', hooks: ['Fix a damaged skin barrier in 7 days', 'Dermatologist-style routine, drugstore price', 'Before and after: redness'], why: 'Steady growth for 8 weeks. Longer supplier wait, so order early.', src: ['Google Trends', 'TikTok Creative Center'] },
   { id: 't5', name: 'Rice water toner', cat: 'Beauty', kind: 'toner', pal: 'mint', sig: 'good', sl: 'Good opportunity', up: 60, pts: [18, 19, 20, 22, 24, 26, 28, 31], price: 329, cost: 80, ads: 70, sellers: 120, comp: 52, fit: 1, moq: 200, sup: 'OEM supplier, Guangzhou', lead: '10 days', creator: '@glasskinph', views: '410K', likes: '22.6K', hooks: ['The glass skin step you skip', 'Rice water, but make it skincare', '30 days of this toner'], why: 'Similar to your Glow Toner buyers. Medium competition.', src: ['TikTok Creative Center'] },
   { id: 't6', name: 'Cherry lip oil', cat: 'Beauty', kind: 'lip', pal: 'cherry', sig: 'crowd', sl: 'Crowded', up: 95, pts: [20, 24, 30, 38, 44, 48, 50, 51], price: 249, cost: 55, ads: 75, sellers: 310, comp: 82, fit: 1, moq: 300, sup: 'OEM supplier, Yiwu', lead: '12 days', creator: '@lipsbyclaire', views: '3.1M', likes: '210K', hooks: ['Juicy lips in one swipe', 'Lip oil that does not feel sticky', 'Swatching 5 shades'], why: 'Very popular, but 310 sellers already compete and ads are expensive. Your profit per order would be small.', src: ['TikTok Creative Center', 'Meta Ad Library'] },
@@ -1040,7 +1040,7 @@ function openTrend(id, mode = 'admin') {
           <div><div class="mini" style="margin-bottom:6px">Where this signal comes from</div><div class="sources">${t.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>
         </div>
       </div>
-      <p class="mini" style="margin:14px 0">These are signals, not guarantees. Numbers are estimates from public trends and anonymous Nexora data.</p>
+      <p class="mini" style="margin:14px 0">These are signals, not guarantees. Numbers are estimates from public trends and anonymous Verity data.</p>
       <div class="row" style="flex-wrap:wrap">${mode === 'staff'
       ? `<button class="btn pri" onclick="filmTask('${t.id}')">I can film this</button><button class="btn" onclick="askSample('${t.id}')">Ask owner to order a sample</button><span class="mini" data-ic="lock" style="display:inline-flex;gap:6px;align-items:center">Only the owner can add new products</span>`
       : `<button class="btn pri" onclick="draftFromTrend('${t.id}')">Create draft product</button><button class="btn" onclick="briefFromTrend('${t.id}')">Make content brief</button><button class="btn" onclick="quoteFromTrend('${t.id}')">Ask supplier for a quote</button><button class="btn ghost" data-wl="${t.id}">${WATCH.has(t.id) ? '★ Watching' : '☆ Add to watchlist'}</button>`}</div>
@@ -1168,7 +1168,7 @@ function drawAds() { $('#ads-mini').innerHTML = ADS.slice(0, 3).map(a => adRow(a
 function setAd(id, on) { const a = ADS.find(x => x.id === id); a.on = on; drawAds(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ad]'); if (!b) return; const a = ADS.find(x => x.id == b.dataset.ad);
-  if (a.on) modal({ title: `Pause "${a.n}"?`, text: `It spent ${peso(a.spend)} this week. Nexora will pause it on ${a.pf}. You can resume it anytime.`, confirm: 'Pause campaign', danger: true, onConfirm: () => { setAd(a.id, false); toast(`Paused "${a.n}"`); } });
+  if (a.on) modal({ title: `Pause "${a.n}"?`, text: `It spent ${peso(a.spend)} this week. Verity will pause it on ${a.pf}. You can resume it anytime.`, confirm: 'Pause campaign', danger: true, onConfirm: () => { setAd(a.id, false); toast(`Paused "${a.n}"`); } });
   else { setAd(a.id, true); toast(`Resumed "${a.n}"`); }
 });
 function askAI() {
@@ -1282,7 +1282,7 @@ $('#reorders').innerHTML = [['Hydra Cream 50g', '120 units from PureSkin Manila'
 document.addEventListener('click', e => { const b = e.target.closest('[data-po]'); if (b) { b.disabled = true; b.textContent = 'Purchase order sent'; toast('Purchase order emailed to the supplier'); } });
 
 /* ---------- 4. expenses ---------- */
-const EXP = [['Staff salaries', 45000, 'Monthly'], ['Rent and storage', 8000, 'Monthly'], ['Packaging', 12000, 'Monthly'], ['Software (incl. Nexora)', 6500, 'Monthly']];
+const EXP = [['Staff salaries', 45000, 'Monthly'], ['Rent and storage', 8000, 'Monthly'], ['Packaging', 12000, 'Monthly'], ['Software (incl. Verity)', 6500, 'Monthly']];
 function drawExp() { $('#exp').innerHTML = EXP.map(x => `<tr><td>${esc(x[0])}</td><td class="mu">${x[2]}</td><td class="r">${peso(x[1])}</td></tr>`).join('') + `<tr><td><b>Total</b></td><td></td><td class="r"><b>${peso(EXP.reduce((s, x) => s + x[1], 0))}</b></td></tr>`; }
 function addExpense() { modal({ title: 'Add an expense', confirm: 'Add expense', body: `<label for="en">What is it for?</label><input class="inp" id="en" name="n" required placeholder="e.g. Photoshoot"><label for="ea">Amount (₱)</label><input class="inp" id="ea" name="a" type="number" min="1" required><label for="ef">How often</label><select class="inp" id="ef" name="f"><option>Monthly</option><option>One time</option><option>Weekly</option></select>`, onConfirm: d => { EXP.push([d.n, +d.a, d.f]); drawExp(); toast(`Added ${d.n}. Profit reports now include it.`); } }); }
 $('#fees').innerHTML = [['Shopee', 6180, '10.5% of Shopee sales'], ['TikTok Shop', 3790, '9.9% of TikTok sales'], ['Lazada', 630, '8.9% of Lazada sales']].map(f => `<div class="pl">${f[0]}<span class="mu" style="font-size:.78rem">${f[2]}</span><b>${peso(f[1])}</b></div>`).join('') + `<div class="pl total">Platform fees this week<b>${peso(10600)}</b></div>`;
@@ -1320,7 +1320,7 @@ function botReply(q) {
   if (/deliver|days|cebu|davao|ship/.test(s)) return ['3 to 5 days po sa Visayas at Mindanao, 1 to 3 days sa Metro Manila. May COD po nationwide.'];
   return [null, 'Not sure, so the AI handed it to staff with a summary.'];
 }
-function ask(q) { const [a, sys] = botReply(q); $('#botlog').innerHTML += `<div class="bub" style="align-self:flex-start;max-width:85%;padding:8px 12px;border-radius:12px;background:var(--panel2)">${esc(q)}</div>` + (a ? `<div style="align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:12px;background:rgba(139,123,255,.14);border:1px solid rgba(139,123,255,.3)"><small style="display:block;font-size:.68rem;color:#c9c1ff">Nexora AI</small>${esc(a)}</div>` : '') + (sys ? `<div class="mu" style="align-self:center;font-size:.76rem">${esc(sys)}</div>` : ''); }
+function ask(q) { const [a, sys] = botReply(q); $('#botlog').innerHTML += `<div class="bub" style="align-self:flex-start;max-width:85%;padding:8px 12px;border-radius:12px;background:var(--panel2)">${esc(q)}</div>` + (a ? `<div style="align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:12px;background:rgba(139,123,255,.14);border:1px solid rgba(139,123,255,.3)"><small style="display:block;font-size:.68rem;color:#c9c1ff">Verity AI</small>${esc(a)}</div>` : '') + (sys ? `<div class="mu" style="align-self:center;font-size:.76rem">${esc(sys)}</div>` : ''); }
 $('#botform').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) { ask(q); e.target.reset(); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) ask(b.dataset.ask); });
 
@@ -1371,7 +1371,7 @@ function drawInts() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; const x = INTS[b.dataset.int];
   if (x[4] === 'on') return modal({ title: `Disconnect ${x[1]}?`, text: 'New data stops coming in. Everything already imported stays.', confirm: 'Disconnect', danger: true, onConfirm: () => { x[4] = 'off'; x[5] = ''; drawInts(); toast(`${x[1]} disconnected`); } });
-  modal({ title: `Connect ${x[1]}`, text: `You will log in to ${x[1]} and allow Nexora to read ${x[3].toLowerCase()}. Nexora never changes your store without your approval.`, confirm: `Log in to ${x[1]}`, onConfirm: () => { x[4] = 'on'; x[5] = 'Importing the last 90 days…'; drawInts(); toast(`${x[1]} connected`); setTimeout(() => { x[5] = 'Synced just now'; drawInts(); AI.add({ agent: 'Store Sync', status: 'done', text: `Imported 90 days of data from <b>${x[1]}</b>. Profit reports now include it.` }, true); }, 2500); } }); });
+  modal({ title: `Connect ${x[1]}`, text: `You will log in to ${x[1]} and allow Verity to read ${x[3].toLowerCase()}. Verity never changes your store without your approval.`, confirm: `Log in to ${x[1]}`, onConfirm: () => { x[4] = 'on'; x[5] = 'Importing the last 90 days…'; drawInts(); toast(`${x[1]} connected`); setTimeout(() => { x[5] = 'Synced just now'; drawInts(); AI.add({ agent: 'Store Sync', status: 'done', text: `Imported 90 days of data from <b>${x[1]}</b>. Profit reports now include it.` }, true); }, 2500); } }); });
 const PLANS = [['Starter', 1499, ['Up to 300 orders a month', '2 channels, 2 users', 'Profit per order', 'Monthly AI report', 'Chat support, 1 business day']], ['Growth', 3999, ['Up to 1,500 orders a month', '5 channels, 5 users with roles', 'Profit per product, ad and courier', 'Weekly AI reports and alerts', 'Chat support, within 4 hours']], ['Professional', 7999, ['Up to 5,000 orders a month', 'Unlimited channels, 15 users', 'Several brands and stores', 'Daily AI reports and approvals', 'Priority support and monthly review']]];
 let myPlan = 'Growth';
 function drawBilling() {
@@ -1489,18 +1489,18 @@ const FC = [['Hydra Cream 50g', '#ffb547', 29, 4.2, 'Dec 18'], ['Lip Tint Duo', 
 
 /* ---- benchmark and BIR export (reports) ---- */
 const BM = [['Profit margin', 24, 18, 40, '%', 1], ['Returns to sender', 6, 11, 25, '%', 0], ['Chat reply time', .7, 12, 20, ' min', 0], ['Repeat buyers', 22, 17, 40, '%', 1], ['Ad cost per order', 78, 64, 120, '', 0]];
-$('#bench').innerHTML = `<div class="panel-h"><h2>How you compare</h2><span class="mu">vs beauty sellers on Nexora · anonymous</span></div>
+$('#bench').innerHTML = `<div class="panel-h"><h2>How you compare</h2><span class="mu">vs beauty sellers on Verity · anonymous</span></div>
   ${BM.map(([n, you, avg, max, u, hi]) => { const good = hi ? you >= avg : you <= avg; return `<div class="bench"><span>${n}</span><div class="track"><i class="avg" style="left:${avg / max * 100}%" title="Average ${avg}${u}"></i><i class="you" style="left:${Math.min(98, you / max * 100)}%;background:${good ? 'var(--good)' : 'var(--cod)'}"></i></div><b class="${good ? 'good' : 'codc'}" style="font-weight:600;text-align:right">${u === '' ? peso(you) : you + u}</b></div>`; }).join('')}
   <p class="mini" style="margin-top:10px">Dot is you, line is the average. Your ad cost per order is higher than average. Ads Analyst has 1 suggestion.</p>`;
 $('#bir').innerHTML = `<div class="panel-h"><h2>BIR-ready records</h2><span class="mu">for you and your accountant</span></div>
   <div class="row" style="margin-bottom:10px"><select class="inp" style="width:auto" aria-label="Month"><option>November 2026</option><option>October 2026</option><option>Q3 2026</option></select></div>
   <div class="pl"><span>Gross sales</span><b>₱598,400</b></div><div class="pl"><span>Withheld by platforms (1% on half of sales)</span><b>₱2,180</b></div><div class="pl"><span>Recorded expenses</span><b>₱412,700</b></div><div class="pl"><span>Missing receipts</span><b class="codc">3</b></div>
   <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" onclick="toast('Exported for JuanTax')">Export to JuanTax</button><button class="btn" onclick="toast('Exported for Taxumo')">Export to Taxumo</button><button class="btn ghost" onclick="toast('CSV downloaded')">CSV</button></div>
-  <p class="mini" style="margin-top:10px">Nexora prepares your records. Your accountant or tax app files with the BIR.</p>`;
+  <p class="mini" style="margin-top:10px">Verity prepares your records. Your accountant or tax app files with the BIR.</p>`;
 
 /* ---- sync health (integrations) ---- */
-$('#synchealth').innerHTML = `<div class="panel-h">${agAv('Store Sync')}<h2>Sync health</h2><span class="mu">last 14 days</span><div class="spacer"></div><span class="chip v">99.8% of syncs on time</span><button class="btn sm ghost" onclick="toast('Opens status.nexora.ph')">Status page</button></div>${syncRows()}
-  <p class="mini" style="margin-top:8px">Yellow: delayed over 15 minutes. Red: the platform was down. Nexora retries by itself and tells you if numbers may be late.</p>`;
+$('#synchealth').innerHTML = `<div class="panel-h">${agAv('Store Sync')}<h2>Sync health</h2><span class="mu">last 14 days</span><div class="spacer"></div><span class="chip v">99.8% of syncs on time</span><button class="btn sm ghost" onclick="toast('Opens status.verity.ph')">Status page</button></div>${syncRows()}
+  <p class="mini" style="margin-top:8px">Yellow: delayed over 15 minutes. Red: the platform was down. Verity retries by itself and tells you if numbers may be late.</p>`;
 
 /* ---- live selling ---- */
 liveConsole('#live-console');
@@ -1685,7 +1685,7 @@ if (typeof AGENTS !== 'undefined') Object.assign(AGENTS, {
 })();
 
 /* ---------- who is signed in ---------- */
-const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Nexora team' };
+const ROLE_LABEL = { owner: 'Owner', partner: 'Partner', staff: 'Staff', hq: 'Verity team' };
 function applyMe(me, sub) {
   const f = $('.nav-foot'); if (!f || !me) return;
   f.innerHTML = `<span class="avatar">${esc(me.ini || 'NX')}</span><div style="min-width:0"><b>${esc(me.name)}</b><small>${esc(sub)}</small></div><span class="mini" style="margin-left:auto;flex:none" aria-hidden="true">${ic('arrow')}</span>`;
@@ -1706,11 +1706,11 @@ document.addEventListener('click', e => {
 });
 function showAllHelp() { Object.keys(HELP_OFF).forEach(k => delete HELP_OFF[k]); NX.put('help-off', HELP_OFF); $$('.help').forEach(h => h.hidden = false); }
 
-/* ---------- Ask Nexora: type what you need, go there ---------- */
+/* ---------- Ask Verity: type what you need, go there ---------- */
 function askBar(pages, placeholder) {
   const old = $('.top .search'); if (!old) return;
   const w = document.createElement('div'); w.className = 'ask';
-  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Nexora" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
+  w.innerHTML = `<label class="search">${ic('spark')}<input id="ask" placeholder="${esc(placeholder)}" aria-label="Ask Verity" autocomplete="off"></label><div class="ask-drop" id="ask-drop"></div>`;
   old.replaceWith(w);
   const inp = $('#ask', w), drop = $('#ask-drop', w); let sel = 0, hits = [];
   const score = (p, q) => { if (!q) return p.top ? 1 : 0; const t = (p.name + ' ' + p.what + ' ' + p.k).toLowerCase(); return q.split(/\s+/).filter(Boolean).reduce((s, word) => s + (t.includes(word) ? (p.name.toLowerCase().includes(word) ? 3 : 1) : 0), 0); };
@@ -1744,7 +1744,7 @@ function tour(steps, onEnd) {
     setTimeout(() => {
       const r = el.getBoundingClientRect(), pad = 6;
       Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
-      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Nexora' : 'Next'}</button></div>`;
+      card.innerHTML = `<span class="mini">Step ${i + 1} of ${steps.length}</span><b>${s.title}</b><p>${s.text}</p><div class="row"><button class="btn sm ghost" data-tour="skip">Skip tour</button><div class="spacer"></div><button class="btn sm pri" data-tour="next">${i === steps.length - 1 ? 'Start using Verity' : 'Next'}</button></div>`;
       const cw = 320, left = r.right + 16 + cw < innerWidth ? r.right + 16 : r.left - cw - 16 > 0 ? r.left - cw - 16 : Math.max(12, Math.min(innerWidth - cw - 12, r.left));
       const top = left === Math.max(12, Math.min(innerWidth - cw - 12, r.left)) && !(r.right + 16 + cw < innerWidth) && !(r.left - cw - 16 > 0) ? Math.min(innerHeight - 200, r.bottom + 14) : Math.max(12, Math.min(innerHeight - 200, r.top));
       Object.assign(card.style, { left: left + 'px', top: top + 'px' });
@@ -1804,10 +1804,10 @@ const NAV = [
     ['checks', 'Staff checks', 'eye', '#ff9f6b', 'Packing proof, stock counts and who did what', 'staff packing proof audit log who count nawawala leak mistake', 1],
     ['partner', 'Partner view', 'users2', '#ff7eb6', 'One record that every owner can read', 'partner family co-owner share draw statement trust', 1]]],
   ['Setup', [
-    ['switch', 'Switch to Nexora', 'swap', '#5ee6ff', 'Move your data from Excel or another system', 'switch move migrate excel sheets bigseller ginee old system import', 1],
+    ['switch', 'Switch to Verity', 'swap', '#5ee6ff', 'Move your data from Excel or another system', 'switch move migrate excel sheets bigseller ginee old system import', 1],
     ['integrations', 'Connections', 'plug', '#6fb6ff', 'Connect Shopee, TikTok Shop, couriers and ads', 'connect integration shopee tiktok lazada jnt'],
     ['import', 'Import files', 'upload', '#a0a6bd', 'Upload a CSV file', 'csv upload import file', 0, 0, 1],
-    ['billing', 'Plan and billing', 'card', '#a0a6bd', 'Your Nexora plan and invoices', 'plan billing subscription bayad invoice', 0, 0, 1]]]
+    ['billing', 'Plan and billing', 'card', '#a0a6bd', 'Your Verity plan and invoices', 'plan billing subscription bayad invoice', 0, 0, 1]]]
 ];
 const PAGES = NAV.flatMap(g => g[1]).map(x => ({ go: x[0], name: x[1], ic: x[2], what: x[4], k: x[5], top: ['recover', 'price', 'sale', 'tax', 'checks', 'switch'].includes(x[0]) }));
 (function buildNav() {
@@ -1829,10 +1829,10 @@ $('.top .sub').textContent = `${IS_PARTNER ? 'Partner view, read-only' : 'Owner 
 $$('.mini').forEach(m => { if (m.textContent.includes('Good morning, Kenneth')) m.textContent = `Good morning, ${FIRST}`; });
 
 /* ---------- 2. Ask bar and Help ---------- */
-askBar(PAGES, 'Ask Nexora: “unpaid COD”, “magkano ibebenta”, “tax”…');
+askBar(PAGES, 'Ask Verity: “unpaid COD”, “magkano ibebenta”, “tax”…');
 $$('.top button').find(b => b.textContent.includes('Alerts')).insertAdjacentHTML('beforebegin', `<button class="btn sm" id="helpbtn">${ic('help')}Help</button>`);
-$('#helpbtn').onclick = () => sheet(`<h3>Need help?</h3><p class="mu" style="margin:6px 0 16px">Everything in Nexora uses plain words. If you are lost, try one of these.</p>
-  <div class="opts"><button data-help-do="tour"><b>Take the 1-minute tour</b><small>We show you where everything is</small></button><button data-help-do="tips"><b>Show tips on every page</b><small>The purple boxes at the top of each page</small></button><button data-help-do="ask"><b>Ask Nexora</b><small>Type what you need, like “unpaid COD” · shortcut: /</small></button><button data-help-do="chat"><b>Chat with a person</b><small>Nexora support replies within 4 hours</small></button></div>`, false);
+$('#helpbtn').onclick = () => sheet(`<h3>Need help?</h3><p class="mu" style="margin:6px 0 16px">Everything in Verity uses plain words. If you are lost, try one of these.</p>
+  <div class="opts"><button data-help-do="tour"><b>Take the 1-minute tour</b><small>We show you where everything is</small></button><button data-help-do="tips"><b>Show tips on every page</b><small>The purple boxes at the top of each page</small></button><button data-help-do="ask"><b>Ask Verity</b><small>Type what you need, like “unpaid COD” · shortcut: /</small></button><button data-help-do="chat"><b>Chat with a person</b><small>Verity support replies within 4 hours</small></button></div>`, false);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-help-do]'); if (!b) return; closeSheet();
   ({ tour: () => startTour(), tips: () => { showAllHelp(); toast('Tips are back on every page'); }, ask: () => $('#ask').focus(), chat: () => toast('Support chat opened (mockup)') })[b.dataset.helpDo]();
@@ -1866,7 +1866,7 @@ function drawTen() {
   const waits = AI.items.filter(i => i.status === 'wait').length + openClaims().filter(c => dayDiff(c.dl) <= 7).length;
   const left = TODO.filter((t, i) => !TODO_DONE[i]).length;
   box.innerHTML = `
-    ${!ME.demo && !IS_PARTNER ? `<div class="banner new">${ic('spark')}<div><b>Welcome to Nexora, ${esc(FIRST)}!</b> This is sample data from a beauty store, so you can click everything safely. When you are ready, move your own data in.</div><div class="spacer"></div><button class="btn sm pri" data-go="switch">Move my data</button></div>` : ''}
+    ${!ME.demo && !IS_PARTNER ? `<div class="banner new">${ic('spark')}<div><b>Welcome to Verity, ${esc(FIRST)}!</b> This is sample data from a beauty store, so you can click everything safely. When you are ready, move your own data in.</div><div class="spacer"></div><button class="btn sm pri" data-go="switch">Move my data</button></div>` : ''}
     ${IS_PARTNER ? `<div class="banner ro">${ic('lock')}<div><b>You are viewing as a partner (${ME.share || 40}% owner).</b> You see the same numbers as every owner, but you cannot change anything. Owner withdrawals still need your OK in Partner view.</div><div class="spacer"></div><button class="btn sm" data-go="partner">Open Partner view</button></div>` : ''}
     <div class="sec-title" style="margin-top:0">Today in 10 seconds <span class="mu">tap a card to open it</span></div>
     <div class="ten" id="ten">
@@ -1894,12 +1894,12 @@ const CST = { open: ['Ready to file', 'e'], filed: ['Filed, waiting', 'bot'], mo
 let cf = 'todo', scanned = NX.get('scanned', false);
 function sectionHTML(id, html) { const s = document.createElement('section'); s.className = 'view'; s.id = 'v-' + id; s.innerHTML = html; $('.main').append(s); return s; }
 sectionHTML('recover', `<div class="grid g21" style="margin-bottom:16px">
-  <div class="panel"><div class="mini">Money you can still get back</div><div class="big-n good" id="rc-total"></div><p class="mu" style="font-size:.84rem;margin-top:4px">Nexora compared every order with courier remittances and platform payouts. These did not match.</p>
+  <div class="panel"><div class="mini">Money you can still get back</div><div class="big-n good" id="rc-total"></div><p class="mu" style="font-size:.84rem;margin-top:4px">Verity compared every order with courier remittances and platform payouts. These did not match.</p>
     <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="rc-fileall">File all ready claims</button><button class="btn" id="rc-scan">${ic('search')}Scan again</button></div></div>
   <div class="panel"><div class="mini">Already won back this year</div><div class="big-n" id="rc-won"></div><p class="mu" style="font-size:.84rem;margin-top:4px">That is more than 3 months of your Growth plan.</p><div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap" id="rc-types"></div></div></div>
   <div class="row" style="margin-bottom:12px;flex-wrap:wrap"><div class="tabs"><button class="tab on" data-cf="todo">To do</button><button class="tab" data-cf="filed">Filed</button><button class="tab" data-cf="won">Won</button><button class="tab" data-cf="all">All</button></div><div class="spacer"></div><span class="mini">Sorted by deadline, nearest first</span></div>
   <div class="claims" id="claims"></div>
-  <p class="mini" style="margin-top:14px">Deadlines are estimates. Each courier and platform has its own claim window: check their seller rules. Nexora never files without your OK.</p>`);
+  <p class="mini" style="margin-top:14px">Deadlines are estimates. Each courier and platform has its own claim window: check their seller rules. Verity never files without your OK.</p>`);
 function drawClaims() {
   const list = CLAIMS.filter(c => cf === 'all' || (cf === 'todo' ? c.st === 'open' || c.st === 'more' : c.st === cf)).sort((a, b) => a.dl - b.dl);
   $('#rc-total').textContent = peso(toRecover());
@@ -1907,7 +1907,7 @@ function drawClaims() {
   $('#rc-types').innerHTML = Object.entries(CLAIMS.reduce((m, c) => (c.st !== 'won' && (m[c.ty] = (m[c.ty] || 0) + 1), m), {})).map(([t, n]) => `<span class="chip" style="color:${CTY[t][1]};border-color:${CTY[t][1]}55">${CTY[t][0]} · ${n}</span>`).join('') || '<span class="chip v">Nothing left to claim</span>';
   $('#claims').innerHTML = list.map(c => { const t = CTY[c.ty], d = dayDiff(c.dl), s = CST[c.st];
     return `<div class="claim" style="--c:${t[1]}"><span class="ty">${ic(t[2])}</span><div style="min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><b>${c.who} · ${c.id}</b><span class="chip ${s[1]}">${s[0]}</span>${c.st !== 'won' ? `<span class="dl ${d <= 3 ? 'bad' : d <= 7 ? 'codc' : 'mu'}">${ic('clock')} File by ${fmtD(c.dl)} (${inDays(d)})</span>` : ''}</div><div style="font-size:.88rem;margin-top:3px">${t[0]}: ${c.what}</div><div class="ev">${c.ev.map(x => `<span>${x}</span>`).join('')}</div></div>
-    <div class="amt"><b class="${c.st === 'won' ? 'good' : ''}">${peso(c.amt)}</b>${c.st === 'open' ? `<button class="btn sm pri" data-claim="${c.id}">File claim</button>` : c.st === 'more' ? `<button class="btn sm" data-claim="${c.id}">Send proof</button>` : c.st === 'filed' ? '<span class="mini">They usually reply in 2 to 5 days</span>' : '<span class="mini good">Added to your payout</span>'}</div></div>`; }).join('') || `<div class="panel" style="text-align:center;padding:34px"><b>Nothing here.</b><p class="mu" style="font-size:.86rem">Nexora checks again every night.</p></div>`;
+    <div class="amt"><b class="${c.st === 'won' ? 'good' : ''}">${peso(c.amt)}</b>${c.st === 'open' ? `<button class="btn sm pri" data-claim="${c.id}">File claim</button>` : c.st === 'more' ? `<button class="btn sm" data-claim="${c.id}">Send proof</button>` : c.st === 'filed' ? '<span class="mini">They usually reply in 2 to 5 days</span>' : '<span class="mini good">Added to your payout</span>'}</div></div>`; }).join('') || `<div class="panel" style="text-align:center;padding:34px"><b>Nothing here.</b><p class="mu" style="font-size:.86rem">Verity checks again every night.</p></div>`;
   drawTen();
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-cf]'); if (t) { cf = t.dataset.cf; $$('[data-cf]').forEach(x => x.classList.toggle('on', x === t)); drawClaims(); } });
@@ -1930,7 +1930,7 @@ function fileClaim(c, quiet) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-claim]'); if (!b) return; const c = CLAIMS.find(x => x.id === b.dataset.claim);
   if (c.st === 'more') { fileClaim(c); return; }
-  modal({ title: `File claim: ${c.id} (${peso(c.amt)})`, confirm: 'File claim', text: `Nexora wrote the message and attached the proof. Read it, then press File claim.`,
+  modal({ title: `File claim: ${c.id} (${peso(c.amt)})`, confirm: 'File claim', text: `Verity wrote the message and attached the proof. Read it, then press File claim.`,
     body: `<label for="cl-msg">Message to ${c.who}</label><textarea class="inp" id="cl-msg" name="m" rows="9" style="font-size:.8rem;line-height:1.45">${esc(letter(c))}</textarea><div class="mini" style="margin-top:8px">Proof attached: ${c.ev.map(esc).join(' · ')}</div>`,
     onConfirm: () => fileClaim(c) });
 });
@@ -1973,7 +1973,7 @@ sectionHTML('price', `<div class="grid g2">
     <div class="slider"><label for="ph-ret">Returns you expect</label><output id="ph-reto"></output><input type="range" id="ph-ret" min="0" max="15" value="${PH.ret}"></div>
     <p class="mini">Packaging is ₱${PACK} per order. Platform fees are estimates: check your seller center for your exact rate.</p>
   </div>
-  <div class="panel" style="border-color:rgba(61,220,151,.35)"><div class="mini">Nexora suggests you sell it for</div><div class="bigprice" id="ph-price"></div>
+  <div class="panel" style="border-color:rgba(61,220,151,.35)"><div class="mini">Verity suggests you sell it for</div><div class="bigprice" id="ph-price"></div>
     <div id="ph-keep" style="margin-top:8px;font-size:.95rem"></div>
     <div class="stack-bar" id="ph-bar"></div><div class="seg-l" id="ph-leg"></div>
     <div class="verdict" id="ph-verdict" style="margin-top:14px"></div>
@@ -2057,11 +2057,11 @@ sectionHTML('tax', `<div class="grid g21" style="margin-bottom:16px">
   <div class="panel" id="tax-next"></div>
   <div class="panel"><div class="panel-h"><h2>Are you ready?</h2></div><div class="row" style="gap:16px"><div class="ring" id="tax-ring"><b></b></div><div class="mini" id="tax-ready"></div></div></div></div>
   <div class="grid g2">
-    <div class="panel"><div class="panel-h"><h2>Checklist</h2><span class="mu">Nexora fills most of this for you</span></div><div id="tax-check"></div></div>
+    <div class="panel"><div class="panel-h"><h2>Checklist</h2><span class="mu">Verity fills most of this for you</span></div><div id="tax-check"></div></div>
     <div class="panel"><div class="panel-h"><h2>October to December 2026</h2><span class="chip e">Estimate until Dec 31</span></div><div id="tax-sum"></div>
       <div class="row" style="margin-top:14px"><button class="btn pri" id="tax-pack">${ic('upload')}Make accountant pack</button></div><div class="prog" id="tax-prog" style="margin-top:12px" hidden><i style="width:0"></i></div></div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-h"><h2>Tax dates</h2></div><table><tbody>${TAXD.map(t => `<tr><td style="width:120px"><b style="font-weight:550">${fmtDY(t[0])}</b><div class="mini">${inDays(dayDiff(t[0]))}</div></td><td>${t[1]}<div class="mini">${t[2]}</div></td></tr>`).join('')}</tbody></table>
-  <p class="mini" style="margin-top:12px">General guide only. Which forms you file depends on how you are registered (VAT or non-VAT, 8% option or not). Your accountant confirms. Nexora does not file with the BIR for you.</p></div>`);
+  <p class="mini" style="margin-top:12px">General guide only. Which forms you file depends on how you are registered (VAT or non-VAT, 8% option or not). Your accountant confirms. Verity does not file with the BIR for you.</p></div>`);
 function drawTax() {
   const n = TAXD[0], d = dayDiff(n[0]);
   $('#tax-next').innerHTML = `<div class="mini">Next tax deadline</div><div class="big-n" style="font-size:1.9rem">${fmtDY(n[0])}</div><div style="margin:4px 0 2px">${n[1]}</div><div class="mini">${n[2]}</div><div class="chip ${d < 30 ? 'e' : ''}" style="margin-top:10px">${inDays(d)}</div>`;
@@ -2084,7 +2084,7 @@ const taxDo = k => {
 };
 function makePack() {
   const pr = $('#tax-prog'), bar = $('i', pr); pr.hidden = false; let w = 0;
-  const t = setInterval(() => { w += 20; bar.style.width = w + '%'; if (w >= 100) { clearInterval(t); TAXC.pack = true; NX.put('taxc', TAXC); drawTax(); toast('nexora-tax-pack-Q4-2026.zip is ready (mockup)'); AI.add({ agent: 'Tax Helper', status: 'done', text: 'Made your accountant pack: sales by month, fees, expenses with receipts and all Form 2307s.', impact: 'Saves about 2 days of sorting' }, true); } }, 300);
+  const t = setInterval(() => { w += 20; bar.style.width = w + '%'; if (w >= 100) { clearInterval(t); TAXC.pack = true; NX.put('taxc', TAXC); drawTax(); toast('verity-tax-pack-Q4-2026.zip is ready (mockup)'); AI.add({ agent: 'Tax Helper', status: 'done', text: 'Made your accountant pack: sales by month, fees, expenses with receipts and all Form 2307s.', impact: 'Saves about 2 days of sorting' }, true); } }, 300);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-taxdo]'); if (b) taxDo(b.dataset.taxdo); });
 $('#tax-pack').onclick = makePack;
@@ -2102,7 +2102,7 @@ scp.innerHTML = `<div class="panel" style="margin-bottom:16px"><div class="panel
     <div class="tabs" id="sc-tabs" style="margin-bottom:10px">${ADS.map(a => `<button class="tab ${a.id === SC.id ? 'on' : ''}" data-scid="${a.id}" data-ro-ok>${esc(a.n.split(' – ')[0])}</button>`).join('')}</div>
     <div class="slider"><label for="sc-m">Ad budget</label><output id="sc-mo"></output><input type="range" id="sc-m" min="1" max="3" step=".25" value="${SC.m}"></div>
     <div class="slider"><label for="sc-d">Discount</label><output id="sc-do"></output><input type="range" id="sc-d" min="0" max="30" step="5" value="${SC.d}"></div>
-    <p class="mini">More budget brings fewer new buyers per peso as you spend more. Nexora uses your last 14 days to estimate this.</p></div>
+    <p class="mini">More budget brings fewer new buyers per peso as you spend more. Verity uses your last 14 days to estimate this.</p></div>
     <div class="panel"><div class="panel-h"><h2>Result for one week</h2></div><div id="sc-out"></div></div></div>
   <div class="panel" style="margin-bottom:16px"><div class="panel-h"><h2>Profit per order by product</h2><span class="mu">check this before any promo</span></div><table><thead><tr><th>Product</th><th class="r">Orders</th><th class="r">Profit per order</th><th>Promo advice</th></tr></thead><tbody>${PRODUCTS.map(p => { const ppo = Math.round(p[3] / p[1]); return `<tr><td>${p[0]}</td><td class="r">${p[1]}</td><td class="r ${ppo < 0 ? 'bad' : ppo < 120 ? 'codc' : 'good'}">${ppo < 0 ? '−' : ''}${peso(Math.abs(ppo))}</td><td class="mini">${ppo < 0 ? 'Do not promote. Fix price or cost first.' : ppo < 120 ? 'Small discounts only (up to 10%).' : 'Safe to promote.'}</td></tr>`; }).join('')}</tbody></table></div>`;
 adsSec.prepend(scp);
@@ -2120,16 +2120,16 @@ function drawScale() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-scid]'); if (t) { SC.id = +t.dataset.scid; $$('[data-scid]').forEach(x => x.classList.toggle('on', x === t)); drawScale(); }
   const b = e.target.closest('[data-scale]'); if (!b) return; const a = ADS.find(x => x.id == b.dataset.scale), s = adStats(a);
-  if (s.ppo < 0) modal({ title: 'Wait: this ad loses money', danger: true, confirm: 'Add budget anyway', text: `Every order from “${a.n}” loses ${peso(-s.ppo)}. Doubling the budget would turn a ${peso(-a.profit)} weekly loss into about ${peso(-Math.round(Math.round(s.orders * Math.pow(2, .8)) * s.contrib - a.spend * 2))}.`, body: `<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn ok" onclick="$('#ov').classList.remove('on');go('price')">Fix the price first</button><button type="button" class="btn" onclick="$('#ov').classList.remove('on');SC.id=${a.id};$$('[data-scid]').forEach(x=>x.classList.toggle('on',x.dataset.scid==${a.id}));drawScale();$('#sc-out').scrollIntoView({behavior:'smooth'})">Show me the numbers</button></div>`, onConfirm: () => { toast(`Budget raised on ${a.n}. Nexora will warn you daily.`); AI.add({ agent: 'Ads Analyst', status: 'done', fyi: true, text: `Owner raised the budget on <b>${esc(a.n)}</b> after a loss warning. I will report the result every morning.` }, true); } });
-  else modal({ title: `Add 25% budget to “${a.n}”?`, text: `It makes ${peso(s.ppo)} per order. Nexora raises the budget slowly and stops if profit per order drops below ₱50.`, confirm: 'Add 25% budget', onConfirm: () => { a.spend = Math.round(a.spend * 1.25); drawAds(); drawScale(); toast(`Budget raised on ${a.n}`); } });
+  if (s.ppo < 0) modal({ title: 'Wait: this ad loses money', danger: true, confirm: 'Add budget anyway', text: `Every order from “${a.n}” loses ${peso(-s.ppo)}. Doubling the budget would turn a ${peso(-a.profit)} weekly loss into about ${peso(-Math.round(Math.round(s.orders * Math.pow(2, .8)) * s.contrib - a.spend * 2))}.`, body: `<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn ok" onclick="$('#ov').classList.remove('on');go('price')">Fix the price first</button><button type="button" class="btn" onclick="$('#ov').classList.remove('on');SC.id=${a.id};$$('[data-scid]').forEach(x=>x.classList.toggle('on',x.dataset.scid==${a.id}));drawScale();$('#sc-out').scrollIntoView({behavior:'smooth'})">Show me the numbers</button></div>`, onConfirm: () => { toast(`Budget raised on ${a.n}. Verity will warn you daily.`); AI.add({ agent: 'Ads Analyst', status: 'done', fyi: true, text: `Owner raised the budget on <b>${esc(a.n)}</b> after a loss warning. I will report the result every morning.` }, true); } });
+  else modal({ title: `Add 25% budget to “${a.n}”?`, text: `It makes ${peso(s.ppo)} per order. Verity raises the budget slowly and stops if profit per order drops below ₱50.`, confirm: 'Add 25% budget', onConfirm: () => { a.spend = Math.round(a.spend * 1.25); drawAds(); drawScale(); toast(`Budget raised on ${a.n}`); } });
 });
 $('#sc-m').oninput = e => { SC.m = +e.target.value; drawScale(); };
 $('#sc-d').oninput = e => { SC.d = +e.target.value; drawScale(); };
 drawScale();
 
-/* ===== admin v4, part C: switch to Nexora, staff checks, partner view, help, tour ===== */
+/* ===== admin v4, part C: switch to Verity, staff checks, partner view, help, tour ===== */
 
-/* ---------- 9. Switch to Nexora with the Move-in Assistant ---------- */
+/* ---------- 9. Switch to Verity with the Move-in Assistant ---------- */
 const MV = { step: NX.get('moved', false) ? 6 : 1, from: null };
 const FROMS = [['Excel or Google Sheets', 'Your own spreadsheets'], ['Seller center exports', 'Shopee, TikTok Shop, Lazada files'], ['BigSeller or Ginee', 'Another multi-store tool'], ['Another POS or inventory app', 'Any app that can export CSV'], ['Notebook or receipts', 'Take photos, we read them']];
 const MAP = [['Order #', 'Order number', 99], ['Date', 'Order date', 97], ['Cust name', 'Buyer name', 95], ['Item', 'Product', 92], ['Qty', 'Quantity', 99], ['Amt', 'Total price', 88], ['COD?', 'Payment type', 71], ['Rider/courier', 'Courier', 64], ['Remarks', 'Notes', 80]];
@@ -2164,7 +2164,7 @@ document.addEventListener('click', e => {
     const files = [['orders_2026.xlsx', '2,140 rows'], ['products.csv', '46 rows'], ['expenses_2026.xlsx', '210 rows']];
     $('#mv-files').innerHTML = files.map(x => `<div class="courier"><div><b>${x[0]}</b><small>${x[1]}</small></div><div class="amt"><span class="chip e">Reading…</span></div></div>`).join('');
     mvSay('Reading your files…');
-    files.forEach((x, i) => setTimeout(() => { const c = $$('#mv-files .chip')[i]; if (c) { c.className = 'chip v'; c.textContent = 'Read'; } if (i === 2) { mvSay('I read 3 files: <b>2,140 orders, 46 products and 210 expenses</b>. I matched your columns to Nexora. Please check the yellow ones.'); setTimeout(() => mvStep(3), 600); } }, 500 + i * 500));
+    files.forEach((x, i) => setTimeout(() => { const c = $$('#mv-files .chip')[i]; if (c) { c.className = 'chip v'; c.textContent = 'Read'; } if (i === 2) { mvSay('I read 3 files: <b>2,140 orders, 46 products and 210 expenses</b>. I matched your columns to Verity. Please check the yellow ones.'); setTimeout(() => mvStep(3), 600); } }, 500 + i * 500));
   }
   const b = e.target.closest('[data-mv]'); if (b) { const n = +b.dataset.mv; if (n === 4) mvSay('Looks right', true), mvSay(`I found <b>${FIX.length} problems</b> while reading. I can fix them for you.`); if (n === 5) mvSay('Move my data', true), mvSay('Moving now. This takes a few minutes.'); mvStep(n); }
   const x = e.target.closest('[data-fix]'); if (x) { FIXED[x.dataset.fix] = 1; mvSay(FIX.find(f => f[0] === x.dataset.fix)[3], true); mvSay('Fixed ✓'); mvStep(4); }
@@ -2214,13 +2214,13 @@ function drawChecks() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-af]'); if (t) { af = t.dataset.af; $$('[data-af]').forEach(x => x.classList.toggle('on', x === t)); drawChecks(); }
   const p = e.target.closest('[data-proof]'); if (p) { const x = PROOFS[p.dataset.proof];
-    sheet(`<h3>Packing proof · ${x[0]}</h3><p class="mu" style="margin:4px 0 14px">${x[3]} · packed by ${x[1]} at ${x[2]}</p>${x[6] === 'miss' ? `<div class="verdict bad"><b>No packing proof.</b> ${x[1]} marked this order packed without a video. If the buyer says an item is missing, you cannot prove it.</div>` : `<div class="grid g2"><div>${clip({ kind: x[4], pal: x[5], creator: 'Packing station 1 · ' + x[1].split(' ')[0], views: x[2], hooks: ['Scan ' + x[0], x[3], 'Seal and label'], likes: x[7] }).replace('Top video for this trend · sample', 'Packing proof video · sample').replace(' views<', '<')}</div><div>${[['Order scanned', 'Barcode matched ' + x[0], 1], ['Items shown to camera', x[3], 1], ['Weight', x[7], x[6] === 'ok'], ['Video length', x[8], 1], ['Box sealed on camera', 'Tape and label visible', 1]].map(c => `<div class="check"><span class="${c[2] ? 'good' : 'codc'}">${c[2] ? '✓' : '!'}</span><div>${c[0]}<small>${c[1]}</small></div></div>`).join('')}${x[6] === 'weight' ? '<div class="verdict warn" style="margin-top:10px">Weight is 60 g low: one Glow Toner may be missing. Nexora told Paolo to check before pickup.</div>' : ''}</div></div>`}`, false);
+    sheet(`<h3>Packing proof · ${x[0]}</h3><p class="mu" style="margin:4px 0 14px">${x[3]} · packed by ${x[1]} at ${x[2]}</p>${x[6] === 'miss' ? `<div class="verdict bad"><b>No packing proof.</b> ${x[1]} marked this order packed without a video. If the buyer says an item is missing, you cannot prove it.</div>` : `<div class="grid g2"><div>${clip({ kind: x[4], pal: x[5], creator: 'Packing station 1 · ' + x[1].split(' ')[0], views: x[2], hooks: ['Scan ' + x[0], x[3], 'Seal and label'], likes: x[7] }).replace('Top video for this trend · sample', 'Packing proof video · sample').replace(' views<', '<')}</div><div>${[['Order scanned', 'Barcode matched ' + x[0], 1], ['Items shown to camera', x[3], 1], ['Weight', x[7], x[6] === 'ok'], ['Video length', x[8], 1], ['Box sealed on camera', 'Tape and label visible', 1]].map(c => `<div class="check"><span class="${c[2] ? 'good' : 'codc'}">${c[2] ? '✓' : '!'}</span><div>${c[0]}<small>${c[1]}</small></div></div>`).join('')}${x[6] === 'weight' ? '<div class="verdict warn" style="margin-top:10px">Weight is 60 g low: one Glow Toner may be missing. Verity told Paolo to check before pickup.</div>' : ''}</div></div>`}`, false);
   }
   const a = e.target.closest('[data-askstaff]'); if (a) { const i = +a.dataset.askstaff, x = AUDIT[i];
     modal({ title: `Ask ${x[1].split(' ')[0]} about this`, confirm: 'Send message', body: `<label for="am">Message</label><textarea class="inp" id="am" name="m" rows="4">Hi ${x[1].split(' ')[0]}, about “${x[2].toLowerCase()}” (${x[3]}): can you tell me what happened? Thanks!</textarea>`, onConfirm: () => { ASKED[i] = 1; drawChecks(); toast(`Sent to ${x[1]} in the staff app`); } }); }
 });
 $('#ck-flags').onchange = e => { onlyFlags = e.target.checked; drawChecks(); };
-$('#ck-count').onclick = () => modal({ title: 'Start a blind count', text: 'The person counts without seeing the system number. Nexora compares after.', confirm: 'Send to staff', body: `<label for="cp">Product</label><select class="inp" id="cp" name="p">${CAT.filter(p => p.st === 'Active').map(p => `<option>${p.n}</option>`).join('')}</select><label for="cw">Who counts</label><select class="inp" id="cw" name="w"><option>Maria Santos</option><option>Paolo Cruz</option></select>`,
+$('#ck-count').onclick = () => modal({ title: 'Start a blind count', text: 'The person counts without seeing the system number. Verity compares after.', confirm: 'Send to staff', body: `<label for="cp">Product</label><select class="inp" id="cp" name="p">${CAT.filter(p => p.st === 'Active').map(p => `<option>${p.n}</option>`).join('')}</select><label for="cw">Who counts</label><select class="inp" id="cw" name="w"><option>Maria Santos</option><option>Paolo Cruz</option></select>`,
   onConfirm: d => { const sys = (CAT.find(p => p.n === d.p) || {}).stock || 0, row = [d.p, d.w, 'Today', sys, null]; COUNTS.unshift(row); drawChecks(); toast(`Count sent to ${d.w}`);
     setTimeout(() => { row[4] = sys; drawChecks(); AI.add({ agent: 'Staff Checker', status: 'done', text: `${d.w.split(' ')[0]} counted <b>${esc(d.p)}</b>: ${sys} on the shelf. Matches the system.` }, true); }, 3000); } });
 $('#ck-login').onclick = () => staffLogin();
@@ -2276,27 +2276,27 @@ drawPartner();
 const HELP = {
   overview: ['This is your home page', 'See what you kept, what needs you, and money you can still get back. Green is good. Red or yellow needs a look.', ['Read the 3 big cards', 'Tick off “Do these today”', 'See what your AI team did on the right']],
   products: ['Your products', 'Everything you sell, with what it costs you, its price and stock.', ['Add a product', 'Type its cost', 'Use Price helper to pick a price']],
-  price: ['Price helper: how much should I sell it for?', 'Type what the product costs you. Nexora adds platform fees, ads, returns and packaging, then suggests a price that still leaves you profit.', ['Pick a product or type a cost', 'Pick where you sell', 'Move the profit slider', 'Press “Use this price”']],
+  price: ['Price helper: how much should I sell it for?', 'Type what the product costs you. Verity adds platform fees, ads, returns and packaging, then suggests a price that still leaves you profit.', ['Pick a product or type a cost', 'Pick where you sell', 'Move the profit slider', 'Press “Use this price”']],
   orders: ['Orders from all your stores', 'Shopee, TikTok Shop and chat orders in one list, with the profit of each one.', ['Find an order', 'Open it to see its profit']],
   inventory: ['Stock: how many you have', 'Stock goes down when staff pack an order and up when good returns come back.', ['Check what is low', 'Reorder before it runs out']],
   profit: ['Profit: what you really keep', 'Sales minus every cost. “Verified” means the number came from a real payout or remittance, not a guess.', ['Read the profit and loss', 'Add your rent and salaries as expenses']],
-  recover: ['Money recovery: money that is owed to you', 'Nexora checks every order against courier remittances and platform payouts. If you were not paid, paid less, or charged wrongly, it shows here with proof.', ['Open a claim', 'Check the message and proof', 'Press “File claim”', 'Watch it turn to Won']],
+  recover: ['Money recovery: money that is owed to you', 'Verity checks every order against courier remittances and platform payouts. If you were not paid, paid less, or charged wrongly, it shows here with proof.', ['Open a claim', 'Check the message and proof', 'Press “File claim”', 'Watch it turn to Won']],
   cash: ['Cash flow: will I have enough cash?', 'Shows money coming in and going out each day, so you are never short when a bill is due.', ['Look for the lowest point', 'Move a payment if cash gets tight']],
   sale: ['Sale days: plan before the big sales', 'Double-day sales like 12.12 and paydays bring many orders. Check stock, price and ads before each one.', ['Tap a sale day', 'Do the checklist', 'Plan your discount below']],
-  tax: ['Tax season: get ready without stress', 'Nexora keeps sales, costs and receipts together, so your accountant gets one complete file. Dates are a general guide.', ['Finish the checklist', 'Make the accountant pack', 'Your accountant files']],
+  tax: ['Tax season: get ready without stress', 'Verity keeps sales, costs and receipts together, so your accountant gets one complete file. Dates are a general guide.', ['Finish the checklist', 'Make the accountant pack', 'Your accountant files']],
   ads: ['Ads and scale check', 'Which ads make money after every cost. Before adding budget, look at profit per order: if it is negative, more sales means a bigger loss.', ['Check profit per order', 'Try the “what if” slider', 'Only scale the green ones']],
   research: ['Trend Radar: what people want to buy', 'Products that are rising on TikTok, Shopee and Google, with a profit check before you order stock.', ['Watch the video', 'Check the profit', 'Order a sample']],
   service: ['Customer chats', 'The AI answers common questions. It hands hard ones to your staff.', ['Read new chats', 'Teach the AI new answers']],
   team: ['Team and roles', 'Give each person a login with only what they need. Staff never see your profit or costs.', ['Give a login', 'Pick a role']],
   checks: ['Staff checks: who did what', 'Every packed order has a video and a weight, stock is counted without seeing the system number, and every change is saved with a name.', ['Look for red boxes', 'Tap to watch the proof', 'Ask your staff about problems']],
   partner: ['Partner view: one record for every owner', 'All owners see the same verified numbers. Closed months are locked and owner withdrawals need the other owner’s OK.', ['Read the monthly statement', 'Check withdrawals', 'Approve or ask']],
-  switch: ['Switch to Nexora: move from your old system', 'The Move-in Assistant reads your old files, matches the columns and fixes problems. You only check and approve.', ['Pick where your data is', 'Add files', 'Check and approve']],
+  switch: ['Switch to Verity: move from your old system', 'The Move-in Assistant reads your old files, matches the columns and fixes problems. You only check and approve.', ['Pick where your data is', 'Add files', 'Check and approve']],
   integrations: ['Connections', 'Connect your stores, couriers and ad accounts once. New data then comes in by itself.', ['Press Connect', 'Log in to that platform']],
   live: ['Live selling', 'Run your live show with a product queue, comments and orders in one screen.', ['Add products to the queue', 'Press Go live']],
   creative: ['Creative Studio', 'Make ad pictures, captions and short videos from your products.', ['Pick a product', 'Pick a style']],
   reports: ['Reports', 'Weekly and monthly summaries you can download or get by email.', ['Pick a period', 'Download or schedule']],
   import: ['Import files', 'Upload a CSV from a courier, platform or spreadsheet.', ['Drop a file', 'Check what was matched']],
-  billing: ['Plan and billing', 'Your Nexora plan, usage and invoices.', ['Check your usage', 'Change plan anytime']]
+  billing: ['Plan and billing', 'Your Verity plan, usage and invoices.', ['Check your usage', 'Change plan anytime']]
 };
 Object.entries(HELP).forEach(([id, h]) => helpBanner(id, ...h));
 const tr = $('.team-row'); if (tr) { ['Recovery Agent', 'Price Helper', 'Tax Helper', 'Staff Checker', 'Move-in Assistant'].forEach(n => { AI.team.push(n); tr.insertAdjacentHTML('beforeend', `<button class="ag-btn" data-agent="${n}" style="--ag:${ag(n).c}" title="${n}: ${ag(n).role}" aria-label="Show only ${n}">${ic(ag(n).ic)}<i class="live"></i></button>`); }); }
@@ -2310,7 +2310,7 @@ function startTour() {
     { el: '.nav', title: 'Everything is grouped', text: 'Sell, Money, Grow, Team and Setup. NEW marks the latest tools. Switch to “Simple menu” to see only the basics.' },
     { el: '.ask', title: 'Not sure where something is?', text: 'Type it here in your own words, like “unpaid COD” or “magkano ibebenta”. Press / anytime.' },
     { el: '#ten', title: 'Today in 10 seconds', text: 'What you kept, what needs you, and money you can still get back. Tap any card.' },
-    { el: '#todo', title: 'Your to-do list', text: 'Nexora picks the most important things each morning. Tick them off.' },
+    { el: '#todo', title: 'Your to-do list', text: 'Verity picks the most important things each morning. Tick them off.' },
     { el: '.rail', title: 'Your AI team', text: 'Each helper has a color. Green “Done” cards can be undone. Purple “Needs your OK” cards wait for you.' }
   ], () => NX.put('toured', true));
 }

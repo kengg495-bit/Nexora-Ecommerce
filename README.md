@@ -1,6 +1,8 @@
-# Nexora Ecommerce
+# Verity Ecommerce
 
-COD-aware profit intelligence for Philippine online sellers. Nexora tracks what an order really earns after cash on delivery fees, returns to sender (RTS), courier remittances and marketplace payouts.
+COD-aware profit intelligence for Philippine online sellers. Verity tracks what an order really earns after cash on delivery fees, returns to sender (RTS), courier remittances and marketplace payouts.
+
+The product was called **Nexora** until December 2026. The market research in `reports/` and `research_notes/` keeps the old name as written at the time. The GitHub repository can be renamed in its settings; GitHub redirects the old address.
 
 ## Status
 

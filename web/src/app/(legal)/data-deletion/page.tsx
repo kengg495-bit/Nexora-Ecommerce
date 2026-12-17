@@ -6,7 +6,7 @@ export default function DataDeletionPage() {
   return (
     <article>
       <h1>How to delete your data</h1>
-      <p>You can remove your data from Nexora at any time.</p>
+      <p>You can remove your data from Verity at any time.</p>
 
       <h2>Delete a business</h2>
       <ol>
@@ -24,7 +24,7 @@ export default function DataDeletionPage() {
 
       <h2>Disconnect Facebook, Instagram, TikTok or Shopee</h2>
       <p>
-        You can remove Nexora&apos;s access from the platform&apos;s own settings at any time (for example Facebook
+        You can remove Verity&apos;s access from the platform&apos;s own settings at any time (for example Facebook
         Settings → Business Integrations). When access is removed, we stop pulling new data and delete the stored
         data from that connection within 30 days.
       </p>

@@ -36,7 +36,7 @@ export default async function Home() {
             Know your <span className="grad">real profit</span> after returns, COD and ads.
           </h1>
           <p className="muted">
-            Nexora is the money dashboard for Philippine online sellers on Shopee, TikTok Shop, Lazada and Facebook.
+            Verity is the money dashboard for Philippine online sellers on Shopee, TikTok Shop, Lazada and Facebook.
             Free for 14 days.
           </p>
           <div className="row">

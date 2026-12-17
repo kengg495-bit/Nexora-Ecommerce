@@ -1,8 +1,8 @@
-// Cloudflare Workers settings for the Nexora web app (built with OpenNext).
+// Cloudflare Workers settings for the Verity web app (built with OpenNext).
 // Deploy: npm run deploy   ·   Local preview on the Workers runtime: npm run preview
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nexora-web",
+  "name": "verity-web",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
