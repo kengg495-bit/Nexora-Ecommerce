@@ -4,6 +4,8 @@
 # What it does:
 #   1. Installs Git, Node.js LTS and Ollama with winget (if missing).
 #   2. Downloads the AI model (gemma3:4b, about 3.3 GB) and checks that it answers.
+#      gemma3:4b is the light option for PCs with 16 GB RAM and a small GPU. On a stronger PC,
+#      set $Model = "qwen2.5vl:7b" (the app default; reads orders more accurately).
 #   3. Gets the Verity code (if missing) and installs its packages.
 #   4. Adds the local AI settings to web\.env.local (it never writes keys).
 #
@@ -57,6 +59,7 @@ Ok "Model downloaded"
 Write-Host "    Asking the model a test question (the first answer can take a minute)..."
 $body = @{ model = $Model; stream = $false; messages = @(@{ role = "user"; content = "Reply with just the word: ready" }) } | ConvertTo-Json -Depth 5
 $reply = Invoke-RestMethod "http://127.0.0.1:11434/api/chat" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 600
+if (-not $reply.message.content) { throw "The model gave no answer. Run: ollama run $Model" }
 Ok "The model answered: $($reply.message.content.Trim())"
 
 # 3. Verity code + packages
@@ -84,7 +87,7 @@ $lines = @(Get-Content $EnvFile | Where-Object { $_ -notmatch '^\s*#?\s*(AI_PROV
 $lines += "AI_PROVIDER=ollama"
 $lines += "OLLAMA_URL=http://127.0.0.1:11434"
 $lines += "VERITY_AI_MODEL=$Model"
-Set-Content -Path $EnvFile -Value $lines -Encoding utf8
+[IO.File]::WriteAllLines($EnvFile, [string[]]$lines)  # UTF-8 without a BOM, so Next.js reads the first line
 Ok "Local AI settings saved"
 
 $envText = Get-Content $EnvFile -Raw
