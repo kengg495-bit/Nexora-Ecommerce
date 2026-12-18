@@ -23,6 +23,9 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.log
+HANDOFF.md
 
 # debug
 npm-debug.log*
@@ -30,11 +33,14 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: real ones are never committed; the example (names only) is
 .env*
+!.env.example
 
-# vercel
+# hosting and build tools
 .vercel
+.open-next/
+.wrangler/
 
 # typescript
 *.tsbuildinfo
