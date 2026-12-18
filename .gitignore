@@ -1,5 +1,57 @@
+# Secrets: never commit real env files. The example file (names only, empty values) is allowed.
 .env
 .env.*
+!.env.example
+
+# Session handoff notes (may hold working details)
+HANDOFF.md
+
+# Keys and certificates
+*.pem
+*.key
+
+# Claude Code: personal settings stay local (shared rules and agents are committed)
+.claude/settings.local.json
+
+# Node / Next.js (the app lives in web/, which has its own .gitignore too)
 node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+
+# Hosting and build tools
+.vercel/
+.open-next/
+.wrangler/
+
+# Supabase CLI local state
 supabase/.temp/
+supabase/.branches/
+
+# Python (scripts or notebooks, if any are added)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Local databases and dumps (may hold real data)
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+
+# OS and editor files
 .DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
