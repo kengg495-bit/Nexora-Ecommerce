@@ -105,7 +105,14 @@ Each phase ends with something sellers can use. Kenneth's tasks are listed so th
 - [x] **What the AI may do**: per helper (Ask me first, Do it and tell me, Off), always-hand-off topics, AI use this month.
 - [x] Roles: **Finance** (sees money, sets costs, uploads); Staff jobs **Encoder** or **Creative**; sidebar per role and job.
 
-**Kenneth:** create the Anthropic API key in the Claude Console (console.anthropic.com → API keys), set a monthly spend
+- [x] **₱0 path (open source)** while there is no AI budget:
+  - **Free reader** on Encode an order: reads screenshots on the user's device with Tesseract (tesseract.js, Apache-2.0)
+    and the chat with Filipino-order rules (phone, address, city/province, COD vs receipt, items, SF). No key, no cost,
+    nothing leaves the device. Less smart than AI, so it always says "check every field".
+  - **Ollama provider**: `AI_PROVIDER=ollama` runs the same Order Encoder on a free open-source vision model
+    (e.g. `qwen2.5vl:7b`) on your own computer or server. Good for demos and local use; the Vercel site cannot reach a PC.
+
+**Kenneth (when there is budget):** create the Anthropic API key in the Claude Console (console.anthropic.com → API keys), set a monthly spend
 limit there, and paste it only into Vercel → Settings → Environment Variables as `ANTHROPIC_API_KEY` (Secret), then
 redeploy. Never paste it in chat.
 

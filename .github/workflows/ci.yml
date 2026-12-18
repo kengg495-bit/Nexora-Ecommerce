@@ -94,6 +94,9 @@ jobs:
       - name: Run the Encode an order flow (AI against a fake server)
         working-directory: web
         run: E2E_SHOTS=e2e-shots node e2e/encode.cjs
+      - name: Run the free reader flow (no AI; OCR in the browser)
+        working-directory: web
+        run: E2E_SHOTS=e2e-shots node e2e/free.cjs
       - name: Run the Phase 3 flow (AI feed, AI settings, finance and creative roles)
         working-directory: web
         run: E2E_SHOTS=e2e-shots node e2e/phase3.cjs
