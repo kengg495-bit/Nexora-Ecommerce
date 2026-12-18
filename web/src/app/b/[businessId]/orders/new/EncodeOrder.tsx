@@ -1,0 +1,247 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { readOrderAction, saveEncodedOrder, type Duplicate } from "./actions";
+import { CHANNELS, PAYMENTS, emptyDraft, emptyItem, matchProduct, type Draft, type DraftItem, type ProductOption } from "@/lib/encode";
+import { centavosToInput, formatPeso, parseMoney } from "@/lib/money";
+import type { ReadImage } from "@/lib/ai/readOrder";
+
+type Pic = ReadImage & { name: string; url: string };
+
+/** Shrinks a picture to at most 1600px on the long side, as JPEG, so it fits the upload limit. */
+async function shrink(file: File): Promise<Pic> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const url = canvas.toDataURL("image/jpeg", 0.85);
+  return { name: file.name, url, media_type: "image/jpeg", data: url.split(",")[1] };
+}
+
+const money = (s: string) => {
+  try {
+    return parseMoney(s) ?? 0;
+  } catch {
+    return 0;
+  }
+};
+
+export function EncodeOrder({ businessId, products, aiOn }: { businessId: string; products: ProductOption[]; aiOn: boolean }) {
+  const [text, setText] = useState("");
+  const [pics, setPics] = useState<Pic[]>([]);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [paid, setPaid] = useState("");
+  const [error, setError] = useState("");
+  const [dupes, setDupes] = useState<Duplicate[]>([]);
+  const [saved, setSaved] = useState("");
+  const [reading, startRead] = useTransition();
+  const [saving, startSave] = useTransition();
+
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
+    setDraft((d) => ({ ...d, [k]: v }));
+    setDupes([]);
+  };
+  const setItem = (n: number, patch: Partial<DraftItem>) =>
+    setDraft((d) => ({ ...d, items: d.items.map((it, i) => (i === n ? { ...it, ...patch } : it)) }));
+
+  const pickProduct = (n: number, value: string) => {
+    const p = products.find((x) => x.name === value) ?? null;
+    const current = draft.items[n];
+    setItem(n, {
+      product: value,
+      product_id: p?.id ?? "",
+      price: p && !current.price ? centavosToInput(p.price) : current.price,
+    });
+  };
+
+  async function addPics(files: FileList | null) {
+    if (!files) return;
+    setError("");
+    const room = 3 - pics.length;
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, room);
+    try {
+      const done = await Promise.all(list.map(shrink));
+      setPics((p) => [...p, ...done]);
+    } catch {
+      setError("Could not open that picture. Try a PNG or JPG screenshot.");
+    }
+  }
+
+  function read() {
+    setError("");
+    setSaved("");
+    startRead(async () => {
+      const r = await readOrderAction(businessId, text, pics.map(({ media_type, data }) => ({ media_type, data })));
+      if (!r.ok) return setError(r.error);
+      setDraft(r.draft);
+      setWarnings(r.warnings);
+      setPaid(r.paid);
+      setDupes([]);
+    });
+  }
+
+  function save(confirm: boolean) {
+    setError("");
+    startSave(async () => {
+      const r = await saveEncodedOrder(businessId, draft, confirm);
+      if (!r.ok) {
+        setError(r.error);
+        setDupes(r.duplicates ?? []);
+        return;
+      }
+      setSaved(r.ref);
+      setDraft(emptyDraft());
+      setText("");
+      setPics([]);
+      setWarnings([]);
+      setPaid("");
+      setDupes([]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  const itemsTotal = draft.items.reduce((s, i) => s + money(i.price) * (Number(i.qty) || 0), 0);
+  const total = Math.max(0, itemsTotal - money(draft.discount) + money(draft.shipping_fee));
+  const unknown = draft.items.filter((i) => i.product.trim() && !i.product_id && !matchProduct(i.product, products));
+
+  return (
+    <div className="stack">
+      {saved && (
+        <p className="notice ok" role="status">
+          Saved order <b>{saved}</b>. <Link href={`/b/${businessId}/orders?q=${saved}`}>See it in Orders</Link> or encode the next one.
+        </p>
+      )}
+
+      <section className="section lilac">
+        <div className="section-h"><h2>1. Paste the chat or add screenshots</h2></div>
+        <div className="section-body stack">
+          {!aiOn && (
+            <p className="notice warn">
+              The AI reader is not switched on yet, so type the order in step 2. (Admin: add an Anthropic API key to turn it on.)
+            </p>
+          )}
+          <div>
+            <label htmlFor="chat">Customer chat</label>
+            <textarea id="chat" rows={6} value={text} onChange={(e) => setText(e.target.value)} maxLength={8000}
+              placeholder={"Hi po! Order ko po 2 Glow Serum, COD.\nLia Cruz 0917 123 4567\n12 Mabini St, Brgy. San Roque, Quezon City"} />
+          </div>
+          <div className="row">
+            <label className="btn small" style={{ margin: 0 }}>
+              Add screenshot
+              <input type="file" accept="image/*" multiple hidden disabled={pics.length >= 3}
+                onChange={(e) => { addPics(e.target.files); e.target.value = ""; }} />
+            </label>
+            <span className="small muted">Chat, GCash, Maya or bank receipt. Up to 3.</span>
+          </div>
+          {pics.length > 0 && (
+            <div className="row">
+              {pics.map((p, i) => (
+                <figure key={i} style={{ margin: 0, position: "relative" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt={p.name} style={{ height: 96, borderRadius: 8, border: "1px solid var(--line)" }} />
+                  <button type="button" className="btn small" aria-label={`Remove ${p.name}`}
+                    style={{ position: "absolute", top: 4, right: 4, padding: "0 6px" }}
+                    onClick={() => setPics((x) => x.filter((_, n) => n !== i))}>×</button>
+                </figure>
+              ))}
+            </div>
+          )}
+          <div>
+            <button type="button" className="btn pri" onClick={read} disabled={!aiOn || reading || (!text.trim() && !pics.length)}>
+              {reading ? "Reading…" : "Fill in with AI"}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-h"><h2>2. Check and save</h2></div>
+        <div className="section-body stack">
+          {warnings.length > 0 && (
+            <div className="notice warn" role="status">
+              <b>Check these:</b>
+              <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+            </div>
+          )}
+          <div className="grid">
+            <div><label htmlFor="e-name">Buyer name</label><input id="e-name" value={draft.customer_name} onChange={(e) => set("customer_name", e.target.value)} maxLength={200} /></div>
+            <div><label htmlFor="e-phone">Phone</label><input id="e-phone" inputMode="tel" value={draft.customer_phone} onChange={(e) => set("customer_phone", e.target.value)} maxLength={40} /></div>
+            <div><label htmlFor="e-channel">Channel</label>
+              <select id="e-channel" value={draft.channel} onChange={(e) => set("channel", e.target.value as Draft["channel"])}>
+                {CHANNELS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+            </div>
+          </div>
+          <div><label htmlFor="e-address">Address (house, street, barangay)</label><input id="e-address" value={draft.address} onChange={(e) => set("address", e.target.value)} maxLength={500} /></div>
+          <div className="grid">
+            <div><label htmlFor="e-city">City</label><input id="e-city" value={draft.city} onChange={(e) => set("city", e.target.value)} maxLength={100} /></div>
+            <div><label htmlFor="e-province">Province</label><input id="e-province" value={draft.province} onChange={(e) => set("province", e.target.value)} maxLength={100} /></div>
+            <div><label htmlFor="e-payment">Payment</label>
+              <select id="e-payment" value={draft.payment} onChange={(e) => set("payment", e.target.value as Draft["payment"])}>
+                {PAYMENTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <datalist id="product-list">{products.map((p) => <option key={p.id} value={p.name} />)}</datalist>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Item</th><th style={{ width: 90 }}>Qty</th><th style={{ width: 130 }}>Price each (₱)</th><th style={{ width: 40 }} /></tr></thead>
+              <tbody>
+                {draft.items.map((it, n) => (
+                  <tr key={n}>
+                    <td><input list="product-list" aria-label={`Item ${n + 1}`} value={it.product} onChange={(e) => pickProduct(n, e.target.value)} maxLength={200} /></td>
+                    <td><input aria-label={`Quantity ${n + 1}`} inputMode="numeric" value={it.qty} onChange={(e) => setItem(n, { qty: e.target.value.replace(/\D/g, "") })} /></td>
+                    <td><input aria-label={`Price ${n + 1}`} inputMode="decimal" value={it.price} onChange={(e) => setItem(n, { price: e.target.value })} /></td>
+                    <td>{draft.items.length > 1 && (
+                      <button type="button" className="btn small" aria-label={`Remove item ${n + 1}`}
+                        onClick={() => setDraft((d) => ({ ...d, items: d.items.filter((_, i) => i !== n) }))}>×</button>
+                    )}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div><button type="button" className="btn small" onClick={() => setDraft((d) => ({ ...d, items: [...d.items, emptyItem()] }))}>+ Add item</button></div>
+          {unknown.length > 0 && <p className="small muted">New product: {unknown.map((u) => u.product).join(", ")}. It will be added to Products (the owner adds the cost).</p>}
+
+          <div className="grid">
+            <div><label htmlFor="e-ship">Shipping fee charged to buyer (₱)</label><input id="e-ship" inputMode="decimal" value={draft.shipping_fee} onChange={(e) => set("shipping_fee", e.target.value)} /></div>
+            <div><label htmlFor="e-disc">Discount (₱)</label><input id="e-disc" inputMode="decimal" value={draft.discount} onChange={(e) => set("discount", e.target.value)} /></div>
+          </div>
+          <div><label htmlFor="e-notes">Notes</label><input id="e-notes" value={draft.notes} onChange={(e) => set("notes", e.target.value)} maxLength={1000} placeholder="e.g. call before delivery" /></div>
+
+          <div className="row between">
+            <div>
+              <div className="small muted">{draft.payment === "prepaid" ? "Order total (already paid)" : "Amount to collect"}</div>
+              <div style={{ fontSize: 22, fontWeight: 600 }}>{formatPeso(total)}</div>
+              {paid && <div className="small muted">Receipt shows {formatPeso(money(paid))}</div>}
+            </div>
+            <div className="row">
+              <button type="button" className="btn" onClick={() => { setDraft(emptyDraft()); setWarnings([]); setPaid(""); setDupes([]); setError(""); }}>Clear</button>
+              <button type="button" className="btn pri" onClick={() => save(false)} disabled={saving}>{saving ? "Saving…" : "Save order"}</button>
+            </div>
+          </div>
+
+          {error && (
+            <div className="notice error" role="alert">
+              {error}
+              {dupes.length > 0 && (
+                <>
+                  <ul style={{ margin: "6px 0" }}>
+                    {dupes.map((d) => <li key={d.id}>{d.date} · {d.ref}{d.name ? ` · ${d.name}` : ""}</li>)}
+                  </ul>
+                  <button type="button" className="btn small" onClick={() => save(true)} disabled={saving}>Yes, save as a new order</button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -12,6 +12,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
   const items: NavItem[] = [
     { href: base, label: money ? "Profit" : "Home", icon: "home" },
     ...(CAN_WRITE.includes(role) ? [{ href: `${base}/import`, label: "Upload files", icon: "upload" }] : []),
+    ...(CAN_WRITE.includes(role) ? [{ href: `${base}/orders/new`, label: "Encode an order", icon: "encode", section: "Sell" }] : []),
     { href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell" },
     { href: `${base}/products`, label: "Products", icon: "products", section: "Sell" },
     { href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" },
