@@ -2,7 +2,7 @@
 
 ## About me
 I'm new to coding and to AI. I build by describing what I want. I may not read long replies, so:
-- Use plain English. The first time you use a technical word, explain it in one short sentence.
+- Use short, plain English-Tagalog (Taglish) in chat. Docs, code and comments stay in English. The first time you use a technical word, explain it in one short sentence.
 - Keep replies short. End every reply with three lines:
   **What I did:** ...
   **Why:** ...
@@ -14,6 +14,7 @@ I'm new to coding and to AI. I build by describing what I want. I may not read l
 - Keep secrets in a .env file and read them from environment variables in code. Make sure .env is in .gitignore BEFORE creating .env.
 - Keep a .env.example with the variable names and empty values.
 - Never ask me to paste a secret into chat. Tell me which line to fill in .env and I'll do it myself.
+- If I paste a secret into chat anyway, warn me and tell me to revoke and replace it.
 - Before every commit, check the staged changes for anything that looks like a secret. If you find one, stop and tell me.
 - If a secret was ever committed or pushed: stop, tell me plainly, and tell me to revoke and replace that key with the provider right away. Deleting it from the file is not enough, because git history keeps it.
 
@@ -79,4 +80,5 @@ Your memory of this session (context) is limited. When it fills up, details get 
   2. Put no secrets in HANDOFF.md.
   3. Tell me: "Time for a fresh session. Type /clear, then send: Read HANDOFF.md and continue."
 - At the start of every session, if HANDOFF.md exists, read it first and tell me in two lines where we left off.
+- Also give the handoff as a short summary in chat (goal, done, in progress, decisions, next step, no secrets) so I can paste it into a new chat.
 - Work on one task per session where possible.
