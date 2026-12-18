@@ -79,7 +79,8 @@ jobs:
         run: |
           npm ci
           npm run build
-          npx next start -p 3000 > next.log 2>&1 &
+          node e2e/fake-anthropic.mjs > fake-ai.log 2>&1 &
+          ANTHROPIC_API_KEY=sk-test-fake ANTHROPIC_BASE_URL=http://127.0.0.1:4555 npx next start -p 3000 > next.log 2>&1 &
           for i in $(seq 1 30); do curl -sf localhost:3000 -o /dev/null && break; sleep 1; done
       - name: Install Playwright
         working-directory: web
@@ -90,6 +91,12 @@ jobs:
       - name: Run the Phase 2 flow (uploads and profit)
         working-directory: web
         run: E2E_SHOTS=e2e-shots node e2e/phase2.cjs
+      - name: Run the Encode an order flow (AI against a fake server)
+        working-directory: web
+        run: E2E_SHOTS=e2e-shots node e2e/encode.cjs
+      - name: Run the Phase 3 flow (AI feed, AI settings, finance and creative roles)
+        working-directory: web
+        run: E2E_SHOTS=e2e-shots node e2e/phase3.cjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -97,3 +104,4 @@ jobs:
           path: |
             web/e2e-shots
             web/next.log
+            web/fake-ai.log

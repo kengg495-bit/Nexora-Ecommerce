@@ -1,0 +1,90 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod";
+import type { ProductOption } from "@/lib/encode";
+import type { Usage } from "@/lib/ai/runner";
+
+// Reads one order out of a pasted chat and/or screenshots (chat, GCash or bank receipt).
+// The AI only fills in a draft. A person checks it and presses Save; nothing is saved here.
+
+/** True when the server has an Anthropic API key (set ANTHROPIC_API_KEY in Vercel). */
+export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
+
+const MODEL = process.env.VERITY_AI_MODEL || "claude-opus-5-5";
+
+const OrderSchema = z.object({
+  channel: z.enum(["facebook", "instagram", "tiktok", "shopee", "lazada", "website", "other"]),
+  payment: z.enum(["cod", "prepaid", "cop", "credit_terms", "other"]),
+  customer_name: z.string(),
+  customer_phone: z.string(),
+  address: z.string(),
+  city: z.string(),
+  province: z.string(),
+  items: z.array(
+    z.object({
+      product: z.string(),
+      product_id: z.string(),
+      qty: z.number().int(),
+      unit_price_pesos: z.number().nullable(),
+    }),
+  ),
+  shipping_fee_pesos: z.number().nullable(),
+  discount_pesos: z.number().nullable(),
+  paid_amount_pesos: z.number().nullable(),
+  payment_reference: z.string(),
+  notes: z.string(),
+  warnings: z.array(z.string()),
+});
+export type ReadOrderResult = z.infer<typeof OrderSchema>;
+
+const SYSTEM = `You read orders for a Filipino online seller. The input is a customer chat (English, Tagalog or Taglish) and/or screenshots: chat screenshots, GCash, Maya or bank transfer receipts.
+Return the ONE order being placed. Rules:
+- Only use what is written or shown. Never guess a name, phone, address or price. Leave a field "" (or null for amounts) when it is not there.
+- items: one entry per product. Match each to the seller's product list below when it clearly refers to one; then copy its id into product_id and its name into product, and use the list price unless the chat states another price. Otherwise product_id is "" and product is the name as written.
+- qty: number of pieces ("2pcs", "dalawa" = 2). Default 1 when an item is ordered without a number.
+- Amounts are in pesos as plain numbers (₱1,299.50 -> 1299.5).
+- payment: "prepaid" when a transfer receipt is shown or the buyer says they already paid; "cod" when they ask for COD or nothing about payment is said; "cop" for pick up and pay.
+- paid_amount_pesos and payment_reference: from a receipt (amount and reference number), else null and "".
+- customer_phone: Philippine mobile as written. address: house/street/barangay; city and province separately when given.
+- channel: guess from the look of the screenshot or the text (Messenger = facebook); "other" if unclear.
+- warnings: short notes in English for the staff member, e.g. "Address has no barangay", "Receipt amount ₱1,000 does not match order total ₱1,149", "Two different phone numbers in the chat".
+- notes: delivery instructions from the buyer (e.g. "call before delivery"), else "".`;
+
+export type ReadImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
+
+export async function readOrder(text: string, images: ReadImage[], products: ProductOption[]): Promise<{ result: ReadOrderResult; usage: Usage }> {
+  const client = new Anthropic();
+  const list = products
+    .slice(0, 300)
+    .map((p) => `- id=${p.id} | ${p.name}${p.sku ? ` | SKU ${p.sku}` : ""} | ₱${(p.price / 100).toFixed(2)}`)
+    .join("\n");
+
+  const content: Anthropic.Beta.BetaContentBlockParam[] = images.map((img) => ({
+    type: "image" as const,
+    source: { type: "base64" as const, media_type: img.media_type, data: img.data },
+  }));
+  content.push({
+    type: "text",
+    text: `Seller's product list:\n${list || "(empty)"}\n\nPasted chat:\n${text.trim() || "(none; read the screenshots)"}`,
+  });
+
+  const response = await client.beta.messages.parse({
+    model: MODEL,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: betaZodOutputFormat(OrderSchema) },
+    system: SYSTEM,
+    messages: [{ role: "user", content }],
+  });
+
+  const usage = {
+    model: response.model,
+    input_tokens: response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0) + (response.usage.cache_creation_input_tokens ?? 0),
+    output_tokens: response.usage.output_tokens,
+  };
+  if (response.stop_reason === "refusal") throw new Error("The AI could not read this. Please type the order in.");
+  if (!response.parsed_output) throw new Error("The AI reply was incomplete. Please try again or type the order in.");
+  return { result: response.parsed_output, usage };
+}

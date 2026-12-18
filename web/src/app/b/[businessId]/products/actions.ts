@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
-import { requireMembership } from "@/lib/auth";
+import { requireMembership, SETS_COSTS } from "@/lib/auth";
 import { pesoInputToCentavos } from "@/lib/money";
 
 export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (role !== "owner" && role !== "admin") return { error: "Only the owner or an admin can change prices and costs." };
+  if (!SETS_COSTS.includes(role)) return { error: "Only the owner, an admin or finance can change prices and costs." };
   let price: number, cost: number;
   try {
     price = pesoInputToCentavos(formData.get("price"));

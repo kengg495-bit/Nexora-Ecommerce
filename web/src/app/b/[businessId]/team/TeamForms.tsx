@@ -4,9 +4,19 @@ import { useActionState, useState } from "react";
 import { cancelInvite, changeRole, createInvite, removeMember } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
-import { ROLE_LABEL, type Role } from "@/lib/roles";
+import { JOB_LABEL, ROLE_LABEL, type Job, type Role } from "@/lib/roles";
 
-const INVITE_ROLES: Role[] = ["staff", "admin", "viewer", "partner"];
+// One list for role and job: staff come in two jobs.
+const INVITE_CHOICES: { value: string; label: string }[] = [
+  { value: "staff:encoder", label: `Staff · ${JOB_LABEL.encoder}` },
+  { value: "staff:creative", label: `Staff · ${JOB_LABEL.creative}` },
+  { value: "staff", label: "Staff · No job yet" },
+  { value: "finance", label: ROLE_LABEL.finance },
+  { value: "admin", label: ROLE_LABEL.admin },
+  { value: "viewer", label: ROLE_LABEL.viewer },
+  { value: "partner", label: ROLE_LABEL.partner },
+];
+export const roleValue = (role: Role, job: Job | null) => (role === "staff" && job ? `staff:${job}` : role);
 
 export function InviteForm({ businessId }: { businessId: string }) {
   const [state, action] = useActionState(createInvite, undefined);
@@ -22,9 +32,9 @@ export function InviteForm({ businessId }: { businessId: string }) {
         </div>
         <div style={{ flex: "1 1 160px" }}>
           <label htmlFor="invite-role">Role</label>
-          <select id="invite-role" name="role" defaultValue="staff">
-            {INVITE_ROLES.map((r) => (
-              <option key={r} value={r}>{ROLE_LABEL[r]}</option>
+          <select id="invite-role" name="role" defaultValue="staff:encoder">
+            {INVITE_CHOICES.map((r) => (
+              <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
         </div>
@@ -64,7 +74,7 @@ export function CancelInviteButton({ businessId, inviteId }: { businessId: strin
   );
 }
 
-export function MemberControls({ businessId, userId, role, isSelf }: { businessId: string; userId: string; role: Role; isSelf: boolean }) {
+export function MemberControls({ businessId, userId, role, job, isSelf }: { businessId: string; userId: string; role: Role; job: Job | null; isSelf: boolean }) {
   const [roleState, roleAction] = useActionState(changeRole, undefined);
   const [removeState, removeAction] = useActionState(removeMember, undefined);
   const error = roleState?.error ?? removeState?.error;
@@ -74,9 +84,9 @@ export function MemberControls({ businessId, userId, role, isSelf }: { businessI
         <form action={roleAction} className="row">
           <input type="hidden" name="business_id" value={businessId} />
           <input type="hidden" name="user_id" value={userId} />
-          <select name="role" defaultValue={role} aria-label="Role" style={{ width: "auto", padding: "6px 8px" }}>
-            {(["owner", ...INVITE_ROLES] as Role[]).map((r) => (
-              <option key={r} value={r}>{ROLE_LABEL[r]}</option>
+          <select name="role" defaultValue={roleValue(role, job)} aria-label="Role" style={{ width: "auto", padding: "6px 8px" }}>
+            {[{ value: "owner", label: ROLE_LABEL.owner }, ...INVITE_CHOICES].map((r) => (
+              <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
           <SubmitButton className="btn small" pendingText="…">Save</SubmitButton>

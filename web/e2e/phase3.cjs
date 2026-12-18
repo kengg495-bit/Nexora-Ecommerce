@@ -1,0 +1,104 @@
+// End-to-end check of Phase 3: AI feed (a new product asks for its cost), AI settings, and the
+// Finance role and Creative job. Run after phase2.cjs and encode.cjs on the same backend.
+const { chromium } = require("playwright");
+
+const U = process.env.E2E_URL ?? "http://localhost:3000";
+const S = process.env.E2E_SHOTS ? process.env.E2E_SHOTS.replace(/\/?$/, "/") : null;
+const errors = [];
+const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓", m); };
+const shot = (p, name) => (S ? p.screenshot({ path: S + name, fullPage: true }) : null);
+
+async function ctx(browser) {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await c.newPage();
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  p.on("pageerror", (e) => errors.push(String(e)));
+  return p;
+}
+async function join(browser, link, name, email) {
+  const p = await ctx(browser);
+  await p.goto(link); await p.waitForURL("**/login?next=**");
+  await p.click("a:has-text('Create an account')");
+  await p.fill("#full_name", name); await p.fill("#email", email); await p.fill("#password", "demo12345");
+  await p.check("input[name=agree]"); await p.click("button:has-text('Create account')");
+  await p.waitForURL("**/invite/**");
+  await p.click("button:has-text('Accept and join')"); await p.waitForURL(/\/b\/[0-9a-f-]{36}$/);
+  return p;
+}
+const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
+
+(async () => {
+  const browser = await chromium.launch();
+  const k = await ctx(browser);
+  await k.goto(U + "/login");
+  await k.fill("#email", "owner@sunskin.ph"); await k.fill("#password", "demo12345");
+  await k.click("button:has-text('Log in')");
+  await k.waitForURL(/\/b\/[0-9a-f-]{36}$/);
+  const base = new URL(k.url()).pathname;
+
+  // Encoding a brand-new product asks for its cost in the AI feed.
+  await k.goto(U + base + "/orders/new");
+  await k.fill("#e-name", "Ana Reyes"); await k.fill("#e-phone", "0918 555 1234"); await k.fill("#e-address", "5 Luna St");
+  await k.fill("[aria-label='Item 1']", "Aloe Calm Gel"); await k.fill("[aria-label='Price 1']", "180");
+  await k.click("button:has-text('Save order')"); await k.waitForSelector("text=Saved order");
+  ok((await k.textContent("text=New product: Aloe Calm Gel").catch(() => "")) !== null, "form said the product is new");
+  await k.goto(U + base + "/ai");
+  ok((await k.textContent("a.nl[href$='/ai'] .navcount")).trim() === "1", "sidebar shows 1 item waiting");
+  ok((await k.textContent("main")).includes("Add the cost of Aloe Calm Gel"), "AI feed asks for the cost");
+  ok((await k.textContent("main")).includes("Needs your OK"), "status: Needs your OK");
+  await shot(k, "p3-ai-feed.png");
+  await k.fill("[aria-label='Cost per piece']", "45"); await k.click("button:has-text('Save cost')");
+  await k.waitForSelector("text=Nothing is waiting for you");
+  await k.goto(U + base + "/ai?view=all");
+  ok((await k.textContent("main")).includes("Approved"), "saving the cost closed the request");
+
+  // AI settings: usage is counted; switching the Order Encoder off disables the AI button.
+  await k.click("a:has-text('What the AI may do')"); await k.waitForURL("**/ai/settings");
+  ok(/[1-9]\d* of 300 AI tasks/.test(await k.textContent("main")), "AI use this month counted");
+  ok((await k.textContent("main")).includes("Coming soon"), "future helpers listed as coming soon");
+  await shot(k, "p3-ai-settings.png");
+  const row = k.locator("tr", { hasText: "Order Encoder" });
+  await row.locator("select").selectOption("off"); await row.locator("button:has-text('Save')").click();
+  await row.locator(".good").waitFor();
+  await k.goto(U + base + "/orders/new");
+  ok(await k.isDisabled("button:has-text('Fill in with AI')"), "AI button off when the helper is off");
+  await k.goto(U + base + "/ai/settings");
+  await k.locator("tr", { hasText: "Order Encoder" }).locator("select").selectOption("ask");
+  await k.locator("tr", { hasText: "Order Encoder" }).locator("button:has-text('Save')").click();
+  await k.locator("tr", { hasText: "Order Encoder" }).locator(".good").waitFor();
+  await k.uncheck("input[value=threats]"); await k.click("section.apricot button:has-text('Save')");
+  await k.waitForSelector("section.apricot .notice.ok");
+  ok(true, "hand-off topics saved");
+
+  // Invite Finance and a Creative.
+  async function invite(email, choice) {
+    await k.goto(U + base + "/team");
+    await k.fill("#invite-email", email); await k.selectOption("#invite-role", choice);
+    await k.click("button:has-text('Create invite link')");
+    await k.waitForSelector("input[aria-label='Invite link']");
+    return k.inputValue("input[aria-label='Invite link']");
+  }
+  const fLink = await invite("dina@sunskin.ph", "finance");
+  const cLink = await invite("carlo@sunskin.ph", "staff:creative");
+
+  const f = await join(browser, fLink, "Dina Cruz", "dina@sunskin.ph");
+  ok((await f.textContent(".bizname")).includes("Finance"), "Dina joined as Finance");
+  const fn = await navText(f);
+  ok(fn.includes("Profit") && fn.includes("Ads and expenses") && fn.includes("AI feed"), "finance sees money pages and the AI feed");
+  ok(!fn.includes("What the AI may do") && !fn.includes("Activity log"), "finance cannot change AI rules or read the activity log");
+  await f.goto(U + base + "/products");
+  ok(await f.isVisible("[aria-label='Cost per piece']"), "finance can set product costs");
+
+  const c = await join(browser, cLink, "Carlo Diaz", "carlo@sunskin.ph");
+  ok((await c.textContent(".bizname")).includes("Creative"), "Carlo joined as Staff · Creative");
+  const cn = await navText(c);
+  ok(cn.includes("Products") && !cn.includes("Orders") && !cn.includes("Encode an order") && !cn.includes("Profit"), "creative sees products, not orders or money");
+  await shot(c, "p3-creative.png");
+
+  await k.goto(U + base + "/team");
+  ok((await k.locator("tr", { hasText: "carlo@sunskin.ph" }).textContent()).includes("Creative"), "team list shows the job");
+  await shot(k, "p3-team.png");
+
+  ok(errors.length === 0, "no browser errors" + (errors.length ? ": " + errors.join(" | ") : ""));
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

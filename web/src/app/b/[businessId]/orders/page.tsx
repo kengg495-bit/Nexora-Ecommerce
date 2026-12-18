@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireMembership, SEES_MONEY } from "@/lib/auth";
+import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
 import { STATUS_LABEL, type OrderStatus } from "@/lib/imports.ts";
 import { formatPeso } from "@/lib/money";
 
@@ -56,7 +56,10 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
     <div className="stack">
       <div className="row between">
         <h1 style={{ margin: 0 }}>Orders</h1>
-        <span className="muted small">{(count ?? 0).toLocaleString()} orders</span>
+        <div className="row">
+          <span className="muted small">{(count ?? 0).toLocaleString()} orders</span>
+          {CAN_WRITE.includes(role) && <Link className="btn small pri" href={`/b/${business.id}/orders/new`}>+ Encode an order</Link>}
+        </div>
       </div>
       <div className="row between">
         <nav className="row" aria-label="Filter by status">

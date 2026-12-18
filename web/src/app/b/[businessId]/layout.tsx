@@ -2,25 +2,35 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { SideNav, type NavItem } from "@/components/SideNav";
 import { signOut } from "@/app/(auth)/actions";
-import { CAN_WRITE, requireMembership, ROLE_LABEL, SEES_MONEY } from "@/lib/auth";
+import { CAN_WRITE, JOB_LABEL, MANAGES, requireMembership, ROLE_LABEL, SEES_MONEY } from "@/lib/auth";
 
 export default async function BusinessLayout({ children, params }: LayoutProps<"/b/[businessId]">) {
   const { businessId } = await params;
-  const { user, role, business, list } = await requireMembership(businessId);
+  const { supabase, user, role, job, business, list } = await requireMembership(businessId);
   const base = `/b/${business.id}`;
   const money = SEES_MONEY.includes(role);
+  const manager = MANAGES.includes(role);
+  const creative = role === "staff" && job === "creative";
+  const writes = CAN_WRITE.includes(role);
+  const { count: waiting } = await supabase
+    .from("ai_actions")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", business.id)
+    .eq("status", "needs_ok");
+
   const items: NavItem[] = [
     { href: base, label: money ? "Profit" : "Home", icon: "home" },
-    ...(CAN_WRITE.includes(role) ? [{ href: `${base}/import`, label: "Upload files", icon: "upload" }] : []),
-    { href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell" },
+    ...(writes && !creative ? [{ href: `${base}/import`, label: "Upload files", icon: "upload" }] : []),
+    ...(writes && !creative ? [{ href: `${base}/orders/new`, label: "Encode an order", icon: "encode", section: "Sell" }] : []),
+    ...(!creative ? [{ href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell" }] : []),
     { href: `${base}/products`, label: "Products", icon: "products", section: "Sell" },
-    { href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" },
+    ...(!creative ? [{ href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" }] : []),
+    { href: `${base}/ai`, label: "AI feed", icon: "ai", section: "AI helpers", count: waiting ?? 0 },
+    ...(manager ? [{ href: `${base}/ai/settings`, label: "What the AI may do", icon: "settings", section: "AI helpers" }] : []),
     { href: `${base}/team`, label: "Team", icon: "team", section: "Business" },
     { href: `${base}/settings`, label: "Settings", icon: "settings", section: "Business" },
+    ...(manager ? [{ href: `${base}/activity`, label: "Activity log", icon: "activity", section: "Business" }] : []),
   ];
-  if (role === "owner" || role === "admin") {
-    items.push({ href: `${base}/activity`, label: "Activity log", icon: "activity", section: "Business" });
-  }
 
   return (
     <div className="shell">
@@ -28,7 +38,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
         <Logo href="/businesses" />
         <div className="bizname">
           {business.name}
-          <div className="small muted" style={{ fontWeight: 400 }}>{ROLE_LABEL[role]}</div>
+          <div className="small muted" style={{ fontWeight: 400 }}>{ROLE_LABEL[role]}{job && role === "staff" ? ` · ${JOB_LABEL[job]}` : ""}</div>
         </div>
         <SideNav items={items} />
         <div className="side-foot">

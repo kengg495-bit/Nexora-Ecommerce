@@ -44,7 +44,7 @@ export async function runImport(input: {
   const { supabase, role } = await requireMembership(input.businessId);
   if (!KINDS[input.kind]) return { ok: false, error: "Unknown file type." };
   if (role === "viewer" || role === "partner") return { ok: false, error: "Your role can read reports but not upload files." };
-  if (input.kind === "ad_spend" && role === "staff") return { ok: false, error: "Only the owner or an admin can upload ad spend." };
+  if (input.kind === "ad_spend" && role !== "owner" && role !== "admin") return { ok: false, error: "Only the owner or an admin can upload ad spend." };
   if (!Array.isArray(input.rows) || input.rows.length === 0) return { ok: false, error: "The file has no rows." };
   if (input.rows.length > MAX_ROWS) return { ok: false, error: `Up to ${MAX_ROWS.toLocaleString()} rows per upload. Split the file.` };
   for (const f of KINDS[input.kind].fields) {

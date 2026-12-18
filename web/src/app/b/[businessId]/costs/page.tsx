@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AdSpendForm, DeleteCostButton, ExpenseForm } from "./CostForms";
-import { requireMembership, SEES_MONEY } from "@/lib/auth";
+import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
 import { formatPeso } from "@/lib/money";
 import { resolveRange } from "@/lib/period";
 
@@ -10,7 +10,7 @@ export default async function CostsPage({ params }: PageProps<"/b/[businessId]/c
   const { businessId } = await params;
   const { supabase, role, business } = await requireMembership(businessId);
   const money = SEES_MONEY.includes(role);
-  const canAdd = role === "owner" || role === "admin" || role === "staff";
+  const canAdd = CAN_WRITE.includes(role);
   const canManage = role === "owner" || role === "admin";
   const today = resolveRange("7d").to;
 
