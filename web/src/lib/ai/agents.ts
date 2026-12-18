@@ -1,0 +1,72 @@
+// The AI team, as shown in the mockup. Plain data, safe in client components.
+// "modes" lists what the owner may choose on the "What the AI may do" page:
+//   ask  = the AI prepares, a person confirms (default)
+//   auto = the AI does it and tells you, with Undo
+//   off  = the helper is switched off
+import type { Role } from "@/lib/roles";
+
+export type AgentMode = "ask" | "auto" | "off";
+export type Agent = {
+  key: string;
+  name: string;
+  job: string;
+  color: string;
+  icon: string; // NavIcon name
+  forWho: string;
+  modes: AgentMode[];
+  phase: number; // the roadmap phase that switches it on; <= LIVE_PHASE means it works today
+  askLabel?: string;
+};
+
+export const LIVE_PHASE = 3;
+
+export const AGENTS: Agent[] = [
+  { key: "order_encoder", name: "Order Encoder", job: "Turns a chat or screenshot into an order", color: "#433cdf", icon: "encode",
+    forWho: "Encoders", modes: ["ask", "off"], phase: 3, askLabel: "Fills the form; a person saves" },
+  { key: "cod_risk", name: "COD Risk Check", job: "Flags buyers likely to refuse a COD parcel", color: "#945307", icon: "orders",
+    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], phase: 4 },
+  { key: "daily_brief", name: "Daily Brief", job: "Yesterday's sales, profit and problems at 8 AM", color: "#087532", icon: "home",
+    forWho: "Owner, Finance", modes: ["auto", "off"], phase: 5 },
+  { key: "ask_verity", name: "Ask Verity", job: "Answers questions about your numbers", color: "#2365a7", icon: "activity",
+    forWho: "Everyone, by role", modes: ["auto", "off"], phase: 5 },
+  { key: "fee_watcher", name: "Fee Watcher", job: "Spots fee changes and products that stopped making money", color: "#b72543", icon: "costs",
+    forWho: "Owner, Finance", modes: ["ask", "off"], phase: 5 },
+  { key: "money_recovery", name: "Money Recovery", job: "Finds missing remittances and drafts the claim", color: "#087532", icon: "costs",
+    forWho: "Finance", modes: ["ask", "off"], phase: 5 },
+  { key: "chat_responder", name: "Chat Responder", job: "Answers buyers in Taglish and takes orders", color: "#433cdf", icon: "team",
+    forWho: "Responders", modes: ["ask", "auto", "off"], phase: 6 },
+  { key: "content_helper", name: "Content Helper", job: "Captions, clips and product photos for creatives", color: "#7c3aed", icon: "products",
+    forWho: "Creatives", modes: ["ask", "off"], phase: 7 },
+  { key: "ads_analyst", name: "Ads Analyst", job: "Finds ads that lose money after RTS and fees", color: "#b72543", icon: "costs",
+    forWho: "Owner", modes: ["ask", "off"], phase: 9 },
+  { key: "restock", name: "Restock Forecast", job: "Predicts stockouts before sale days", color: "#2365a7", icon: "products",
+    forWho: "Admin", modes: ["ask", "off"], phase: 10 },
+  { key: "trend_radar", name: "Trend Radar", job: "What to sell next, with profit and saturation", color: "#945307", icon: "activity",
+    forWho: "Owner, Creatives", modes: ["auto", "off"], phase: 10 },
+];
+
+export const agentByKey = (key: string) => AGENTS.find((a) => a.key === key);
+
+export const MODE_LABEL: Record<AgentMode, string> = {
+  ask: "Ask me first",
+  auto: "Do it and tell me",
+  off: "Off",
+};
+
+/** Topics the AI always hands to a person. */
+export const HANDOFF_TOPICS = [
+  { key: "refunds", label: "Refunds and returns" },
+  { key: "complaints", label: "Complaints and angry buyers" },
+  { key: "legal", label: "Legal, DTI or police matters" },
+  { key: "threats", label: "Threats or harassment" },
+  { key: "discounts", label: "Discounts above the shop's usual" },
+  { key: "bulk", label: "Bulk or reseller orders" },
+] as const;
+
+/** AI calls included per month, by plan. The trial gets enough to try every live helper. */
+export const AI_MONTHLY_RUNS: Record<string, number> = { trial: 300, starter: 500, growth: 2000, pro: 8000, enterprise: 20000 };
+export const aiMonthlyRuns = (plan: string) => AI_MONTHLY_RUNS[plan] ?? AI_MONTHLY_RUNS.trial;
+
+/** Who may decide an AI item. */
+export const decides = (role: Role, audience: "team" | "money") =>
+  role === "owner" || role === "admin" || (audience === "money" && role === "finance");

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AddProductForm, ProductCostForm } from "./ProductForms";
-import { requireMembership, SEES_MONEY } from "@/lib/auth";
+import { requireMembership, SEES_MONEY, SETS_COSTS } from "@/lib/auth";
 import { formatBps, formatPeso } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Products" };
@@ -11,7 +11,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
   const { businessId } = await params;
   const { supabase, role, business } = await requireMembership(businessId);
   const money = SEES_MONEY.includes(role);
-  const canEdit = role === "owner" || role === "admin";
+  const canEdit = SETS_COSTS.includes(role);
 
   if (!money) {
     const { data } = await supabase

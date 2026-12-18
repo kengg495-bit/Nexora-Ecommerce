@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { revalidatePath } from "next/cache";
 import { requireMembership, CAN_WRITE } from "@/lib/auth";
 import { aiEnabled, readOrder, type ReadImage } from "@/lib/ai/readOrder";
+import { AgentBlocked, runAgent } from "@/lib/ai/runner";
 import { makeRef, matchProduct, normalizePhone, todayManila, type Draft, type ProductOption } from "@/lib/encode";
 import { centavosToInput, parseMoney } from "@/lib/money";
 
@@ -29,7 +30,7 @@ export type ReadResult =
 
 /** Lets the AI fill in the form from a chat and/or screenshots. Saves nothing. */
 export async function readOrderAction(businessId: string, text: string, images: ReadImage[]): Promise<ReadResult> {
-  const { supabase, role } = await requireMembership(businessId);
+  const { supabase, role, business } = await requireMembership(businessId);
   if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can only read orders." };
   if (!aiEnabled()) return { ok: false, error: "The AI reader is not switched on yet. Type the order in below." };
   const t = String(text ?? "").slice(0, MAX_TEXT);
@@ -44,8 +45,9 @@ export async function readOrderAction(businessId: string, text: string, images: 
   const products = await loadProducts(supabase, businessId);
   let r;
   try {
-    r = await readOrder(t, imgs, products);
+    r = await runAgent({ supabase, businessId, plan: business.plan, agent: "order_encoder" }, () => readOrder(t, imgs, products));
   } catch (e) {
+    if (e instanceof AgentBlocked) return { ok: false, error: e.message };
     if (e instanceof Anthropic.RateLimitError) return { ok: false, error: "The AI is busy. Wait a minute and try again." };
     if (e instanceof Anthropic.APIError) return { ok: false, error: "The AI reader is not available right now. Type the order in below." };
     return { ok: false, error: e instanceof Error ? e.message : "Could not read this order." };
@@ -138,7 +140,7 @@ export async function saveEncodedOrder(businessId: string, draft: Draft, confirm
   }
 
   const ref = makeRef();
-  const { error } = await supabase.rpc("encode_order", {
+  const { error } = await supabase.rpc("encode_order_with_followups", {
     p_business_id: businessId,
     p_order: {
       ref,

@@ -106,7 +106,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
 
   const itemsTotal = draft.items.reduce((s, i) => s + money(i.price) * (Number(i.qty) || 0), 0);
   const total = Math.max(0, itemsTotal - money(draft.discount) + money(draft.shipping_fee));
-  const unknown = draft.items.filter((i) => i.product.trim() && !i.product_id && !matchProduct(i.product, products));
+  const unknown = draft.items.filter((i) => i.product.trim() && !i.product_id);
 
   return (
     <div className="stack">
@@ -207,6 +207,18 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
             </table>
           </div>
           <div><button type="button" className="btn small" onClick={() => setDraft((d) => ({ ...d, items: [...d.items, emptyItem()] }))}>+ Add item</button></div>
+          {draft.items.map((it, n) => {
+            if (!it.product.trim() || it.product_id) return null;
+            const guess = matchProduct(it.product, products);
+            return guess ? (
+              <p key={n} className="notice warn row" style={{ margin: "8px 0 0" }}>
+                <span>Did you mean <b>{guess.name}</b> for “{it.product}”?</span>
+                <button type="button" className="btn small" onClick={() => setItem(n, { product: guess.name, product_id: guess.id, price: it.price || centavosToInput(guess.price) })}>
+                  Use {guess.name}
+                </button>
+              </p>
+            ) : null;
+          })}
           {unknown.length > 0 && <p className="small muted">New product: {unknown.map((u) => u.product).join(", ")}. It will be added to Products (the owner adds the cost).</p>}
 
           <div className="grid">

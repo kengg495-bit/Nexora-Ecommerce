@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMembership, CAN_WRITE } from "@/lib/auth";
 import { aiEnabled } from "@/lib/ai/readOrder";
+import { agentMode } from "@/lib/ai/runner";
 import type { ProductOption } from "@/lib/encode";
 import { EncodeOrder } from "./EncodeOrder";
 
@@ -31,7 +32,7 @@ export default async function EncodeOrderPage({ params }: PageProps<"/b/[busines
         </div>
         <Link className="btn small" href={`/b/${business.id}/orders`}>← Orders</Link>
       </div>
-      <EncodeOrder businessId={business.id} products={products} aiOn={aiEnabled()} />
+      <EncodeOrder businessId={business.id} products={products} aiOn={aiEnabled() && (await agentMode(supabase, business.id, "order_encoder")) !== "off"} />
     </div>
   );
 }

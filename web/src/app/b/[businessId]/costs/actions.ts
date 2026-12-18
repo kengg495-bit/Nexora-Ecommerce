@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
-import { requireMembership } from "@/lib/auth";
+import { requireMembership, SETS_COSTS } from "@/lib/auth";
 import { parseDate } from "@/lib/imports.ts";
 import { pesoInputToCentavos } from "@/lib/money";
 
@@ -46,7 +46,7 @@ export async function addExpense(_prev: FormState, formData: FormData): Promise<
 export async function addAdSpend(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (role !== "owner" && role !== "admin") return { error: "Only the owner or an admin can add ad spend." };
+  if (!SETS_COSTS.includes(role)) return { error: "Only the owner, an admin or finance can add ad spend." };
   const v = amountAndDate(formData);
   if ("error" in v) return v;
   const platform = String(formData.get("platform"));

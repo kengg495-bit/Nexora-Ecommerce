@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavIcon } from "./NavIcon";
 
-export type NavItem = { href: string; label: string; icon: string; section?: string };
+export type NavItem = { href: string; label: string; icon: string; section?: string; count?: number };
 
 export function SideNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
@@ -18,6 +18,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
             <Link href={i.href} className="nl" aria-current={path === i.href ? "page" : undefined}>
               <NavIcon name={i.icon} />
               {i.label}
+              {i.count ? <span className="navcount" aria-label={`${i.count} waiting`}>{i.count}</span> : null}
             </Link>
           </div>
         );

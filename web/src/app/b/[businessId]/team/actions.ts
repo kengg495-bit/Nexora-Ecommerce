@@ -2,10 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
-import { requireMembership, type Role } from "@/lib/auth";
+import { requireMembership, type Job, type Role } from "@/lib/auth";
 import { siteOrigin } from "@/lib/site";
 
-const INVITABLE: Role[] = ["admin", "staff", "viewer", "partner"];
+const INVITABLE: Role[] = ["admin", "finance", "staff", "viewer", "partner"];
+
+/** "staff:encoder" -> role staff, job encoder; "finance" -> role finance, no job. */
+function readRole(value: FormDataEntryValue | null): { role: Role; job: Job | null } {
+  const [role, job] = String(value ?? "").split(":");
+  return { role: role as Role, job: role === "staff" && (job === "encoder" || job === "creative") ? job : null };
+}
 
 export type InviteState = { error?: string; message?: string; link?: string } | undefined;
 
@@ -19,13 +25,13 @@ export async function createInvite(_prev: InviteState, formData: FormData): Prom
   const businessId = String(formData.get("business_id"));
   const { supabase } = await ownerOnly(businessId);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const role = String(formData.get("role")) as Role;
+  const { role, job } = readRole(formData.get("role"));
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email." };
   if (!INVITABLE.includes(role)) return { error: "Pick a role." };
 
   const { data, error } = await supabase
     .from("business_invites")
-    .insert({ business_id: businessId, email, role })
+    .insert({ business_id: businessId, email, role, job })
     .select("token")
     .single();
   if (error) {
@@ -61,11 +67,11 @@ function ownerRuleMessage(message: string) {
 export async function changeRole(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase } = await ownerOnly(businessId);
-  const role = String(formData.get("role")) as Role;
+  const { role, job } = readRole(formData.get("role"));
   if (![...INVITABLE, "owner"].includes(role)) return { error: "Pick a role." };
   const { error } = await supabase
     .from("business_members")
-    .update({ role })
+    .update({ role, job })
     .eq("business_id", businessId)
     .eq("user_id", String(formData.get("user_id")));
   if (error) return { error: ownerRuleMessage(error.message) };

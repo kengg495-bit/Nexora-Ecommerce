@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { CancelInviteButton, InviteForm, MemberControls } from "./TeamForms";
-import { requireMembership, ROLE_HELP, ROLE_LABEL, type Role } from "@/lib/auth";
+import { JOB_HELP, JOB_LABEL, requireMembership, ROLE_HELP, ROLE_LABEL, type Job, type Role } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Team" };
 
-type Member = { user_id: string; full_name: string | null; email: string | null; avatar_url: string | null; role: Role; joined_at: string };
+type Member = { user_id: string; full_name: string | null; email: string | null; avatar_url: string | null; role: Role; job: Job | null; joined_at: string };
 
 export default async function TeamPage({ params }: PageProps<"/b/[businessId]/team">) {
   const { businessId } = await params;
@@ -16,7 +16,7 @@ export default async function TeamPage({ params }: PageProps<"/b/[businessId]/te
     ? (
         await supabase
           .from("business_invites")
-          .select("id, email, role, expires_at")
+          .select("id, email, role, job, expires_at")
           .eq("business_id", business.id)
           .is("accepted_at", null)
           .order("created_at", { ascending: false })
@@ -55,10 +55,11 @@ export default async function TeamPage({ params }: PageProps<"/b/[businessId]/te
                 </td>
                 <td>
                   <span className="pill brand" title={ROLE_HELP[m.role]}>{ROLE_LABEL[m.role]}</span>
+                  {m.job && <span className="pill" title={JOB_HELP[m.job]} style={{ marginLeft: 6 }}>{JOB_LABEL[m.job]}</span>}
                 </td>
                 {isOwner && (
                   <td>
-                    <MemberControls businessId={business.id} userId={m.user_id} role={m.role} isSelf={m.user_id === user.id} />
+                    <MemberControls businessId={business.id} userId={m.user_id} role={m.role} job={m.job} isSelf={m.user_id === user.id} />
                   </td>
                 )}
               </tr>
@@ -78,7 +79,7 @@ export default async function TeamPage({ params }: PageProps<"/b/[businessId]/te
                 return (
                   <tr key={i.id}>
                     <td>{i.email}</td>
-                    <td>{ROLE_LABEL[i.role as Role]}</td>
+                    <td>{ROLE_LABEL[i.role as Role]}{i.job ? ` · ${JOB_LABEL[i.job as Job]}` : ""}</td>
                     <td className={expired ? "bad small" : "small muted"}>
                       {expired ? "Expired" : new Date(i.expires_at).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}
                     </td>
@@ -97,6 +98,9 @@ export default async function TeamPage({ params }: PageProps<"/b/[businessId]/te
           <tbody>
             {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
               <tr key={r}><td style={{ width: 110 }}><b>{ROLE_LABEL[r]}</b></td><td className="muted">{ROLE_HELP[r]}</td></tr>
+            ))}
+            {(Object.keys(JOB_LABEL) as Job[]).map((j) => (
+              <tr key={j}><td><b>Staff · {JOB_LABEL[j]}</b></td><td className="muted">{JOB_HELP[j]}</td></tr>
             ))}
           </tbody>
         </table>

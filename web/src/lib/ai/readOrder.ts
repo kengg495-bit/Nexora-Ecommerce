@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { ProductOption } from "@/lib/encode";
+import type { Usage } from "@/lib/ai/runner";
 
 // Reads one order out of a pasted chat and/or screenshots (chat, GCash or bank receipt).
 // The AI only fills in a draft. A person checks it and presses Save; nothing is saved here.
@@ -52,7 +53,7 @@ Return the ONE order being placed. Rules:
 
 export type ReadImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
 
-export async function readOrder(text: string, images: ReadImage[], products: ProductOption[]): Promise<ReadOrderResult> {
+export async function readOrder(text: string, images: ReadImage[], products: ProductOption[]): Promise<{ result: ReadOrderResult; usage: Usage }> {
   const client = new Anthropic();
   const list = products
     .slice(0, 300)
@@ -78,7 +79,12 @@ export async function readOrder(text: string, images: ReadImage[], products: Pro
     messages: [{ role: "user", content }],
   });
 
+  const usage = {
+    model: response.model,
+    input_tokens: response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0) + (response.usage.cache_creation_input_tokens ?? 0),
+    output_tokens: response.usage.output_tokens,
+  };
   if (response.stop_reason === "refusal") throw new Error("The AI could not read this. Please type the order in.");
   if (!response.parsed_output) throw new Error("The AI reply was incomplete. Please try again or type the order in.");
-  return response.parsed_output;
+  return { result: response.parsed_output, usage };
 }

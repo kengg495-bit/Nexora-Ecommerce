@@ -42,7 +42,8 @@ const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓
   // Same buyer again, typed by hand: warned about a duplicate first.
   await p.fill("#e-name", "Lia Cruz"); await p.fill("#e-phone", "0917 123 4567");
   await p.fill("#e-address", "12 Mabini St"); await p.fill("[aria-label='Item 1']", "Kojic Soap");
-  await p.fill("[aria-label='Price 1']", "199");
+  await p.click("button:has-text('Use Kojic Soap 3-pack')");
+  ok((await p.inputValue("[aria-label='Item 1']")) === "Kojic Soap 3-pack", "typed name matched to the product list");
   await p.click("button:has-text('Save order')");
   await p.waitForSelector("text=already has an order this week");
   ok((await p.textContent(".notice.error")).includes(ref), "duplicate warning lists the earlier order");

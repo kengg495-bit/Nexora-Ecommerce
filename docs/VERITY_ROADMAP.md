@@ -16,7 +16,7 @@ The goal: **the live website does everything the mockup shows**, with real data 
 | 0 | Setup: Next.js on Vercel, Supabase, CI | Done |
 | 1 | Accounts, businesses, team invites, roles, activity log | Done |
 | 2 | CSV/XLSX upload, product costs, profit engine (Verified vs Estimated), owner dashboard | Done |
-| 3 | AI foundation and the first agent (Encode an order) | **In progress** |
+| 3 | AI foundation and the first agent (Encode an order) | **Built; goes live once Kenneth runs the SQL and adds the API key** |
 
 ---
 
@@ -97,12 +97,13 @@ Each phase ends with something sellers can use. Kenneth's tasks are listed so th
 ### Phase 3: AI foundation and Order Encoder (now)
 - [x] Encode an order page: paste a chat or add screenshots, AI fills the form, staff check and save; duplicate-buyer
       warning; works by hand when AI is off. Database function and checks done.
-- [ ] Finish its end-to-end test and ship it.
-- [ ] `ai_runs` (log and cost) and `ai_actions` (proposed actions) tables, with security per business.
-- [ ] Agent runner: one place that checks role, plan and budget, calls Claude with the agent's tools, and logs.
-- [ ] **Approvals** inbox and the AI feed cards (Needs your OK / Done by AI / Working… / For your info, "Why?", Undo).
-- [ ] **What the AI may do** settings page (per agent: Ask me first, Do it and tell me, Off; always-hand-off list).
-- [ ] Roles: add **Finance**; give Staff a job (**Encoder** or **Creative**); sidebar per role.
+- [x] End-to-end test (with a fake AI server, so CI needs no key or money).
+- [x] `ai_runs` (log and cost) and `ai_actions` (proposed actions) tables, with security per business.
+- [x] Agent runner: one place that checks the helper is on, checks the monthly allowance, calls Claude and logs tokens.
+- [x] **AI feed** with approvals: cards with Needs your OK / Done by AI / For your info, "Why?", Approve, Dismiss, Undo;
+      count in the sidebar. First real item: a product added while encoding asks for its cost.
+- [x] **What the AI may do**: per helper (Ask me first, Do it and tell me, Off), always-hand-off topics, AI use this month.
+- [x] Roles: **Finance** (sees money, sets costs, uploads); Staff jobs **Encoder** or **Creative**; sidebar per role and job.
 
 **Kenneth:** create the Anthropic API key in the Claude Console (console.anthropic.com → API keys), set a monthly spend
 limit there, and paste it only into Vercel → Settings → Environment Variables as `ANTHROPIC_API_KEY` (Secret), then
