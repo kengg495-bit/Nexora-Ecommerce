@@ -8,10 +8,16 @@ import type { Usage } from "@/lib/ai/runner";
 // Reads one order out of a pasted chat and/or screenshots (chat, GCash or bank receipt).
 // The AI only fills in a draft. A person checks it and presses Save; nothing is saved here.
 
-/** True when the server has an Anthropic API key (set ANTHROPIC_API_KEY in Vercel). */
-export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
+// Two providers:
+// - "anthropic" (default): Claude, paid per use. Needs ANTHROPIC_API_KEY.
+// - "ollama": a free, open-source model running on your own computer or server (https://ollama.com).
+//   Set AI_PROVIDER=ollama, OLLAMA_URL (default http://127.0.0.1:11434) and VERITY_AI_MODEL (a vision model, e.g. qwen2.5vl:7b).
+const PROVIDER = process.env.AI_PROVIDER === "ollama" ? "ollama" : "anthropic";
+const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+const MODEL = process.env.VERITY_AI_MODEL || (PROVIDER === "ollama" ? "qwen2.5vl:7b" : "claude-opus-5-5");
 
-const MODEL = process.env.VERITY_AI_MODEL || "claude-opus-5-5";
+/** True when the server has an AI to read with: an Anthropic API key, or AI_PROVIDER=ollama. */
+export const aiEnabled = () => PROVIDER === "ollama" || Boolean(process.env.ANTHROPIC_API_KEY);
 
 const OrderSchema = z.object({
   channel: z.enum(["facebook", "instagram", "tiktok", "shopee", "lazada", "website", "other"]),
@@ -53,21 +59,61 @@ Return the ONE order being placed. Rules:
 
 export type ReadImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
 
-export async function readOrder(text: string, images: ReadImage[], products: ProductOption[]): Promise<{ result: ReadOrderResult; usage: Usage }> {
-  const client = new Anthropic();
-  const list = products
+const productList = (products: ProductOption[]) =>
+  products
     .slice(0, 300)
     .map((p) => `- id=${p.id} | ${p.name}${p.sku ? ` | SKU ${p.sku}` : ""} | ₱${(p.price / 100).toFixed(2)}`)
     .join("\n");
+
+const userText = (text: string, list: string) =>
+  `Seller's product list:\n${list || "(empty)"}\n\nPasted chat:\n${text.trim() || "(none; read the screenshots)"}`;
+
+/** Free path: an Ollama server. Same instructions and the same JSON shape as Claude. */
+async function readWithOllama(text: string, images: ReadImage[], products: ProductOption[]) {
+  let res: Response;
+  try {
+    res = await fetch(`${OLLAMA_URL}/api/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: AbortSignal.timeout(180_000),
+      body: JSON.stringify({
+        model: MODEL,
+        stream: false,
+        format: z.toJSONSchema(OrderSchema),
+        options: { temperature: 0 },
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: userText(text, productList(products)), images: images.map((i) => i.data) },
+        ],
+      }),
+    });
+  } catch {
+    throw new Error("Could not reach the free AI (Ollama). Is it running? Use the free reader or type the order in.");
+  }
+  if (!res.ok) throw new Error(`The free AI (Ollama) said ${res.status}. Check that the model "${MODEL}" is pulled.`);
+  const body = (await res.json()) as { model?: string; message?: { content?: string }; prompt_eval_count?: number; eval_count?: number };
+  let parsed: ReadOrderResult;
+  try {
+    parsed = OrderSchema.parse(JSON.parse(body.message?.content ?? ""));
+  } catch {
+    throw new Error("The free AI reply was incomplete. Please try again or type the order in.");
+  }
+  return {
+    result: parsed,
+    usage: { model: `ollama:${body.model ?? MODEL}`, input_tokens: body.prompt_eval_count ?? 0, output_tokens: body.eval_count ?? 0 },
+  };
+}
+
+export async function readOrder(text: string, images: ReadImage[], products: ProductOption[]): Promise<{ result: ReadOrderResult; usage: Usage }> {
+  if (PROVIDER === "ollama") return readWithOllama(text, images, products);
+  const client = new Anthropic();
+  const list = productList(products);
 
   const content: Anthropic.Beta.BetaContentBlockParam[] = images.map((img) => ({
     type: "image" as const,
     source: { type: "base64" as const, media_type: img.media_type, data: img.data },
   }));
-  content.push({
-    type: "text",
-    text: `Seller's product list:\n${list || "(empty)"}\n\nPasted chat:\n${text.trim() || "(none; read the screenshots)"}`,
-  });
+  content.push({ type: "text", text: userText(text, list) });
 
   const response = await client.beta.messages.parse({
     model: MODEL,

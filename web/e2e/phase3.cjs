@@ -61,7 +61,7 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await row.locator("select").selectOption("off"); await row.locator("button:has-text('Save')").click();
   await row.locator(".good").waitFor();
   await k.goto(U + base + "/orders/new");
-  ok(await k.isDisabled("button:has-text('Fill in with AI')"), "AI button off when the helper is off");
+  ok((await k.locator("button:has-text('Fill in with AI')").count()) === 0 && (await k.locator("button:has-text('Fill in (free reader)')").count()) === 1, "AI button gone when the helper is off; the free reader stays");
   await k.goto(U + base + "/ai/settings");
   await k.locator("tr", { hasText: "Order Encoder" }).locator("select").selectOption("ask");
   await k.locator("tr", { hasText: "Order Encoder" }).locator("button:has-text('Save')").click();

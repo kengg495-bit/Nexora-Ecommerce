@@ -6,6 +6,7 @@ import { readOrderAction, saveEncodedOrder, type Duplicate } from "./actions";
 import { CHANNELS, PAYMENTS, emptyDraft, emptyItem, matchProduct, type Draft, type DraftItem, type ProductOption } from "@/lib/encode";
 import { centavosToInput, formatPeso, parseMoney } from "@/lib/money";
 import type { ReadImage } from "@/lib/ai/readOrder";
+import { freeReadOrder } from "@/lib/freeReader";
 
 type Pic = ReadImage & { name: string; url: string };
 
@@ -39,6 +40,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
   const [dupes, setDupes] = useState<Duplicate[]>([]);
   const [saved, setSaved] = useState("");
   const [reading, startRead] = useTransition();
+  const [freeReading, setFreeReading] = useState<number | null>(null);
   const [saving, startSave] = useTransition();
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
@@ -84,6 +86,26 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
     });
   }
 
+  /** Free path: reads screenshots on this device (Tesseract) and the chat with simple rules. No AI, no key. */
+  async function freeRead() {
+    setError("");
+    setSaved("");
+    setFreeReading(0);
+    try {
+      const { readPictures } = await import("@/lib/ocr");
+      const seen = await readPictures(pics.map((p) => p.url), setFreeReading);
+      const r = freeReadOrder([text, seen].filter((t) => t.trim()).join("\n"), products);
+      setDraft(r.draft);
+      setWarnings(r.warnings);
+      setPaid(r.paid);
+      setDupes([]);
+    } catch {
+      setError("The free reader could not read that. Type the order in step 2.");
+    } finally {
+      setFreeReading(null);
+    }
+  }
+
   function save(confirm: boolean) {
     setError("");
     startSave(async () => {
@@ -120,8 +142,8 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
         <div className="section-h"><h2>1. Paste the chat or add screenshots</h2></div>
         <div className="section-body stack">
           {!aiOn && (
-            <p className="notice warn">
-              The AI reader is not switched on yet, so type the order in step 2. (Admin: add an Anthropic API key to turn it on.)
+            <p className="notice">
+              The AI reader is off, so use the <b>free reader</b>: it reads the chat and screenshots right here on this device (nothing is sent anywhere). Check every field before saving.
             </p>
           )}
           <div>
@@ -150,10 +172,17 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
               ))}
             </div>
           )}
-          <div>
-            <button type="button" className="btn pri" onClick={read} disabled={!aiOn || reading || (!text.trim() && !pics.length)}>
-              {reading ? "Reading…" : "Fill in with AI"}
+          <div className="row">
+            {aiOn && (
+              <button type="button" className="btn pri" onClick={read} disabled={reading || freeReading !== null || (!text.trim() && !pics.length)}>
+                {reading ? "Reading…" : "Fill in with AI"}
+              </button>
+            )}
+            <button type="button" className={aiOn ? "btn" : "btn pri"} onClick={freeRead}
+              disabled={reading || freeReading !== null || (!text.trim() && !pics.length)}>
+              {freeReading !== null ? `Reading on this device… ${Math.round(freeReading * 100)}%` : "Fill in (free reader)"}
             </button>
+            {pics.length > 0 && freeReading === null && <span className="small muted">The free reader downloads its reading engine once (about 15 MB).</span>}
           </div>
         </div>
       </section>

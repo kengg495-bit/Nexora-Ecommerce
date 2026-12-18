@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Tesseract OCR engine files, copied from node_modules by scripts/copy-ocr.mjs.
+    "public/ocr/**",
   ]),
   {
     // The end-to-end script is plain Node (CommonJS), run outside Next.
