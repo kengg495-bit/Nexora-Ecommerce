@@ -44,10 +44,16 @@ export async function readOrderAction(businessId: string, text: string, images: 
   }
   if (!t.trim() && !imgs.length) return { ok: false, error: "Paste the chat or add a screenshot first." };
 
-  const products = await loadProducts(supabase, businessId);
+  // Start loading the product list now, while the AI checks run, instead of one after the other.
+  const productsP = loadProducts(supabase, businessId);
+  productsP.catch(() => {}); // if the AI checks stop us first, this is never awaited
   let r;
+  let products: ProductOption[] = [];
   try {
-    r = await runAgent({ supabase, businessId, plan: business.plan, agent: "order_encoder" }, () => readOrder(t, imgs, products));
+    r = await runAgent({ supabase, businessId, plan: business.plan, agent: "order_encoder" }, async () => {
+      products = await productsP;
+      return readOrder(t, imgs, products);
+    });
   } catch (e) {
     if (e instanceof AgentBlocked) return { ok: false, error: e.message };
     if (e instanceof Anthropic.RateLimitError) return { ok: false, error: "The AI is busy. Wait a minute and try again." };

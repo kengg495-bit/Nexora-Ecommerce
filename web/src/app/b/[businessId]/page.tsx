@@ -3,6 +3,11 @@ import { WeeklyProfitChart, type Week } from "@/components/WeeklyProfitChart";
 import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
 import { formatBps, formatPeso } from "@/lib/money";
 import { RANGES, resolveRange } from "@/lib/period";
+import { buildAttention, SHIP_DAYS, UNPAID_DAYS, type AttentionItem } from "@/lib/attention";
+
+const UNPAID_READ = 1000; // the most rows Supabase returns in one read
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+const ymd = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
 
 function daysLeft(iso: string | null) {
   if (!iso) return null;
@@ -95,18 +100,51 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
 
   const range = resolveRange(sp.range);
   const args = { p_business_id: business.id, p_from: range.from, p_to: range.to };
-  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }] = await Promise.all([
-    supabase.rpc("profit_breakdown", args).single<Breakdown>(),
-    supabase.rpc("profit_summary", args).single<Summary>(),
-    supabase.rpc("profit_by_week", args),
-    supabase.rpc("profit_by_product", args),
-  ]);
+  const unpaidCutoff = daysAgo(UNPAID_DAYS);
+  // Everything at once: the profit numbers and the "Needs attention" checks.
+  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }, { data: unpaidRows }, { count: codToConfirm }, { count: lateToShip }] =
+    await Promise.all([
+      supabase.rpc("profit_breakdown", args).single<Breakdown>(),
+      supabase.rpc("profit_summary", args).single<Summary>(),
+      supabase.rpc("profit_by_week", args),
+      supabase.rpc("profit_by_product", args),
+      // Delivered COD, pickup or marketplace orders the courier or platform has not paid out after UNPAID_DAYS.
+      // Credit terms are left out: they have their own due date (the overdue item).
+      supabase
+        .from("orders")
+        .select("collect_amount_centavos")
+        .eq("business_id", business.id)
+        .eq("status", "delivered")
+        .in("settlement_status", ["pending", "disputed"])
+        .in("payment_method", ["cod", "cop", "marketplace"])
+        .or(`delivered_at.lt.${unpaidCutoff.toISOString()},and(delivered_at.is.null,order_date.lt.${ymd(daysAgo(UNPAID_DAYS + 4))})`)
+        .limit(UNPAID_READ),
+      supabase.from("ai_actions").select("id", { count: "exact", head: true })
+        .eq("business_id", business.id).eq("status", "needs_ok").eq("kind", "cod_confirm"),
+      supabase.from("orders").select("id", { count: "exact", head: true })
+        .eq("business_id", business.id).in("status", ["pending", "confirmed"]).lt("order_date", ymd(daysAgo(SHIP_DAYS))),
+    ]);
   const b = bd as Breakdown;
   const s = sm as Summary;
   const prods = (products ?? []) as ProductRow[];
   const winners = prods.filter((p) => p.profit_centavos > 0).slice(0, 5);
   const losers = prods.filter((p) => p.profit_centavos < 0).sort((a, c) => a.profit_centavos - c.profit_centavos).slice(0, 5);
   const est = Number(b.estimated_profit_centavos);
+  const unpaid = (unpaidRows ?? []) as { collect_amount_centavos: number }[];
+  const attention = buildAttention({
+    unpaid: {
+      count: unpaid.length,
+      centavos: unpaid.reduce((t, r) => t + Number(r.collect_amount_centavos), 0),
+      capped: unpaid.length >= UNPAID_READ,
+    },
+    codToConfirm: codToConfirm ?? 0,
+    lateToShip: lateToShip ?? 0,
+    overdueCentavos: Number(s.overdue_centavos),
+    losers: losers.map((p) => ({ name: p.product_name, profitCentavos: Number(p.profit_centavos) })),
+    productsMissingCost: Number(b.products_missing_cost),
+    rtsRateBps: s.rts_rate_bps === null ? null : Number(s.rts_rate_bps),
+    finishedOrders: Number(s.delivered_count) + Number(s.rts_count),
+  });
   const sales = Number(b.delivered_revenue_centavos);
 
   return (
@@ -131,13 +169,6 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         )}
       </p>
 
-      {Number(b.products_missing_cost) > 0 && (
-        <p className="notice warn">
-          ⚠ {b.products_missing_cost} {Number(b.products_missing_cost) === 1 ? "product has" : "products have"} no cost yet, so
-          profit shows higher than it really is. <Link href={`${base}/products`}>Add the costs</Link>.
-        </p>
-      )}
-
       <Section title="Store performance" right={range.label}>
         <div className="metrics">
         <Tile label="Estimated profit" value={formatPeso(est, { whole: true })} tone={est >= 0 ? "good" : "bad"}
@@ -151,9 +182,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         </div>
       </Section>
 
-      {Number(s.overdue_centavos) > 0 && (
-        <p className="notice error">Overdue: {formatPeso(s.overdue_centavos)} from buyers on credit terms is past due.</p>
-      )}
+      <NeedsAttention items={attention} base={base} canWrite={canWrite} />
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
         <Section title="Where the money went" tone="lilac">
@@ -189,6 +218,31 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         </p>
       )}
     </div>
+  );
+}
+
+function NeedsAttention({ items, base, canWrite }: { items: AttentionItem[]; base: string; canWrite: boolean }) {
+  return (
+    <Section title={`Needs attention${items.length ? ` · ${items.length}` : ""}`} tone="apricot">
+      {items.length === 0 ? (
+        <p className="muted small">All clear. Nothing needs you right now. ✅</p>
+      ) : (
+        <ul className="attention">
+          {items.map((it) => (
+            <li key={it.key}>
+              <span className="attention-icon" aria-hidden>{it.icon}</span>
+              <span className="attention-title">{it.title}</span>
+              <span className="attention-detail muted">{it.detail}</span>
+              {(canWrite || it.href !== "/import") && (
+                <Link className={it.primary ? "btn small pri" : "btn small"} href={`${base}${it.href}`}>
+                  {it.cta}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }
 
