@@ -21,31 +21,48 @@ const COLS =
   "collect_amount_centavos, courier, tracking_number, returned_at, return_condition, notes, order_items(product_name, quantity)";
 const PAY: Record<string, string> = { cod: "COD", cop: "Pay on pickup", prepaid: "Paid", marketplace: "Marketplace", credit_terms: "Pay later", other: "Other" };
 
+const RECENT_DAYS = 45;
+
 /** Today in Manila and the time 7 days ago (kept out of the component: reading the clock is not pure). */
 function dates() {
   return {
     today: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }),
     weekAgo: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+    // Shipped orders and returns older than this are history (often imported), not work to do.
+    since: new Date(Date.now() - RECENT_DAYS * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }),
   };
 }
 
-export default async function OrdersBoard({ params }: PageProps<"/b/[businessId]/orders/board">) {
+const DONE: Record<string, { text: string; ok: boolean }> = {
+  confirm: { text: "Confirmed. It is in To pack and ship.", ok: true },
+  cancel: { text: "Order cancelled.", ok: true },
+  ship: { text: "Shipped. It is in On the way.", ok: true },
+  deliver: { text: "Delivered. 🎉", ok: true },
+  rts: { text: "Marked as returning. It is in Coming back.", ok: true },
+  got_back: { text: "Saved the return.", ok: true },
+  stale: { text: "Someone already moved that order. This is the latest board.", ok: false },
+};
+
+export default async function OrdersBoard({ params, searchParams }: PageProps<"/b/[businessId]/orders/board">) {
   const { businessId } = await params;
+  const done = DONE[String((await searchParams).done ?? "")];
   const { supabase, role, business } = await requireMembership(businessId);
   const base = `/b/${business.id}`;
   const canMove = CAN_WRITE.includes(role);
-  const { today, weekAgo } = dates();
+  const { today, weekAgo, since } = dates();
 
   // Open orders oldest first (they need you first); returns not back yet; delivered in the last 7 days.
-  const [open, back, done] = await Promise.all([
+  const [open, onTheWay, back, recent] = await Promise.all([
     supabase.from("orders").select(COLS).eq("business_id", business.id)
-      .in("status", ["pending", "confirmed", "shipped"]).order("order_date").limit(500),
+      .in("status", ["pending", "confirmed"]).order("order_date").limit(300),
     supabase.from("orders").select(COLS).eq("business_id", business.id)
-      .in("status", [...RTS_STATUSES]).is("returned_at", null).is("return_condition", null).order("order_date").limit(200),
+      .eq("status", "shipped").gte("order_date", since).order("order_date").limit(300),
+    supabase.from("orders").select(COLS).eq("business_id", business.id)
+      .in("status", [...RTS_STATUSES]).is("returned_at", null).is("return_condition", null).gte("order_date", since).order("order_date").limit(200),
     supabase.from("orders").select(COLS).eq("business_id", business.id)
       .eq("status", "delivered").gte("delivered_at", weekAgo).order("delivered_at", { ascending: false }).limit(100),
   ]);
-  const rows = [...(open.data ?? []), ...(back.data ?? []), ...(done.data ?? [])] as unknown as Row[];
+  const rows = [...(open.data ?? []), ...(onTheWay.data ?? []), ...(back.data ?? []), ...(recent.data ?? [])] as unknown as Row[];
   const byLane = new Map<Lane, Row[]>(LANES.map((l) => [l.key, []]));
   for (const r of rows) {
     const lane = laneOf(r);
@@ -66,6 +83,7 @@ export default async function OrdersBoard({ params }: PageProps<"/b/[businessId]
           {canMove && <Link className="btn small pri" href={`${base}/orders/new`}>+ Encode an order</Link>}
         </div>
       </div>
+      {done && <p className={`notice${done.ok ? " ok" : ""}`} role="status">{done.text}</p>}
       <CourierList />
       <div className="board">
         {LANES.map((lane) => {
@@ -99,7 +117,7 @@ export default async function OrdersBoard({ params }: PageProps<"/b/[businessId]
                     {lane.key === "returning" && <div className="small muted">{RTS_LABEL[o.status as RtsStatus]}</div>}
                     {o.notes && <div className="small muted">Note: {o.notes}</div>}
                     {canMove && lane.key !== "delivered" && (
-                      <CardActions businessId={business.id} orderId={o.id} lane={lane.key} courier={o.courier} />
+                      <CardActions businessId={business.id} orderId={o.id} lane={lane.key} courier={o.courier} tracking={o.tracking_number} />
                     )}
                   </article>
                 );

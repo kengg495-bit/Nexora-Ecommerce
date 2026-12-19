@@ -25,6 +25,12 @@ test("ship needs a courier, cleans the tracking number and stamps the time", () 
   assert.deepEqual(p.patch, { status: "shipped", courier: "J&T", tracking_number: "JT77000001", shipped_at: NOW });
 });
 
+test("shipping with a blank tracking box keeps the old tracking number", () => {
+  const p = planStep("ship", { courier: "LBC", tracking: "  " }, NOW);
+  assert.ok(typeof p !== "string");
+  assert.equal("tracking_number" in p.patch, false);
+});
+
 test("a return needs a reason; got back needs a condition; lost keeps no return date", () => {
   assert.equal(planStep("rts", { reason: "shipped" }, NOW), "Pick why it came back.");
   const r = planStep("rts", { reason: "refused" }, NOW);

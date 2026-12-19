@@ -1,20 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { FormState } from "@/components/FormMessage";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { planStep, type Step } from "@/lib/orderFlow";
 
 const STEPS: Step[] = ["confirm", "cancel", "ship", "deliver", "rts", "got_back"];
-const DONE: Record<Step, string> = {
-  confirm: "Confirmed. It is in To pack and ship.",
-  cancel: "Cancelled.",
-  ship: "Shipped. It is in On the way.",
-  deliver: "Delivered. 🎉",
-  rts: "Marked as returning.",
-  got_back: "Saved.",
-};
-
 /** Moves one order to its next step. Only if it is still where the person saw it (someone else may have moved it). */
 export async function moveOrderAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
@@ -41,10 +33,7 @@ export async function moveOrderAction(_prev: FormState, formData: FormData): Pro
   if (plan.needsNotReturned) q = q.is("returned_at", null).is("return_condition", null);
   const { data, error } = await q.select("id");
   if (error) return { error: "Could not save. Try again." };
-  if (!data?.length) {
-    revalidatePath(`/b/${businessId}`, "layout");
-    return { error: "Someone already moved this order. The board is refreshed." };
-  }
   revalidatePath(`/b/${businessId}`, "layout");
-  return { message: DONE[step] };
+  // The card leaves its lane, so the result is shown at the top of the board.
+  redirect(`/b/${businessId}/orders/board?done=${data?.length ? step : "stale"}`);
 }

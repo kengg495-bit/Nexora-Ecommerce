@@ -6,7 +6,12 @@ import { FormMessage } from "@/components/FormMessage";
 import { CONDITION_LABEL, COURIERS, RETURN_CONDITIONS, RTS_LABEL, RTS_STATUSES, type Lane } from "@/lib/orderFlow";
 
 /** The buttons on one card of the Orders board, for the lane it is in. */
-export function CardActions({ businessId, orderId, lane, courier }: { businessId: string; orderId: string; lane: Lane; courier: string | null }) {
+export function CardActions({ businessId, orderId, lane, courier, tracking }: {
+  businessId: string; orderId: string; lane: Lane; courier: string | null; tracking: string | null;
+}) {
+  const askCancel = (e: React.MouseEvent) => {
+    if (!window.confirm("Cancel this order? It leaves the board.")) e.preventDefault();
+  };
   const [state, action, pending] = useActionState(moveOrderAction, undefined);
   const hidden = (
     <>
@@ -20,17 +25,17 @@ export function CardActions({ businessId, orderId, lane, courier }: { businessId
         <form action={action} className="row">
           {hidden}
           <button className="btn small pri" name="step" value="confirm" disabled={pending}>Confirm</button>
-          <button className="btn small" name="step" value="cancel" disabled={pending}>Cancel order</button>
+          <button className="btn small" name="step" value="cancel" disabled={pending} onClick={askCancel}>Cancel order</button>
         </form>
       )}
       {lane === "ship" && (
         <form action={action} className="stack" style={{ gap: 6 }}>
           {hidden}
           <input name="courier" list="couriers" defaultValue={courier ?? ""} placeholder="Courier" aria-label="Courier" required />
-          <input name="tracking" placeholder="Tracking number (optional)" aria-label="Tracking number" />
+          <input name="tracking" defaultValue={tracking ?? ""} placeholder="Tracking number (optional)" aria-label="Tracking number" />
           <div className="row">
             <button className="btn small pri" name="step" value="ship" disabled={pending}>Shipped</button>
-            <button className="btn small" name="step" value="cancel" disabled={pending} formNoValidate>Cancel order</button>
+            <button className="btn small" name="step" value="cancel" disabled={pending} formNoValidate onClick={askCancel}>Cancel order</button>
           </div>
         </form>
       )}

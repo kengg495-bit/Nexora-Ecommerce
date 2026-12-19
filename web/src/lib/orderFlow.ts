@@ -14,8 +14,8 @@ export const COURIERS = ["J&T Express", "Flash Express", "LBC", "Ninja Van", "JR
 export const LANES: { key: Lane; title: string; help: string }[] = [
   { key: "confirm", title: "To confirm", help: "New orders. Confirm with the buyer before packing." },
   { key: "ship", title: "To pack and ship", help: "Confirmed. Pack it, hand it to the courier, add the tracking number." },
-  { key: "on_the_way", title: "On the way", help: "With the courier. Mark delivered or returned." },
-  { key: "returning", title: "Coming back", help: "Returned parcels. Mark them when they reach you." },
+  { key: "on_the_way", title: "On the way", help: "With the courier, last 45 days. Mark delivered or returned." },
+  { key: "returning", title: "Coming back", help: "Returns from the last 45 days. Mark them when they reach you." },
   { key: "delivered", title: "Delivered", help: "The last 7 days." },
 ];
 
@@ -66,7 +66,8 @@ export function planStep(step: Step, input: StepInput, now: string): StepPlan | 
       const tracking = (input.tracking ?? "").trim().replace(/\s+/g, "").slice(0, 60);
       return {
         from: ["confirmed", "pending"],
-        patch: { status: "shipped", courier, tracking_number: tracking || null, shipped_at: now },
+        // A blank box keeps the tracking number the order already has (imports often carry one).
+        patch: { status: "shipped", courier, ...(tracking ? { tracking_number: tracking } : {}), shipped_at: now },
       };
     }
     case "deliver":
