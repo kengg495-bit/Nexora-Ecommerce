@@ -83,9 +83,10 @@ do $$ begin
 end $$;
 
 -- An upload of orders already delivered: new ones take stock out, ones from before the first count do not.
+-- (Order dates are Manila dates, like real orders; CI runs in UTC.)
 reset role;
 insert into public.orders (id, business_id, external_ref, order_date, payment_method, status, collect_amount_centavos) values
- ('dddddddd-1111-0000-0000-000000000003', :'bid', 'STK-3', current_date, 'marketplace', 'delivered', 75000),
+ ('dddddddd-1111-0000-0000-000000000003', :'bid', 'STK-3', (now() at time zone 'Asia/Manila')::date, 'marketplace', 'delivered', 75000),
  ('dddddddd-1111-0000-0000-000000000004', :'bid', 'STK-4', current_date - 30, 'marketplace', 'delivered', 100000);
 insert into public.order_items (business_id, order_id, product_id, product_name, quantity, unit_price_centavos) values
  (:'bid', 'dddddddd-1111-0000-0000-000000000003', 'dddddddd-0000-0000-0000-000000000001', 'Stock Test Gel', 3, 25000),
