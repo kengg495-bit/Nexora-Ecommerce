@@ -24,4 +24,6 @@ out=$(run supabase/tests/06_money_recovery_check.sql 2>&1) || true
 echo "$out" | grep -q "money recovery checks passed" || { echo "$out"; echo "FAILED: 06_money_recovery_check"; exit 1; }
 out=$(run supabase/tests/07_stock_check.sql 2>&1) || true
 echo "$out" | grep -q "stock checks passed" || { echo "$out"; echo "FAILED: 07_stock_check"; exit 1; }
+out=$(run supabase/tests/08_packing_photo_check.sql 2>&1) || true
+echo "$out" | grep -q "packing photo checks passed" || { echo "$out"; echo "FAILED: 08_packing_photo_check"; exit 1; }
 echo "All database checks passed"
