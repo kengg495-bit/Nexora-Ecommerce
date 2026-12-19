@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { checkCodRiskAction, readOrderAction, saveEncodedOrder, type Duplicate } from "./actions";
 import { CopyText } from "../../ai/AiForms";
 import type { CodRisk } from "@/lib/ai/codRiskCheck";
@@ -44,6 +44,17 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
   const [saved, setSaved] = useState("");
   const [reading, startRead] = useTransition();
   const [freeReading, setFreeReading] = useState<number | null>(null);
+  // Seconds since "Fill in with AI" was pressed, so the wait never looks frozen.
+  const [waited, setWaited] = useState(0);
+  useEffect(() => {
+    if (!reading) return;
+    const start = Date.now();
+    const t = setInterval(() => setWaited(Math.floor((Date.now() - start) / 1000)), 500);
+    return () => {
+      clearInterval(t);
+      setWaited(0);
+    };
+  }, [reading]);
   const [saving, startSave] = useTransition();
   const [risk, setRisk] = useState<CodRisk | null>(null);
   const [savedRisk, setSavedRisk] = useState<CodRisk | null>(null);
@@ -198,7 +209,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
           <div className="row">
             {aiOn && (
               <button type="button" className="btn pri" onClick={read} disabled={reading || freeReading !== null || (!text.trim() && !pics.length)}>
-                {reading ? "Reading…" : "Fill in with AI"}
+                {reading ? `Reading… ${waited}s` : "Fill in with AI"}
               </button>
             )}
             <button type="button" className={aiOn ? "btn" : "btn pri"} onClick={freeRead}

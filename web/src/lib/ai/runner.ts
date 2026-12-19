@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { agentByKey, aiMonthlyRuns, LIVE_PHASE, type AgentMode } from "@/lib/ai/agents";
 
@@ -21,10 +22,14 @@ export async function runAgent<T>(
   const { supabase, businessId, plan, agent } = ctx;
   const def = agentByKey(agent);
   if (!def || def.phase > LIVE_PHASE) throw new AgentBlocked("This AI helper is not available yet.");
-  if ((await agentMode(supabase, businessId, agent)) === "off") {
+  // Both checks at once: each is a trip to the database, and the person is waiting.
+  const [mode, { data: used }] = await Promise.all([
+    agentMode(supabase, businessId, agent),
+    supabase.rpc("ai_runs_this_month", { p_business_id: businessId }),
+  ]);
+  if (mode === "off") {
     throw new AgentBlocked(`${def.name} is switched off. An owner or admin can turn it on in AI settings.`);
   }
-  const { data: used } = await supabase.rpc("ai_runs_this_month", { p_business_id: businessId });
   if ((used ?? 0) >= aiMonthlyRuns(plan)) {
     throw new AgentBlocked("This month's AI allowance is used up. It resets on the 1st, or upgrade the plan.");
   }
@@ -39,12 +44,13 @@ export async function runAgent<T>(
       output_tokens: usage?.output_tokens ?? 0,
     });
 
+  // The log is written after the answer is sent, so the person does not wait for it.
   try {
     const { result, usage } = await work();
-    await log(true, usage);
+    after(async () => { await log(true, usage); });
     return result;
   } catch (e) {
-    await log(false, null);
+    after(async () => { await log(false, null); });
     throw e;
   }
 }

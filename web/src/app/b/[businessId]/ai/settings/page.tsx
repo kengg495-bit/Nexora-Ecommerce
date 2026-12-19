@@ -44,7 +44,8 @@ export default async function AiSettingsPage({ params }: PageProps<"/b/[business
       {!aiEnabled() && (
         <p className="notice warn">
           The AI is not connected on this server yet. Meanwhile the Order Encoder has a free reader that works without AI. To connect one, add
-          an Anthropic API key in Vercel (ANTHROPIC_API_KEY), or run a free open-source model with Ollama (AI_PROVIDER=ollama).
+          an Anthropic API key in Vercel (ANTHROPIC_API_KEY), a Google Gemini key (AI_PROVIDER=gemini and GEMINI_API_KEY),
+          or run a free open-source model with Ollama (AI_PROVIDER=ollama).
         </p>
       )}
 
