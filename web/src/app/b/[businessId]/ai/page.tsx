@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DecideButtons, SetCostForm } from "./AiForms";
+import { CopyText, DecideButtons, SetCostForm } from "./AiForms";
 import { NavIcon } from "@/components/NavIcon";
 import { MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
 import { agentByKey, AGENTS, decides, LIVE_PHASE } from "@/lib/ai/agents";
 import { formatPeso } from "@/lib/money";
 
 export const metadata: Metadata = { title: "AI feed" };
+
+/** COD Risk Check stores its drafted buyer message after this prefix (see orders/new/actions.ts). */
+const MESSAGE_PREFIX = "Message to send: ";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   needs_ok: { label: "Needs your OK", cls: "pill warn" },
@@ -105,12 +108,17 @@ export default async function AiFeedPage({ params, searchParams }: PageProps<"/b
                 {it.detail && <p style={{ margin: 0 }}>{it.detail}</p>}
                 {it.effect_centavos !== null && <span className="pill good" style={{ marginTop: 6 }}>{formatPeso(it.effect_centavos)}</span>}
                 {it.why && <details style={{ marginTop: 6 }}><summary className="small">Why?</summary><p className="small muted" style={{ margin: "4px 0 0" }}>{it.why}</p></details>}
+                {it.kind === "cod_confirm" && it.detail?.startsWith(MESSAGE_PREFIX) && it.status === "needs_ok" && (
+                  <div className="row" style={{ marginTop: 10 }}><CopyText text={it.detail.slice(MESSAGE_PREFIX.length)} /></div>
+                )}
                 {canDecide && (it.status === "needs_ok" || it.status === "done") && (
                   <div className="row" style={{ marginTop: 10 }}>
                     {it.kind === "set_cost" && it.status === "needs_ok" && it.ref_id && SETS_COSTS.includes(role) ? (
                       <SetCostForm businessId={business.id} productId={it.ref_id} />
                     ) : null}
-                    <DecideButtons businessId={business.id} actionId={it.id} status={it.kind === "set_cost" ? (it.status === "needs_ok" ? "dismiss_only" : it.status) : it.status} />
+                    <DecideButtons businessId={business.id} actionId={it.id}
+                      status={it.kind === "set_cost" ? (it.status === "needs_ok" ? "dismiss_only" : it.status) : it.status}
+                      approveLabel={it.kind === "cod_confirm" ? "Buyer said YES" : "Approve"} />
                   </div>
                 )}
               </article>

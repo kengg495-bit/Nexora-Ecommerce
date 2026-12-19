@@ -3,8 +3,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { revalidatePath } from "next/cache";
 import { requireMembership, CAN_WRITE } from "@/lib/auth";
+import { assessCodRisk, type CodRisk } from "@/lib/ai/codRiskCheck";
 import { aiEnabled, readOrder, type ReadImage } from "@/lib/ai/readOrder";
 import { AgentBlocked, runAgent } from "@/lib/ai/runner";
+import { RISK_LABEL } from "@/lib/codRisk";
 import { makeRef, matchProduct, normalizePhone, todayManila, type Draft, type ProductOption } from "@/lib/encode";
 import { centavosToInput, parseMoney } from "@/lib/money";
 
@@ -84,14 +86,25 @@ export async function readOrderAction(businessId: string, text: string, images: 
   return { ok: true, draft, warnings, paid: pesos(r.paid_amount_pesos), reference: r.payment_reference };
 }
 
+/** COD Risk Check for the order on screen. Saves nothing; null when it does not apply or is off. */
+export async function checkCodRiskAction(businessId: string, draft: Draft): Promise<CodRisk | null> {
+  const { supabase, role, business } = await requireMembership(businessId);
+  if (!CAN_WRITE.includes(role)) return null;
+  try {
+    return await assessCodRisk(supabase, businessId, business.name, draft);
+  } catch {
+    return null; // the check is a helper; it never blocks encoding
+  }
+}
+
 export type Duplicate = { id: string; ref: string; date: string; name: string | null };
 export type SaveResult =
-  | { ok: true; ref: string }
+  | { ok: true; ref: string; risk: CodRisk | null }
   | { ok: false; error: string; duplicates?: Duplicate[] };
 
 /** Saves the checked order. Warns first when the same buyer ordered in the last 7 days. */
 export async function saveEncodedOrder(businessId: string, draft: Draft, confirmDuplicate: boolean): Promise<SaveResult> {
-  const { supabase, role } = await requireMembership(businessId);
+  const { supabase, role, business } = await requireMembership(businessId);
   if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can only read orders." };
 
   const name = String(draft.customer_name ?? "").trim();
@@ -139,8 +152,16 @@ export async function saveEncodedOrder(businessId: string, draft: Draft, confirm
     }
   }
 
+  // COD Risk Check runs before saving, so a new buyer is not counted as their own history.
+  let risk: CodRisk | null = null;
+  try {
+    risk = await assessCodRisk(supabase, businessId, business.name, { ...draft, customer_phone: phone });
+  } catch {
+    risk = null; // never block saving because of the helper
+  }
+
   const ref = makeRef();
-  const { error } = await supabase.rpc("encode_order_with_followups", {
+  const { data: orderId, error } = await supabase.rpc("encode_order_with_followups", {
     p_business_id: businessId,
     p_order: {
       ref,
@@ -159,6 +180,30 @@ export async function saveEncodedOrder(businessId: string, draft: Draft, confirm
     p_items: items,
   });
   if (error) return { ok: false, error: error.code === "23505" ? "Please press Save again." : "Could not save the order." };
+
+  // A risky COD order goes to the AI feed. "Ask me first": the order waits as Pending until a person
+  // confirms with the buyer ("Buyer said YES" makes it Confirmed). "Do it and tell me": the order stays
+  // Confirmed and the feed only informs. The helper never messages the buyer by itself.
+  if (risk && risk.level !== "low" && typeof orderId === "string") {
+    const ask = risk.mode !== "auto";
+    const { error: feedError } = await supabase.from("ai_actions").insert({
+      business_id: businessId,
+      agent: "cod_risk",
+      kind: "cod_confirm",
+      status: ask ? "needs_ok" : "info",
+      audience: "team",
+      title: `${RISK_LABEL[risk.level]}: confirm ${ref} with ${name} before shipping`.slice(0, 200),
+      detail: `Message to send: ${risk.message}`.slice(0, 2000),
+      why: risk.reasons.join(" ").slice(0, 2000),
+      ref_table: "orders",
+      ref_id: orderId,
+    });
+    if (feedError) {
+      risk = null; // the order is saved; only the reminder is missing, so do not point to the feed
+    } else if (ask) {
+      await supabase.from("orders").update({ status: "pending" }).eq("id", orderId).eq("business_id", businessId).eq("status", "confirmed");
+    }
+  }
   revalidatePath(`/b/${businessId}`, "layout");
-  return { ok: true, ref };
+  return { ok: true, ref, risk };
 }

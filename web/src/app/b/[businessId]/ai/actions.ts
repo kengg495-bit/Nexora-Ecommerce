@@ -18,6 +18,23 @@ export async function decideAction(_prev: FormState, formData: FormData): Promis
     p_note: String(formData.get("note") ?? "").slice(0, 500) || null,
   });
   if (error) return { error: error.message.includes("already") ? "Someone already decided this." : "You cannot decide this one." };
+
+  // COD Risk Check: "Buyer said YES" also moves a pending order to Confirmed.
+  if (decision === "approved") {
+    const { data: a } = await supabase.from("ai_actions").select("kind, ref_id").eq("id", String(formData.get("action_id"))).maybeSingle();
+    if (a?.kind === "cod_confirm" && a.ref_id) {
+      const { data: moved, error: moveError } = await supabase
+        .from("orders")
+        .update({ status: "confirmed" })
+        .eq("id", a.ref_id)
+        .eq("business_id", businessId)
+        .eq("status", "pending")
+        .select("id");
+      revalidatePath(`/b/${businessId}`, "layout");
+      if (moveError || !moved?.length) return { message: "Approved. The order was not Pending anymore, so its status was not changed." };
+      return { message: "Approved. The order is now Confirmed and ready to pack." };
+    }
+  }
   revalidatePath(`/b/${businessId}`, "layout");
   return { message: "Done." };
 }

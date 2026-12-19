@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { readOrderAction, saveEncodedOrder, type Duplicate } from "./actions";
+import { useRef, useState, useTransition } from "react";
+import { checkCodRiskAction, readOrderAction, saveEncodedOrder, type Duplicate } from "./actions";
+import { CopyText } from "../../ai/AiForms";
+import type { CodRisk } from "@/lib/ai/codRiskCheck";
+import { RISK_LABEL } from "@/lib/codRisk";
 import { CHANNELS, PAYMENTS, emptyDraft, emptyItem, matchProduct, type Draft, type DraftItem, type ProductOption } from "@/lib/encode";
 import { centavosToInput, formatPeso, parseMoney } from "@/lib/money";
 import type { ReadImage } from "@/lib/ai/readOrder";
@@ -42,10 +45,25 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
   const [reading, startRead] = useTransition();
   const [freeReading, setFreeReading] = useState<number | null>(null);
   const [saving, startSave] = useTransition();
+  const [risk, setRisk] = useState<CodRisk | null>(null);
+  const [savedRisk, setSavedRisk] = useState<CodRisk | null>(null);
+  const [checking, startCheck] = useTransition();
+
+  /** COD Risk Check: looks up this buyer's past orders and scores the order. Never blocks saving. */
+  const riskReq = useRef(0);
+  const checkRisk = (d: Draft) => {
+    const n = ++riskReq.current;
+    startCheck(async () => {
+      const r = await checkCodRiskAction(businessId, d);
+      if (n === riskReq.current) setRisk(r); // ignore an older check that finished late
+    });
+  };
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => ({ ...d, [k]: v }));
     setDupes([]);
+    setRisk(null);
+    riskReq.current++;
   };
   const setItem = (n: number, patch: Partial<DraftItem>) =>
     setDraft((d) => ({ ...d, items: d.items.map((it, i) => (i === n ? { ...it, ...patch } : it)) }));
@@ -83,6 +101,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
       setWarnings(r.warnings);
       setPaid(r.paid);
       setDupes([]);
+      checkRisk(r.draft);
     });
   }
 
@@ -99,6 +118,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
       setWarnings(r.warnings);
       setPaid(r.paid);
       setDupes([]);
+      checkRisk(r.draft);
     } catch {
       setError("The free reader could not read that. Type the order in step 2.");
     } finally {
@@ -116,6 +136,8 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
         return;
       }
       setSaved(r.ref);
+      setSavedRisk(r.risk && r.risk.level !== "low" ? r.risk : null);
+      setRisk(null);
       setDraft(emptyDraft());
       setText("");
       setPics([]);
@@ -135,6 +157,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
       {saved && (
         <p className="notice ok" role="status">
           Saved order <b>{saved}</b>. <Link href={`/b/${businessId}/orders?q=${saved}`}>See it in Orders</Link> or encode the next one.
+          {savedRisk && <> <b>{RISK_LABEL[savedRisk.level]}</b>: it is in the <Link href={`/b/${businessId}/ai`}>AI feed</Link> to confirm with the buyer before shipping.</>}
         </p>
       )}
 
@@ -198,7 +221,8 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
           )}
           <div className="grid">
             <div><label htmlFor="e-name">Buyer name</label><input id="e-name" value={draft.customer_name} onChange={(e) => set("customer_name", e.target.value)} maxLength={200} /></div>
-            <div><label htmlFor="e-phone">Phone</label><input id="e-phone" inputMode="tel" value={draft.customer_phone} onChange={(e) => set("customer_phone", e.target.value)} maxLength={40} /></div>
+            <div><label htmlFor="e-phone">Phone</label><input id="e-phone" inputMode="tel" value={draft.customer_phone} onChange={(e) => set("customer_phone", e.target.value)}
+            onBlur={() => draft.customer_phone.trim() && checkRisk(draft)} maxLength={40} /></div>
             <div><label htmlFor="e-channel">Channel</label>
               <select id="e-channel" value={draft.channel} onChange={(e) => set("channel", e.target.value as Draft["channel"])}>
                 {CHANNELS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -256,6 +280,31 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
           </div>
           <div><label htmlFor="e-notes">Notes</label><input id="e-notes" value={draft.notes} onChange={(e) => set("notes", e.target.value)} maxLength={1000} placeholder="e.g. call before delivery" /></div>
 
+          {(draft.payment === "cod" || draft.payment === "cop") && draft.customer_phone.trim() && (
+            risk ? (
+              <div className={`notice ${risk.level === "high" ? "error" : risk.level === "medium" ? "warn" : "ok"}`} role="status">
+                <div className="row between">
+                  <b>COD Risk Check: {RISK_LABEL[risk.level]}</b>
+                  <button type="button" className="btn small" onClick={() => checkRisk(draft)} disabled={checking}>{checking ? "Checking…" : "Check again"}</button>
+                </div>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{risk.reasons.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                {risk.level !== "low" && (
+                  <div className="stack" style={{ marginTop: 8, gap: 6 }}>
+                    <span className="small">Confirm with the buyer before shipping. Message to send:</span>
+                    <span className="small" style={{ fontStyle: "italic" }}>{risk.message}</span>
+                    <div><CopyText text={risk.message} /></div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div>
+                <button type="button" className="btn small" onClick={() => checkRisk(draft)} disabled={checking}>
+                  {checking ? "Checking COD risk…" : "Check COD risk"}
+                </button>
+              </div>
+            )
+          )}
+
           <div className="row between">
             <div>
               <div className="small muted">{draft.payment === "prepaid" ? "Order total (already paid)" : "Amount to collect"}</div>
@@ -263,7 +312,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
               {paid && <div className="small muted">Receipt shows {formatPeso(money(paid))}</div>}
             </div>
             <div className="row">
-              <button type="button" className="btn" onClick={() => { setDraft(emptyDraft()); setWarnings([]); setPaid(""); setDupes([]); setError(""); }}>Clear</button>
+              <button type="button" className="btn" onClick={() => { setDraft(emptyDraft()); setWarnings([]); setPaid(""); setDupes([]); setError(""); setRisk(null); }}>Clear</button>
               <button type="button" className="btn pri" onClick={() => save(false)} disabled={saving}>{saving ? "Saving…" : "Save order"}</button>
             </div>
           </div>
