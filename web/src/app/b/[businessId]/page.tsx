@@ -53,10 +53,9 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
   const left = business.plan === "trial" ? daysLeft(business.trial_ends_at) : null;
   const canWrite = CAN_WRITE.includes(role);
 
-  const { count: totalOrders } = await supabase
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .eq("business_id", business.id);
+  // Only "is there at least one order?" is needed here; fetching one row is faster than counting all.
+  const { data: anyOrder } = await supabase.from("orders").select("id").eq("business_id", business.id).limit(1);
+  const totalOrders = anyOrder?.length ?? 0;
 
   const header = (
     <>

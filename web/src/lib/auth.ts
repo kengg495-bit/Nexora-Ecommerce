@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 import type { Job, Role } from "@/lib/roles";
@@ -10,11 +11,13 @@ export function safeNext(next: unknown, fallback = "/businesses") {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
-export async function getUser() {
+// cache(): the layout and the page of one request share a single login check and a single
+// membership query, instead of asking Supabase twice. Each new request still checks again.
+export const getUser = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   return { supabase, user: data.user };
-}
+});
 
 export async function requireUser(next = "/businesses") {
   const { supabase, user } = await getUser();
@@ -35,7 +38,7 @@ export type Business = {
   rts_fee_bps: number;
 };
 
-export async function myBusinesses() {
+export const myBusinesses = cache(async () => {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("business_members")
@@ -46,7 +49,7 @@ export async function myBusinesses() {
     .map((m) => ({ role: m.role as Role, job: (m.job ?? null) as Job | null, business: m.businesses as unknown as Business | null }))
     .filter((m): m is { role: Role; job: Job | null; business: Business } => Boolean(m.business));
   return { supabase, user, list };
-}
+});
 
 /** The signed-in user's role in a business, or a redirect if they are not a member. */
 export async function requireMembership(businessId: string) {
