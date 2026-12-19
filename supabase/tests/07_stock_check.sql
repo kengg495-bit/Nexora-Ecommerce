@@ -80,7 +80,7 @@ do $$ begin
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 11, 'shipped 1 → 11';
   update public.orders set status = 'cancelled' where id = 'dddddddd-1111-0000-0000-000000000002';
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 12, 'cancelled after leaving → back to 12';
-end $;
+end $$;
 
 -- An upload of orders already delivered: new ones take stock out, ones from before the first count do not.
 reset role;
@@ -92,10 +92,10 @@ insert into public.order_items (business_id, order_id, product_id, product_name,
  (:'bid', 'dddddddd-1111-0000-0000-000000000004', 'dddddddd-0000-0000-0000-000000000001', 'Stock Test Gel', 4, 25000);
 set role authenticated;
 set request.jwt.claim.sub = '77777777-7777-7777-7777-777777777777';
-do $ begin
+do $$ begin
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 9, 'uploaded delivered order takes 3; the old one is ignored';
   assert (select count(*) from public.stock_moves where product_id = 'dddddddd-0000-0000-0000-000000000001') = 11, 'every change is logged';
-end $;
+end $$;
 
 -- Staff cannot write the log directly; the partner can look but not count.
 do $$ begin
