@@ -114,12 +114,11 @@ async function readWithGemini(text: string, images: ReadImage[], products: Produ
   // Gemini accepts a subset of JSON Schema; "$schema" is not part of it.
   const { $schema: _drop, ...schema } = z.toJSONSchema(OrderSchema) as Record<string, unknown>;
   void _drop;
-  let res: Response;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+  const call = () =>
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(45_000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
         contents: [{
@@ -132,6 +131,14 @@ async function readWithGemini(text: string, images: ReadImage[], products: Produ
         generationConfig: { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema },
       }),
     });
+  let res: Response;
+  try {
+    res = await call();
+    // The free tier is sometimes briefly busy (503/500): wait a moment and try once more.
+    if (res.status === 503 || res.status === 500) {
+      await new Promise((r) => setTimeout(r, 1500));
+      res = await call();
+    }
   } catch {
     throw new Error("Could not reach the AI (Gemini). Use the free reader or type the order in.");
   }
