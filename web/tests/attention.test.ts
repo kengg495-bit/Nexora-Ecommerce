@@ -56,3 +56,14 @@ test("a capped unpaid read says at least", () => {
   const items = buildAttention({ ...calm, unpaid: { count: 1000, centavos: 50_000_00, capped: true } });
   assert.match(items[0].detail, /^At least ₱50,000 · 1000\+ delivered orders the courier/);
 });
+
+test("stock: out of stock comes with the shipping items; only low is advice", () => {
+  const out = buildAttention({ ...calm, stock: { out: 2, low: 1 }, lateToShip: 3 });
+  assert.equal(out[0].key, "late_ship");
+  assert.equal(out[1].key, "stock");
+  assert.equal(out[1].title, "2 products are out of stock");
+  assert.equal(out[1].href, "/stock?show=low");
+  const low = buildAttention({ ...calm, stock: { out: 0, low: 1 } });
+  assert.equal(low[0].title, "1 product is running low");
+  assert.equal(buildAttention({ ...calm, stock: { out: 0, low: 0 } }).length, 0);
+});

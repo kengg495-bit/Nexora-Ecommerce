@@ -18,6 +18,8 @@ export type AttentionInput = {
   rtsRateBps: number | null;
   /** Finished orders behind the return rate, so a rate from 2 orders does not raise an alarm. */
   finishedOrders: number;
+  /** Counted products out of stock or at/below their alert. Optional: missing before the stock SQL is run. */
+  stock?: { out: number; low: number };
 };
 
 export type AttentionItem = {
@@ -114,6 +116,20 @@ export function buildAttention(i: AttentionInput): AttentionItem[] {
       href: "/orders?status=rts",
       tier: 3,
       weight: 2,
+    });
+  }
+  if (i.stock && i.stock.out + i.stock.low > 0) {
+    const { out: o, low } = i.stock;
+    out.push({
+      key: "stock",
+      icon: "📉",
+      title: o > 0 ? `${plural(o, "product is", "products are")} out of stock` : `${plural(low, "product is", "products are")} running low`,
+      detail: o > 0 && low > 0 ? `${low} more running low · restock before orders pile up` : "Restock before orders pile up",
+      cta: "Open stock",
+      href: "/stock?show=low",
+      // Out of stock stops shipping, so it comes with the shipping items.
+      tier: o > 0 ? 1 : 3,
+      weight: o > 0 ? 0 : 3,
     });
   }
   if (i.productsMissingCost > 0) {

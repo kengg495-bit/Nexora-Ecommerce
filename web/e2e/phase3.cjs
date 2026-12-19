@@ -78,6 +78,24 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await k.goto(U + base + "/ai?view=all");
   ok((await k.textContent("main")).includes("Approved"), "saving the cost closed the request");
 
+  // Stock: a blind count starts tracking; a delivery from the supplier adds to it; the log explains the number.
+  await k.click("nav >> text=Stock"); await k.waitForURL("**/stock");
+  ok(!(await k.textContent("main")).includes("not switched on"), "stock is switched on");
+  await k.click("nav[aria-label='Show'] >> text=Count"); await k.waitForURL("**/stock?show=count");
+  const countRow = k.locator("tr", { hasText: "Aloe Calm Gel" });
+  await countRow.locator("input[name='qty']").fill("20");
+  await countRow.locator("button:has-text('Save count')").click();
+  await k.waitForSelector("text=Aloe Calm Gel: started tracking at 20.");
+  ok(true, "first count starts tracking");
+  await k.goto(U + base + "/stock?show=all");
+  const stockRow = k.locator("tr", { hasText: "Aloe Calm Gel" }).first();
+  await stockRow.locator("summary:has-text('Update')").click();
+  await stockRow.locator("[aria-label='Received Aloe Calm Gel']").fill("5");
+  await stockRow.locator("button:has-text('Received')").click();
+  await k.waitForSelector("text=Aloe Calm Gel: now 25 on hand.");
+  ok((await k.textContent("main")).includes("Received"), "the delivery is in the latest changes");
+  await shot(k, "p3-stock.png");
+
   // AI settings: usage is counted; switching the Order Encoder off disables the AI button.
   await k.click("a:has-text('What the AI may do')"); await k.waitForURL("**/ai/settings");
   ok(/[1-9]\d* of 300 AI tasks/.test(await k.textContent("main")), "AI use this month counted");
