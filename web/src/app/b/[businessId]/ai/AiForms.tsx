@@ -1,12 +1,28 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { decideAction, saveAgentMode, saveHandoff, setCostFromAction } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { HANDOFF_TOPICS, MODE_LABEL, type AgentMode } from "@/lib/ai/agents";
 
-export function DecideButtons({ businessId, actionId, status }: { businessId: string; actionId: string; status: string }) {
+/** Copies a drafted message so staff can paste it in Messenger, SMS or Viber. */
+export function CopyText({ text, label = "Copy message" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button type="button" className="btn small" onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setDone(true);
+        setTimeout(() => setDone(false), 2000);
+      } catch {
+        setDone(false);
+      }
+    }}>{done ? "Copied ✓" : label}</button>
+  );
+}
+
+export function DecideButtons({ businessId, actionId, status, approveLabel = "Approve" }: { businessId: string; actionId: string; status: string; approveLabel?: string }) {
   const [state, action] = useActionState(decideAction, undefined);
   return (
     <form action={action} className="row">
@@ -14,7 +30,7 @@ export function DecideButtons({ businessId, actionId, status }: { businessId: st
       <input type="hidden" name="action_id" value={actionId} />
       {status === "needs_ok" && (
         <>
-          <SubmitButton className="btn small pri" name="decision" value="approved" pendingText="…">Approve</SubmitButton>
+          <SubmitButton className="btn small pri" name="decision" value="approved" pendingText="…">{approveLabel}</SubmitButton>
           <SubmitButton className="btn small" name="decision" value="rejected" pendingText="…">Dismiss</SubmitButton>
         </>
       )}

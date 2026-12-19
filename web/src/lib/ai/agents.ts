@@ -18,13 +18,15 @@ export type Agent = {
   askLabel?: string;
 };
 
-export const LIVE_PHASE = 3;
+export const LIVE_PHASE = 4;
 
 export const AGENTS: Agent[] = [
   { key: "order_encoder", name: "Order Encoder", job: "Turns a chat or screenshot into an order", color: "#433cdf", icon: "encode",
     forWho: "Encoders", modes: ["ask", "off"], phase: 3, askLabel: "Fills the form; a person saves" },
   { key: "cod_risk", name: "COD Risk Check", job: "Flags buyers likely to refuse a COD parcel", color: "#945307", icon: "orders",
-    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], phase: 4 },
+    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], phase: 4, askLabel: "Flags it; a person confirms with the buyer" },
+  { key: "move_in", name: "Move-in Assistant", job: "Matches the columns of any spreadsheet you upload", color: "#2365a7", icon: "upload",
+    forWho: "Everyone who uploads", modes: ["ask", "off"], phase: 4, askLabel: "Suggests; a person confirms" },
   { key: "daily_brief", name: "Daily Brief", job: "Yesterday's sales, profit and problems at 8 AM", color: "#087532", icon: "home",
     forWho: "Owner, Finance", modes: ["auto", "off"], phase: 5 },
   { key: "ask_verity", name: "Ask Verity", job: "Answers questions about your numbers", color: "#2365a7", icon: "activity",

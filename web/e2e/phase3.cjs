@@ -36,10 +36,24 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await k.waitForURL(/\/b\/[0-9a-f-]{36}$/);
   const base = new URL(k.url()).pathname;
 
+  // COD Risk Check: the encode flow saved a COD order with no barangay or city, so the AI feed asks
+  // to confirm it with the buyer. "Buyer said YES" closes it (and moves the order to Confirmed).
+  await k.goto(U + base + "/ai");
+  ok((await k.textContent("main")).includes("with Lia Cruz before shipping"), "COD Risk Check flagged the vague COD order");
+  ok((await k.locator("button:has-text('Copy message')").count()) === 1, "the buyer message can be copied");
+  await k.click("button:has-text('Buyer said YES')");
+  await k.locator("button:has-text('Buyer said YES')").waitFor({ state: "detached" });
+  ok(true, "Buyer said YES closes the COD check");
+
   // Encoding a brand-new product asks for its cost in the AI feed.
+  // COD Risk Check: a vague address on a COD order is flagged before saving.
   await k.goto(U + base + "/orders/new");
-  await k.fill("#e-name", "Ana Reyes"); await k.fill("#e-phone", "0918 555 1234"); await k.fill("#e-address", "5 Luna St");
+  await k.fill("#e-name", "Ana Reyes"); await k.fill("#e-address", "5 Luna St"); await k.fill("#e-phone", "0918 555 4321");
   await k.fill("[aria-label='Item 1']", "Aloe Calm Gel"); await k.fill("[aria-label='Price 1']", "180");
+  await k.waitForSelector("text=COD Risk Check:"); // runs when the phone field loses focus
+  ok((await k.textContent("main")).includes("The address has no barangay."), "COD Risk Check flags a vague address");
+  // A complete address is low risk, so only the cost request below reaches the AI feed.
+  await k.fill("#e-address", "5 Luna St, Brgy. Kapitolyo"); await k.fill("#e-city", "Pasig City");
   await k.click("button:has-text('Save order')"); await k.waitForSelector("text=Saved order");
   ok((await k.textContent("text=New product: Aloe Calm Gel").catch(() => "")) !== null, "form said the product is new");
   await k.goto(U + base + "/ai");
