@@ -36,6 +36,15 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await k.waitForURL(/\/b\/[0-9a-f-]{36}$/);
   const base = new URL(k.url()).pathname;
 
+  // COD Risk Check: the encode flow saved a COD order with no barangay or city, so the AI feed asks
+  // to confirm it with the buyer. "Buyer said YES" closes it (and moves the order to Confirmed).
+  await k.goto(U + base + "/ai");
+  ok((await k.textContent("main")).includes("with Lia Cruz before shipping"), "COD Risk Check flagged the vague COD order");
+  ok((await k.locator("button:has-text('Copy message')").count()) === 1, "the buyer message can be copied");
+  await k.click("button:has-text('Buyer said YES')");
+  await k.locator("button:has-text('Buyer said YES')").waitFor({ state: "detached" });
+  ok(true, "Buyer said YES closes the COD check");
+
   // Encoding a brand-new product asks for its cost in the AI feed.
   // COD Risk Check: a vague address on a COD order is flagged before saving.
   await k.goto(U + base + "/orders/new");
