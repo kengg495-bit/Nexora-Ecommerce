@@ -22,6 +22,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
     { href: base, label: money ? "Profit" : "Home", icon: "home" },
     ...(writes && !creative ? [{ href: `${base}/import`, label: "Upload files", icon: "upload" }] : []),
     ...(writes && !creative ? [{ href: `${base}/orders/new`, label: "Encode an order", icon: "encode", section: "Sell" }] : []),
+    ...(!creative ? [{ href: `${base}/orders/board`, label: "Orders board", icon: "board", section: "Sell" }] : []),
     ...(!creative ? [{ href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell" }] : []),
     { href: `${base}/products`, label: "Products", icon: "products", section: "Sell" },
     ...(money ? [{ href: `${base}/recovery`, label: "Money recovery", icon: "recover", section: "Money" }] : []),
