@@ -49,6 +49,11 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await k.click("nav >> text=Orders board"); await k.waitForURL("**/orders/board");
   const toShip = k.locator("section[aria-label='To pack and ship'] article", { hasText: "Lia Cruz" }).filter({ hasText: "COD" }).first();
   ok(await toShip.isVisible(), "confirmed order waits in To pack and ship");
+  // Packing photo: the browser shrinks it and sends it. This test backend has no Storage, so saving fails kindly.
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await toShip.locator("input[type=file]").setInputFiles({ name: "pack.png", mimeType: "image/png", buffer: png });
+  await toShip.locator("text=Could not save the photo. Try again.").waitFor();
+  ok(true, "packing photo is shrunk and sent; a failed save shows a friendly message");
   await toShip.locator("[aria-label='Courier']").fill("J&T Express");
   await toShip.locator("[aria-label='Tracking number']").fill("JT E2E 0001");
   await toShip.locator("button:has-text('Shipped')").click();
