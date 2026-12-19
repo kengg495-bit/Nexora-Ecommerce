@@ -114,6 +114,12 @@ async function importNow(p) {
   await k.goto(U + base + "/products");
   await shot(k, "p2-05-products.png");
 
+  // Money recovery: the owner sees what couriers still owe (the database checks test the cases themselves).
+  await k.click("nav >> text=Money recovery"); await k.waitForURL("**/recovery");
+  const rec = await k.textContent("main");
+  ok(rec.includes("You can still claim") && rec.includes("Won back") && !rec.includes("not switched on"), "money recovery page works");
+  await shot(k, "p2-06-recovery.png");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
@@ -127,6 +133,9 @@ async function importNow(p) {
   const staffHome = await m.textContent("main");
   ok(staffHome.includes("To ship") && !staffHome.includes("Estimated profit") && !staffHome.includes("₱"), "staff home has no money");
   ok(!(await m.isVisible("nav >> text=Ads and expenses")), "staff nav has no ad spend");
+  ok(!(await m.isVisible("nav >> text=Money recovery")), "staff nav has no money recovery");
+  await m.goto(U + base + "/recovery");
+  ok(!(await m.textContent("main")).includes("You can still claim"), "staff cannot open money recovery");
   await m.goto(U + base + "/products");
   const staffProducts = await m.textContent("main");
   ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");

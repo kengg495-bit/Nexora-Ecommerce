@@ -117,6 +117,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         .eq("status", "delivered")
         .in("settlement_status", ["pending", "disputed"])
         .in("payment_method", ["cod", "cop", "marketplace"])
+        .in("collected_by", ["courier", "platform"])
         .or(`delivered_at.lt.${unpaidCutoff.toISOString()},and(delivered_at.is.null,order_date.lt.${ymd(daysAgo(UNPAID_DAYS + 4))})`)
         .limit(UNPAID_READ),
       supabase.from("ai_actions").select("id", { count: "exact", head: true })
@@ -233,7 +234,7 @@ function NeedsAttention({ items, base, canWrite }: { items: AttentionItem[]; bas
               <span className="attention-icon" aria-hidden>{it.icon}</span>
               <span className="attention-title">{it.title}</span>
               <span className="attention-detail muted">{it.detail}</span>
-              {(canWrite || it.href !== "/import") && (
+              {(canWrite || !it.href.startsWith("/import")) && (
                 <Link className={it.primary ? "btn small pri" : "btn small"} href={`${base}${it.href}`}>
                   {it.cta}
                 </Link>
