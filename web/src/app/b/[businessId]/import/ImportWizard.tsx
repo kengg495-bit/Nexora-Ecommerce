@@ -18,6 +18,7 @@ import {
   type Mapping,
   type OrderStatus,
 } from "@/lib/imports.ts";
+import { assistMapping, type MoveInResult } from "@/lib/moveIn.ts";
 
 type Parsed = { fileName: string; headers: string[]; rows: unknown[][] };
 
@@ -45,7 +46,8 @@ async function readFile(file: File): Promise<Parsed> {
   return { fileName: file.name, headers: head.map((h) => String(h ?? "").trim()), rows };
 }
 
-export function ImportWizard({ businessId, canImportAds }: { businessId: string; canImportAds: boolean }) {
+export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { businessId: string; canImportAds: boolean; moveInOn?: boolean }) {
+  const [how, setHow] = useState<MoveInResult["how"]>({});
   const [kind, setKind] = useState<ImportKind>("orders");
   const [source, setSource] = useState("shopee");
   const [reportName, setReportName] = useState("");
@@ -77,6 +79,7 @@ export function ImportWizard({ businessId, canImportAds }: { businessId: string;
     setResult(null);
     setFileError(null);
     setRemembered(false);
+    setHow({});
   }
 
   async function onFile(file: File | undefined) {
@@ -93,8 +96,17 @@ export function ImportWizard({ businessId, canImportAds }: { businessId: string;
         setFields(Object.fromEntries(Object.entries(saved.fields).filter(([, col]) => p.headers.includes(col))));
         setStatusValues(saved.statusValues ?? {});
         setRemembered(true);
+        setHow({});
+      } else if (moveInOn) {
+        // Move-in Assistant: names, similar and Taglish names, then what the cells look like.
+        const r = assistMapping(kind, p.headers, p.rows);
+        setFields(r.fields);
+        setHow(r.how);
+        setStatusValues({});
+        setRemembered(false);
       } else {
         setFields(guessMapping(kind, p.headers));
+        setHow({});
         setStatusValues({});
         setRemembered(false);
       }
@@ -213,6 +225,12 @@ export function ImportWizard({ businessId, canImportAds }: { businessId: string;
           </div>
           {remembered ? (
             <p className="notice ok">We remembered how you matched this file last time. Check and continue.</p>
+          ) : Object.keys(how).length > 0 ? (
+            <p className="notice">
+              <b>Move-in Assistant</b> matched {Object.keys(how).length} of {def.fields.length} columns
+              {Object.values(how).some((h) => h.by !== "name") ? ", some by what the cells contain" : ""}. Check each one and fix any that are wrong.
+              Next time, a file with the same columns is matched for you.
+            </p>
           ) : (
             <p className="muted small">We guessed the columns. Fix any that are wrong. Next time, a file with the same columns is matched for you.</p>
           )}
@@ -231,10 +249,17 @@ export function ImportWizard({ businessId, canImportAds }: { businessId: string;
                       </td>
                       <td style={{ minWidth: 200 }}>
                         <select aria-label={f.label} value={col}
-                          onChange={(e) => setFields((m) => ({ ...m, [f.key]: e.target.value }))}>
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setFields((m) => ({ ...m, [f.key]: v }));
+                            setHow((h) => Object.fromEntries(Object.entries(h).filter(([k]) => k !== f.key)));
+                          }}>
                           <option value="">— not in this file —</option>
                           {parsed.headers.map((h, i) => h && <option key={`${h}-${i}`} value={h}>{h}</option>)}
                         </select>
+                        {how[f.key] && how[f.key].by !== "name" && col === fields[f.key] && (
+                          <div className="small muted" style={{ marginTop: 4 }}>Matched because {how[f.key].why}.</div>
+                        )}
                       </td>
                       <td className="small muted" style={{ maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {sample instanceof Date ? sample.toISOString().slice(0, 10) : String(sample ?? "")}
