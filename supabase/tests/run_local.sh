@@ -20,4 +20,6 @@ out=$(run supabase/tests/04_encode_order_check.sql 2>&1) || true
 echo "$out" | grep -q "encode order checks passed" || { echo "$out"; echo "FAILED: 04_encode_order_check"; exit 1; }
 out=$(run supabase/tests/05_ai_foundation_check.sql 2>&1) || true
 echo "$out" | grep -q "phase 3 ai checks passed" || { echo "$out"; echo "FAILED: 05_ai_foundation_check"; exit 1; }
+out=$(run supabase/tests/06_money_recovery_check.sql 2>&1) || true
+echo "$out" | grep -q "money recovery checks passed" || { echo "$out"; echo "FAILED: 06_money_recovery_check"; exit 1; }
 echo "All database checks passed"

@@ -48,8 +48,8 @@ export function buildAttention(i: AttentionInput): AttentionItem[] {
       icon: "⏱",
       title: `Not paid out after ${UNPAID_DAYS} days`,
       detail: `${i.unpaid.capped ? "At least " : ""}${formatPeso(i.unpaid.centavos, { whole: true })} · ${i.unpaid.capped ? `${i.unpaid.count}+ delivered orders` : plural(i.unpaid.count, "delivered order", "delivered orders")} the courier or platform still owes`,
-      cta: "Upload remittance report",
-      href: "/import",
+      cta: "Get it back",
+      href: "/recovery",
       tier: 2,
       weight: i.unpaid.centavos,
     });
