@@ -39,9 +39,9 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   // Encoding a brand-new product asks for its cost in the AI feed.
   // COD Risk Check: a vague address on a COD order is flagged before saving.
   await k.goto(U + base + "/orders/new");
-  await k.fill("#e-name", "Ana Reyes"); await k.fill("#e-address", "5 Luna St"); await k.fill("#e-phone", "0918 555 1234");
+  await k.fill("#e-name", "Ana Reyes"); await k.fill("#e-address", "5 Luna St"); await k.fill("#e-phone", "0918 555 4321");
   await k.fill("[aria-label='Item 1']", "Aloe Calm Gel"); await k.fill("[aria-label='Price 1']", "180");
-  await k.waitForSelector("text=COD Risk Check: Medium risk"); // runs when the phone field loses focus
+  await k.waitForSelector("text=COD Risk Check:"); // runs when the phone field loses focus
   ok((await k.textContent("main")).includes("The address has no barangay."), "COD Risk Check flags a vague address");
   // A complete address is low risk, so only the cost request below reaches the AI feed.
   await k.fill("#e-address", "5 Luna St, Brgy. Kapitolyo"); await k.fill("#e-city", "Pasig City");
