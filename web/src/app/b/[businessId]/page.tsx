@@ -4,6 +4,7 @@ import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
 import { formatBps, formatPeso } from "@/lib/money";
 import { RANGES, resolveRange } from "@/lib/period";
 import { buildAttention, SHIP_DAYS, UNPAID_DAYS, type AttentionItem } from "@/lib/attention";
+import { stockSummary, type StockProduct } from "@/lib/stock";
 
 const UNPAID_READ = 1000; // the most rows Supabase returns in one read
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
@@ -102,7 +103,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
   const args = { p_business_id: business.id, p_from: range.from, p_to: range.to };
   const unpaidCutoff = daysAgo(UNPAID_DAYS);
   // Everything at once: the profit numbers and the "Needs attention" checks.
-  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }, { data: unpaidRows }, { count: codToConfirm }, { count: lateToShip }] =
+  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }, { data: unpaidRows }, { count: codToConfirm }, { count: lateToShip }, stockRead] =
     await Promise.all([
       supabase.rpc("profit_breakdown", args).single<Breakdown>(),
       supabase.rpc("profit_summary", args).single<Summary>(),
@@ -124,6 +125,9 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         .eq("business_id", business.id).eq("status", "needs_ok").eq("kind", "cod_confirm"),
       supabase.from("orders").select("id", { count: "exact", head: true })
         .eq("business_id", business.id).in("status", ["pending", "confirmed"]).lt("order_date", ymd(daysAgo(SHIP_DAYS))),
+      // Counted products, for "out of stock" (fails quietly before the stock SQL is run).
+      supabase.from("products").select("id, name, sku, stock_tracked, stock_on_hand, low_stock_at")
+        .eq("business_id", business.id).eq("is_active", true).eq("stock_tracked", true).limit(2000),
     ]);
   const b = bd as Breakdown;
   const s = sm as Summary;
@@ -145,6 +149,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
     productsMissingCost: Number(b.products_missing_cost),
     rtsRateBps: s.rts_rate_bps === null ? null : Number(s.rts_rate_bps),
     finishedOrders: Number(s.delivered_count) + Number(s.rts_count),
+    stock: stockRead.error ? undefined : stockSummary((stockRead.data ?? []) as StockProduct[]),
   });
   const sales = Number(b.delivered_revenue_centavos);
 
