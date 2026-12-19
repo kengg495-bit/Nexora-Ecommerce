@@ -136,6 +136,17 @@ code { font-family: var(--font-geist-mono), monospace; font-size: .9em; }
   .attention li { grid-template-columns: 28px 1fr; }
   .attention-detail, .attention li .btn { grid-column: 2; justify-self: start; }
 }
+/* Orders board: one column per step, scrolls sideways on small screens. */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.board-lane { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+.board-lane header h2 { font-size: 16px; margin: 0; }
+.board-lane header p { margin: 2px 0 0; }
+.board-empty { margin: 4px 0; }
+.board-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.board-card.late { border-color: #f4d8b4; box-shadow: inset 3px 0 0 var(--cod); }
+.board-items { margin: 2px 0; padding-left: 18px; }
+.board-actions { margin-top: 6px; }
+.board-actions input, .board-actions select { font-size: 13px; padding: 6px 8px; min-width: 0; }
 .metrics { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .metric .value { font-size: 30px; font-weight: 600; letter-spacing: -.03em; line-height: 1.25; margin: 2px 0 4px; }
 

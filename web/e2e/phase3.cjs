@@ -45,6 +45,17 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await k.locator("button:has-text('Buyer said YES')").waitFor({ state: "detached" });
   ok(true, "Buyer said YES closes the COD check");
 
+  // Orders board: the confirmed order is in "To pack and ship"; shipping it moves it to "On the way".
+  await k.click("nav >> text=Orders board"); await k.waitForURL("**/orders/board");
+  const toShip = k.locator("section[aria-label='To pack and ship'] article", { hasText: "Lia Cruz" }).first();
+  ok(await toShip.isVisible(), "confirmed order waits in To pack and ship");
+  await toShip.locator("[aria-label='Courier']").fill("J&T Express");
+  await toShip.locator("[aria-label='Tracking number']").fill("JT E2E 0001");
+  await toShip.locator("button:has-text('Shipped')").click();
+  await k.locator("section[aria-label='On the way'] article", { hasText: "JTE2E0001" }).waitFor();
+  ok(true, "shipping moves the order to On the way with its tracking number");
+  await shot(k, "p3-board.png");
+
   // Encoding a brand-new product asks for its cost in the AI feed.
   // COD Risk Check: a vague address on a COD order is flagged before saving.
   await k.goto(U + base + "/orders/new");

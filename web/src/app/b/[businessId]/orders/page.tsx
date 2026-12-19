@@ -58,6 +58,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
         <h1 style={{ margin: 0 }}>Orders</h1>
         <div className="row">
           <span className="muted small">{(count ?? 0).toLocaleString()} orders</span>
+          <Link className="btn small" href={`/b/${business.id}/orders/board`}>Board view</Link>
           {CAN_WRITE.includes(role) && <Link className="btn small pri" href={`/b/${business.id}/orders/new`}>+ Encode an order</Link>}
         </div>
       </div>

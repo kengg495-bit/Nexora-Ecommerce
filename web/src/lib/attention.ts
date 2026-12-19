@@ -84,8 +84,8 @@ export function buildAttention(i: AttentionInput): AttentionItem[] {
       icon: "📦",
       title: `${plural(i.lateToShip, "order", "orders")} not shipped after ${SHIP_DAYS} days`,
       detail: "Late parcels get refused more often",
-      cta: "See open orders",
-      href: "/orders?status=open",
+      cta: "Open the board",
+      href: "/orders/board",
       tier: 1,
       weight: 1,
     });
