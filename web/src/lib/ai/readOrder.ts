@@ -8,16 +8,21 @@ import type { Usage } from "@/lib/ai/runner";
 // Reads one order out of a pasted chat and/or screenshots (chat, GCash or bank receipt).
 // The AI only fills in a draft. A person checks it and presses Save; nothing is saved here.
 
-// Two providers:
+// Three providers:
 // - "anthropic" (default): Claude, paid per use. Needs ANTHROPIC_API_KEY.
+// - "gemini": Google Gemini API. Set AI_PROVIDER=gemini and GEMINI_API_KEY (from Google AI Studio).
+//   The free tier costs nothing but has daily limits, and Google may use free-tier content to improve
+//   its products: the owner chose this knowingly. VERITY_AI_MODEL picks the model (default below).
 // - "ollama": a free, open-source model running on your own computer or server (https://ollama.com).
 //   Set AI_PROVIDER=ollama, OLLAMA_URL (default http://127.0.0.1:11434) and VERITY_AI_MODEL (a vision model, e.g. qwen2.5vl:7b).
-const PROVIDER = process.env.AI_PROVIDER === "ollama" ? "ollama" : "anthropic";
+const PROVIDER = process.env.AI_PROVIDER === "ollama" ? "ollama" : process.env.AI_PROVIDER === "gemini" ? "gemini" : "anthropic";
 const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
-const MODEL = process.env.VERITY_AI_MODEL || (PROVIDER === "ollama" ? "qwen2.5vl:7b" : "claude-opus-5-5");
+const DEFAULT_MODEL = { ollama: "qwen2.5vl:7b", gemini: "gemini-flash-lite-latest", anthropic: "claude-opus-5-5" };
+const MODEL = process.env.VERITY_AI_MODEL || DEFAULT_MODEL[PROVIDER];
 
-/** True when the server has an AI to read with: an Anthropic API key, or AI_PROVIDER=ollama. */
-export const aiEnabled = () => PROVIDER === "ollama" || Boolean(process.env.ANTHROPIC_API_KEY);
+/** True when the server has an AI to read with: an Anthropic or Gemini API key, or AI_PROVIDER=ollama. */
+export const aiEnabled = () =>
+  PROVIDER === "ollama" || (PROVIDER === "gemini" ? Boolean(process.env.GEMINI_API_KEY) : Boolean(process.env.ANTHROPIC_API_KEY));
 
 const OrderSchema = z.object({
   channel: z.enum(["facebook", "instagram", "tiktok", "shopee", "lazada", "website", "other"]),
@@ -104,8 +109,59 @@ async function readWithOllama(text: string, images: ReadImage[], products: Produ
   };
 }
 
+/** Gemini API (REST, no extra package). Same instructions and the same JSON shape as Claude. */
+async function readWithGemini(text: string, images: ReadImage[], products: ProductOption[]) {
+  // Gemini accepts a subset of JSON Schema; "$schema" is not part of it.
+  const { $schema: _drop, ...schema } = z.toJSONSchema(OrderSchema) as Record<string, unknown>;
+  void _drop;
+  let res: Response;
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
+      signal: AbortSignal.timeout(60_000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{
+          role: "user",
+          parts: [
+            ...images.map((i) => ({ inline_data: { mime_type: i.media_type, data: i.data } })),
+            { text: userText(text, productList(products)) },
+          ],
+        }],
+        generationConfig: { temperature: 0, responseMimeType: "application/json", responseJsonSchema: schema },
+      }),
+    });
+  } catch {
+    throw new Error("Could not reach the AI (Gemini). Use the free reader or type the order in.");
+  }
+  if (res.status === 429) throw new Error("The free AI (Gemini) hit its limit for now. Use the free reader, or try again later.");
+  if (!res.ok) throw new Error(`The AI (Gemini) said ${res.status}. Use the free reader or type the order in.`);
+  const body = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+    modelVersion?: string;
+  };
+  let parsed: ReadOrderResult;
+  try {
+    const out = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    parsed = OrderSchema.parse(JSON.parse(out));
+  } catch {
+    throw new Error("The AI reply was incomplete. Please try again or type the order in.");
+  }
+  return {
+    result: parsed,
+    usage: {
+      model: `gemini:${body.modelVersion ?? MODEL}`,
+      input_tokens: body.usageMetadata?.promptTokenCount ?? 0,
+      output_tokens: body.usageMetadata?.candidatesTokenCount ?? 0,
+    },
+  };
+}
+
 export async function readOrder(text: string, images: ReadImage[], products: ProductOption[]): Promise<{ result: ReadOrderResult; usage: Usage }> {
   if (PROVIDER === "ollama") return readWithOllama(text, images, products);
+  if (PROVIDER === "gemini") return readWithGemini(text, images, products);
   const client = new Anthropic();
   const list = productList(products);
 
