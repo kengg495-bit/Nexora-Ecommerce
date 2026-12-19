@@ -147,6 +147,12 @@ code { font-family: var(--font-geist-mono), monospace; font-size: .9em; }
 .board-items { margin: 2px 0; padding-left: 18px; }
 .board-actions { margin-top: 6px; }
 .board-actions input, .board-actions select { font-size: 13px; padding: 6px 8px; min-width: 0; }
+.board-photo-pick { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.board-photo-pick label { position: relative; cursor: pointer; }
+.board-photo-pick label:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.board-photo-pick label.disabled { opacity: .6; cursor: wait; }
+.board-photo-pick input { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; }
+.board-photo { display: block; width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 .metrics { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .metric .value { font-size: 30px; font-weight: 600; letter-spacing: -.03em; line-height: 1.25; margin: 2px 0 4px; }
 

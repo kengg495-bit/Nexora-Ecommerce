@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CardActions, CourierList } from "./BoardForms";
+import { CardActions, CourierList, PackingPhoto } from "./BoardForms";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
 import { formatPeso } from "@/lib/money";
+import { PHOTO_BUCKET } from "@/lib/packingPhoto";
 import { ageDays, laneOf, LANES, RTS_LABEL, RTS_STATUSES, type Lane, type RtsStatus } from "@/lib/orderFlow";
 
 export const metadata: Metadata = { title: "Orders board" };
@@ -12,13 +13,13 @@ type Row = {
   id: string; external_ref: string | null; order_date: string; channel: string; status: string;
   customer_name: string | null; customer_phone: string | null; address: string | null; city: string | null;
   payment_method: string; collect_amount_centavos: number; courier: string | null; tracking_number: string | null;
-  returned_at: string | null; return_condition: string | null; notes: string | null;
+  returned_at: string | null; return_condition: string | null; notes: string | null; packing_photo_path: string | null;
   order_items: { product_name: string; quantity: number }[];
 };
 
 const COLS =
   "id, external_ref, order_date, channel, status, customer_name, customer_phone, address, city, payment_method, " +
-  "collect_amount_centavos, courier, tracking_number, returned_at, return_condition, notes, order_items(product_name, quantity)";
+  "collect_amount_centavos, courier, tracking_number, returned_at, return_condition, notes, packing_photo_path, order_items(product_name, quantity)";
 const PAY: Record<string, string> = { cod: "COD", cop: "Pay on pickup", prepaid: "Paid", marketplace: "Marketplace", credit_terms: "Pay later", other: "Other" };
 
 const RECENT_DAYS = 45;
@@ -68,6 +69,13 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
     const lane = laneOf(r);
     if (lane) byLane.get(lane)!.push(r);
   }
+  // Packing photos: links that work for one hour, made in one request. None when storage is not set up.
+  const paths = rows.map((r) => r.packing_photo_path).filter((p): p is string => Boolean(p));
+  const photoUrl = new Map<string, string>();
+  if (paths.length) {
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+    for (const s of data ?? []) if (s.path && s.signedUrl) photoUrl.set(s.path, s.signedUrl);
+  }
 
   return (
     <div className="stack">
@@ -116,6 +124,15 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
                     {o.courier && <div className="small muted">{o.courier}{o.tracking_number ? ` · ${o.tracking_number}` : ""}</div>}
                     {lane.key === "returning" && <div className="small muted">{RTS_LABEL[o.status as RtsStatus]}</div>}
                     {o.notes && <div className="small muted">Note: {o.notes}</div>}
+                    {o.packing_photo_path && photoUrl.has(o.packing_photo_path) && (
+                      <a href={photoUrl.get(o.packing_photo_path)} target="_blank" rel="noreferrer" title="Open the packing photo">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a private link that expires; next/image cannot cache it */}
+                        <img className="board-photo" src={photoUrl.get(o.packing_photo_path)} alt={`Packing photo of ${o.external_ref ?? "this order"}`} loading="lazy" />
+                      </a>
+                    )}
+                    {canMove && lane.key === "ship" && (
+                      <PackingPhoto businessId={business.id} orderId={o.id} hasPhoto={Boolean(o.packing_photo_path)} />
+                    )}
                     {canMove && lane.key !== "delivered" && (
                       <CardActions businessId={business.id} orderId={o.id} lane={lane.key} courier={o.courier} tracking={o.tracking_number} />
                     )}

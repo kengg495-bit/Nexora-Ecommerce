@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/components/FormMessage";
 import { requireMembership } from "@/lib/auth";
 import { pickBand, pickCategory, pickChannels } from "@/lib/options";
+import { PHOTO_BUCKET } from "@/lib/packingPhoto";
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
@@ -34,6 +35,11 @@ export async function deleteBusiness(_prev: FormState, formData: FormData): Prom
   if (String(formData.get("confirm") ?? "").trim() !== business.name) {
     return { error: `Type "${business.name}" exactly to confirm.` };
   }
+  // Packing photos are files, not rows: remove them first so they do not stay in storage.
+  const { data: photos } = await supabase.from("orders").select("packing_photo_path")
+    .eq("business_id", businessId).not("packing_photo_path", "is", null).limit(5000);
+  const paths = (photos ?? []).map((r) => r.packing_photo_path as string);
+  for (let i = 0; i < paths.length; i += 500) await supabase.storage.from(PHOTO_BUCKET).remove(paths.slice(i, i + 500));
   const { error } = await supabase.from("businesses").delete().eq("id", businessId);
   if (error) return { error: "Could not delete. Please try again." };
   redirect("/businesses");

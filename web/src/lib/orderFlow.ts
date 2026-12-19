@@ -13,7 +13,7 @@ export const COURIERS = ["J&T Express", "Flash Express", "LBC", "Ninja Van", "JR
 
 export const LANES: { key: Lane; title: string; help: string }[] = [
   { key: "confirm", title: "To confirm", help: "New orders. Confirm with the buyer before packing." },
-  { key: "ship", title: "To pack and ship", help: "Confirmed. Pack it, hand it to the courier, add the tracking number." },
+  { key: "ship", title: "To pack and ship", help: "Confirmed. Pack it, take a packing photo, hand it to the courier, add the tracking number." },
   { key: "on_the_way", title: "On the way", help: "With the courier, last 45 days. Mark delivered or returned." },
   { key: "returning", title: "Coming back", help: "Returns from the last 45 days. Mark them when they reach you." },
   { key: "delivered", title: "Delivered", help: "The last 7 days." },

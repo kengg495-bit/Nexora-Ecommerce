@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { moveOrderAction } from "./actions";
+import { savePackingPhotoAction } from "./photoActions";
 import { FormMessage } from "@/components/FormMessage";
 import { CONDITION_LABEL, COURIERS, RETURN_CONDITIONS, RTS_LABEL, RTS_STATUSES, type Lane } from "@/lib/orderFlow";
+import { fitSize } from "@/lib/packingPhoto";
 
 /** The buttons on one card of the Orders board, for the lane it is in. */
 export function CardActions({ businessId, orderId, lane, courier, tracking }: {
@@ -73,5 +75,62 @@ export function CourierList() {
     <datalist id="couriers">
       {COURIERS.map((c) => <option key={c} value={c} />)}
     </datalist>
+  );
+}
+
+/** Shrinks a photo in the browser (about 100-200 KB) so uploads are quick on mobile data and storage stays small. */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode(); // the browser turns the photo upright from its camera data
+    const { width, height } = fitSize(img.naturalWidth, img.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d")!.drawImage(img, 0, 0, width, height);
+    return await new Promise((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no photo"))), "image/jpeg", 0.7));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** "Packing photo" button: opens the camera on phones, shrinks the photo, saves it on the order. */
+export function PackingPhoto({ businessId, orderId, hasPhoto }: { businessId: string; orderId: string; hasPhoto: boolean }) {
+  const [state, action, saving] = useActionState(savePackingPhotoAction, undefined);
+  const [shrinking, setShrinking] = useState(false);
+  const [problem, setProblem] = useState("");
+  const busy = saving || shrinking;
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // so the same photo can be picked again after a failure
+    if (!file) return;
+    setProblem("");
+    setShrinking(true);
+    try {
+      const blob = await shrinkPhoto(file);
+      const fd = new FormData();
+      fd.set("business_id", businessId);
+      fd.set("order_id", orderId);
+      fd.set("photo", new File([blob], "packing.jpg", { type: "image/jpeg" }));
+      startTransition(() => action(fd));
+    } catch {
+      setProblem("Could not read that photo. Try taking it again.");
+    } finally {
+      setShrinking(false);
+    }
+  }
+
+  return (
+    <div className="board-photo-pick">
+      <label className={`btn small${busy ? " disabled" : ""}`} aria-disabled={busy}>
+        {busy ? "Saving photo…" : hasPhoto ? "📷 Retake packing photo" : "📷 Packing photo"}
+        <input type="file" accept="image/*" capture="environment" onChange={onPick} disabled={busy} />
+      </label>
+      {problem ? <p className="notice error" role="alert">{problem}</p> : <FormMessage state={state} />}
+    </div>
   );
 }
