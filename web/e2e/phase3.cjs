@@ -93,7 +93,8 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await stockRow.locator("[aria-label='Received Aloe Calm Gel']").fill("5");
   await stockRow.locator("button:has-text('Received')").click();
   await k.waitForSelector("text=Aloe Calm Gel: now 25 on hand.");
-  ok((await k.textContent("main")).includes("Received"), "the delivery is in the latest changes");
+  const change = k.locator("section", { hasText: "Latest changes" }).locator("tr", { hasText: "Aloe Calm Gel" }).first();
+  ok((await change.textContent()).includes("+5"), "the delivery is in the latest changes");
   await shot(k, "p3-stock.png");
 
   // AI settings: usage is counted; switching the Order Encoder off disables the AI button.

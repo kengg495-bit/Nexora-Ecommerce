@@ -2,8 +2,9 @@
 -- Phase 4: Stock that moves with the orders board, blind counts and a low-stock list.
 --
 -- Stock is tracked per product once someone counts it. From then on:
---   * an order leaving "to confirm / to pack" (shipped, or straight to delivered/returned by an upload) takes its items out;
+--   * an order leaving "to confirm / to pack" (shipped, or uploaded as delivered/returned) takes its items out;
 --   * a return marked "OK, can sell again" puts them back; a cancelled order that had left puts them back;
+--   * if the order changes again (a return marked wrongly, items re-uploaded), the moves follow it;
 --   * counts, deliveries from the supplier and adjustments (damaged, lost, freebies) are recorded by staff.
 -- Every change is a row in stock_moves, so the number on hand can always be explained.
 -- Nobody edits the number directly: only these functions and triggers may change it.
@@ -12,6 +13,7 @@
 
 alter table public.products
   add column if not exists stock_tracked boolean not null default false,
+  add column if not exists stock_tracked_since timestamptz,
   add column if not exists stock_on_hand integer not null default 0,
   add column if not exists low_stock_at  integer not null default 5 check (low_stock_at >= 0);
 
@@ -24,7 +26,7 @@ create table if not exists public.stock_moves (
   product_id  uuid not null,
   change      integer not null,
   on_hand     integer not null, -- the number after this move
-  reason      text not null check (reason in ('count', 'received', 'adjust', 'shipped', 'returned', 'cancelled')),
+  reason      text not null check (reason in ('count', 'received', 'adjust', 'shipped', 'returned', 'cancelled', 'corrected')),
   order_id    uuid references public.orders (id) on delete set null,
   note        text check (char_length(note) <= 200),
   created_by  uuid default auth.uid(),
@@ -33,14 +35,13 @@ create table if not exists public.stock_moves (
 );
 create index if not exists stock_moves_business_idx on public.stock_moves (business_id, created_at desc);
 create index if not exists stock_moves_product_idx on public.stock_moves (product_id, created_at desc);
--- One "shipped", one "returned" and one "cancelled" move per order and product: never counted twice.
-create unique index if not exists stock_moves_order_once on public.stock_moves (order_id, product_id, reason)
-  where order_id is not null;
+create index if not exists stock_moves_order_idx on public.stock_moves (order_id) where order_id is not null;
 
 alter table public.stock_moves enable row level security;
 drop policy if exists stock_moves_select on public.stock_moves;
 create policy stock_moves_select on public.stock_moves for select to authenticated using (public.is_member(business_id));
-revoke insert, update, delete on public.stock_moves from authenticated, anon;
+revoke all on public.stock_moves from authenticated, anon;
+grant select on public.stock_moves to authenticated;
 
 -- People may not type a stock number or switch tracking on by hand; the functions below do it.
 -- (Not security definer on purpose: inside those functions current_user is the owner, not "authenticated".)
@@ -69,11 +70,6 @@ create or replace function public.stock_apply(p_business_id uuid, p_product_id u
 returns integer language plpgsql security definer set search_path = '' as $$
 declare v_after integer;
 begin
-  if p_order_id is not null and exists (
-    select 1 from public.stock_moves where order_id = p_order_id and product_id = p_product_id and reason = p_reason
-  ) then
-    return null; -- already done for this order
-  end if;
   update public.products set stock_on_hand = stock_on_hand + p_change
   where id = p_product_id and business_id = p_business_id
   returning stock_on_hand into v_after;
@@ -84,40 +80,83 @@ end;
 $$;
 revoke all on function public.stock_apply(uuid, uuid, integer, text, uuid, text) from public, anon, authenticated;
 
--- Orders move stock: leaving the packing table takes items out; a good return or a cancel after leaving puts them back.
-create or replace function public.orders_move_stock()
-returns trigger language plpgsql security definer set search_path = '' as $$
-declare r record;
+-- Make an order's stock moves match the order as it is now. Safe to call again and again:
+-- what the order should have taken out is compared with what its moves already took out.
+--   should be out: the items, once the order left the packing table (shipped, delivered or returned),
+--                  unless it was cancelled or came back "OK, can sell again".
+-- Orders dated before a product was first counted are left alone (they were already off the shelf when
+-- it was counted), unless the order leaves the packing table in Verity now (p_left_now).
+create or replace function public.sync_order_stock(p_order_id uuid, p_left_now boolean default false)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  o record;
+  r record;
+  v_left boolean;
+  v_delta integer;
 begin
+  select id, business_id, status, return_condition, order_date into o from public.orders where id = p_order_id;
+  if not found then return; end if;
+  v_left := o.status not in ('pending', 'confirmed', 'cancelled') and o.return_condition is distinct from 'resellable';
   for r in
-    select i.product_id, sum(i.quantity)::integer as qty
-    from public.order_items i
-    join public.products p on p.id = i.product_id and p.business_id = i.business_id and p.stock_tracked
-    where i.order_id = new.id and i.product_id is not null
-    group by i.product_id
+    with items as (
+      select i.product_id, sum(i.quantity)::integer as qty from public.order_items i
+      where i.order_id = o.id and i.product_id is not null group by i.product_id
+    ), done as (
+      select m.product_id, sum(m.change)::integer as moved from public.stock_moves m
+      where m.order_id = o.id group by m.product_id
+    )
+    select p.id as product_id, p.stock_tracked_since, coalesce(it.qty, 0) as qty, d.moved
+    from public.products p
+    left join items it on it.product_id = p.id
+    left join done d on d.product_id = p.id
+    where p.business_id = o.business_id and p.stock_tracked and (it.product_id is not null or d.product_id is not null)
+    for update of p
   loop
-    -- Left the packing table (shipped, or an upload says delivered or returned).
-    if old.status in ('pending', 'confirmed') and new.status not in ('pending', 'confirmed', 'cancelled') then
-      perform public.stock_apply(new.business_id, r.product_id, -r.qty, 'shipped', new.id);
+    if r.moved is null and not p_left_now
+       and o.order_date < (r.stock_tracked_since at time zone 'Asia/Manila')::date then
+      continue;
     end if;
-    -- Came back in good condition.
-    if new.return_condition = 'resellable' and old.return_condition is distinct from 'resellable'
-       and exists (select 1 from public.stock_moves m where m.order_id = new.id and m.product_id = r.product_id and m.reason = 'shipped') then
-      perform public.stock_apply(new.business_id, r.product_id, r.qty, 'returned', new.id);
-    end if;
-    -- Cancelled after it had left (and not already put back by a return).
-    if new.status = 'cancelled' and old.status <> 'cancelled'
-       and exists (select 1 from public.stock_moves m where m.order_id = new.id and m.product_id = r.product_id and m.reason = 'shipped')
-       and not exists (select 1 from public.stock_moves m where m.order_id = new.id and m.product_id = r.product_id and m.reason = 'returned') then
-      perform public.stock_apply(new.business_id, r.product_id, r.qty, 'cancelled', new.id);
+    v_delta := (case when v_left then -r.qty else 0 end) - coalesce(r.moved, 0);
+    if v_delta <> 0 then
+      perform public.stock_apply(o.business_id, r.product_id, v_delta,
+        case
+          when v_delta < 0 and r.moved is null then 'shipped'
+          when v_delta > 0 and o.return_condition = 'resellable' then 'returned'
+          when v_delta > 0 and o.status = 'cancelled' then 'cancelled'
+          else 'corrected'
+        end, o.id);
     end if;
   end loop;
+end;
+$$;
+revoke all on function public.sync_order_stock(uuid, boolean) from public, anon, authenticated;
+
+create or replace function public.orders_move_stock()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.sync_order_stock(new.id,
+    old.status in ('pending', 'confirmed') and new.status not in ('pending', 'confirmed', 'cancelled'));
   return null;
 end;
 $$;
 drop trigger if exists orders_move_stock on public.orders;
 create trigger orders_move_stock after update of status, return_condition on public.orders
   for each row execute function public.orders_move_stock();
+
+-- Items added, changed or removed (an upload of orders already shipped, or a re-upload) also move stock.
+create or replace function public.order_items_move_stock()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.sync_order_stock(coalesce(new.order_id, old.order_id));
+  if tg_op = 'UPDATE' and new.order_id is distinct from old.order_id then
+    perform public.sync_order_stock(old.order_id);
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists order_items_move_stock on public.order_items;
+create trigger order_items_move_stock after insert or delete or update of quantity, product_id, order_id on public.order_items
+  for each row execute function public.order_items_move_stock();
 
 -- What people do on the Stock page.
 --   count:    "I counted N" (blind: the page does not show the expected number first). Starts tracking.
@@ -144,7 +183,7 @@ begin
   if p_kind = 'count' then
     if p_qty < 0 then raise exception 'a count cannot be below 0'; end if;
     if not v_tracked then
-      update public.products set stock_tracked = true where id = p_product_id;
+      update public.products set stock_tracked = true, stock_tracked_since = now() where id = p_product_id;
       v_before := 0;
     end if;
     v_change := p_qty - v_before;

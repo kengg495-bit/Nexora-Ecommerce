@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CountForm, UpdateForms } from "./StockForms";
-import { CAN_WRITE, requireMembership } from "@/lib/auth";
-import { LEVEL_LABEL, MOVE_LABEL, sortForStock, stockLevel, stockSummary, type StockProduct } from "@/lib/stock";
+import { requireMembership } from "@/lib/auth";
+import { LEVEL_LABEL, MOVE_LABEL, sortForStock, STOCK_ROLES, stockLevel, stockSummary, type StockProduct } from "@/lib/stock";
 
 export const metadata: Metadata = { title: "Stock" };
 
@@ -23,7 +23,7 @@ export default async function StockPage({ params, searchParams }: PageProps<"/b/
   const { supabase, role, job, business } = await requireMembership(businessId);
   const base = `/b/${business.id}`;
   if (role === "staff" && job === "creative") redirect(base);
-  const canAct = CAN_WRITE.includes(role);
+  const canAct = (STOCK_ROLES as readonly string[]).includes(role);
   const tab = TABS.find((t) => t.key === sp.show)?.key ?? "all";
 
   const [{ data, error }, { data: moves }] = await Promise.all([

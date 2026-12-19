@@ -1,3 +1,6 @@
+/** Who may count and change stock (finance looks only). */
+export const STOCK_ROLES = ["owner", "admin", "staff"] as const;
+
 // Stock: what the Stock page and Home show. Pure, so it can be tested. The database moves the numbers.
 
 export type StockProduct = {
@@ -24,6 +27,7 @@ export const MOVE_LABEL: Record<string, string> = {
   shipped: "Shipped",
   returned: "Returned, OK",
   cancelled: "Cancelled order",
+  corrected: "Order changed",
 };
 
 export function stockLevel(p: Pick<StockProduct, "stock_tracked" | "stock_on_hand" | "low_stock_at">): StockLevel {

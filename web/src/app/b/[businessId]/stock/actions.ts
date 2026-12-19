@@ -2,20 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
-import { CAN_WRITE, requireMembership } from "@/lib/auth";
-import { countMessage, parseQty } from "@/lib/stock";
+import { requireMembership } from "@/lib/auth";
+import { countMessage, parseQty, STOCK_ROLES } from "@/lib/stock";
+
+const canChange = (role: string) => (STOCK_ROLES as readonly string[]).includes(role);
 
 const KINDS = ["count", "received", "adjust"] as const;
 type Kind = (typeof KINDS)[number];
 
 // Database messages people can act on; anything else becomes a generic error.
-const KNOWN = ["count this product first", "type how many", "say why", "a count cannot be below 0", "type a number"];
+const KNOWN = ["your role cannot change stock", "count this product first", "type how many", "say why", "a count cannot be below 0", "type a number"];
 
 /** Count, receive or adjust one product. The database checks the role and logs the move. */
 export async function recordStockAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (!CAN_WRITE.includes(role)) return { error: "Your role can only look at stock." };
+  if (!canChange(role)) return { error: "Your role can only look at stock." };
   const kind = String(formData.get("kind")) as Kind;
   if (!KINDS.includes(kind)) return { error: "Unknown step." };
   let qty = parseQty(formData.get("qty"));
@@ -44,7 +46,7 @@ export async function recordStockAction(_prev: FormState, formData: FormData): P
 export async function setLowAtAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (!CAN_WRITE.includes(role)) return { error: "Your role can only look at stock." };
+  if (!canChange(role)) return { error: "Your role can only look at stock." };
   const qty = parseQty(formData.get("low_at"));
   if (qty === null || qty < 0) return { error: "Type 0 or more." };
   const { data, error } = await supabase.from("products").update({ low_stock_at: qty })

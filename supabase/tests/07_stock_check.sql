@@ -66,6 +66,11 @@ do $$ begin
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 10, 'a damaged return does not go back on the shelf';
   update public.orders set return_condition = 'resellable' where id = 'dddddddd-1111-0000-0000-000000000001';
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 12, 'a good return puts 2 back';
+  -- Marked OK by mistake, then damaged: the 2 come off again; then OK again: back once more.
+  update public.orders set return_condition = 'damaged' where id = 'dddddddd-1111-0000-0000-000000000001';
+  assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 10, 'undoing a good return takes the 2 out again';
+  update public.orders set return_condition = 'resellable' where id = 'dddddddd-1111-0000-0000-000000000001';
+  assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 12, 'and back again';
   -- A pending order that is cancelled never left: nothing changes.
   update public.orders set status = 'cancelled' where id = 'dddddddd-1111-0000-0000-000000000002';
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 12, 'cancel before shipping changes nothing';
@@ -75,8 +80,22 @@ do $$ begin
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 11, 'shipped 1 → 11';
   update public.orders set status = 'cancelled' where id = 'dddddddd-1111-0000-0000-000000000002';
   assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 12, 'cancelled after leaving → back to 12';
-  assert (select count(*) from public.stock_moves where product_id = 'dddddddd-0000-0000-0000-000000000001') = 8, 'every change is logged';
-end $$;
+end $;
+
+-- An upload of orders already delivered: new ones take stock out, ones from before the first count do not.
+reset role;
+insert into public.orders (id, business_id, external_ref, order_date, payment_method, status, collect_amount_centavos) values
+ ('dddddddd-1111-0000-0000-000000000003', :'bid', 'STK-3', current_date, 'marketplace', 'delivered', 75000),
+ ('dddddddd-1111-0000-0000-000000000004', :'bid', 'STK-4', current_date - 30, 'marketplace', 'delivered', 100000);
+insert into public.order_items (business_id, order_id, product_id, product_name, quantity, unit_price_centavos) values
+ (:'bid', 'dddddddd-1111-0000-0000-000000000003', 'dddddddd-0000-0000-0000-000000000001', 'Stock Test Gel', 3, 25000),
+ (:'bid', 'dddddddd-1111-0000-0000-000000000004', 'dddddddd-0000-0000-0000-000000000001', 'Stock Test Gel', 4, 25000);
+set role authenticated;
+set request.jwt.claim.sub = '77777777-7777-7777-7777-777777777777';
+do $ begin
+  assert (select stock_on_hand from public.products where id = 'dddddddd-0000-0000-0000-000000000001') = 9, 'uploaded delivered order takes 3; the old one is ignored';
+  assert (select count(*) from public.stock_moves where product_id = 'dddddddd-0000-0000-0000-000000000001') = 11, 'every change is logged';
+end $;
 
 -- Staff cannot write the log directly; the partner can look but not count.
 do $$ begin
@@ -88,7 +107,7 @@ do $$ begin
 end $$;
 set request.jwt.claim.sub = '88888888-8888-8888-8888-888888888888';
 do $$ begin
-  assert (select count(*) from public.stock_moves where product_id = 'dddddddd-0000-0000-0000-000000000001') = 8, 'partner sees the log';
+  assert (select count(*) from public.stock_moves where product_id = 'dddddddd-0000-0000-0000-000000000001') = 11, 'partner sees the log';
   begin
     perform public.record_stock(current_setting('nx.bid')::uuid, 'dddddddd-0000-0000-0000-000000000001', 'count', 50);
     assert false, 'partner cannot count';
