@@ -10,10 +10,22 @@ export function safeNext(next: unknown, fallback = "/businesses") {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
+/** The signed-in person, from their login token. Only what the app uses. */
+export type SessionUser = { id: string; email: string | null; user_metadata: Record<string, unknown> };
+
+/**
+ * Who is signed in. getClaims checks the login token on this server (no trip to Supabase Auth) when the
+ * project signs tokens with an asymmetric key; with the older shared secret it asks Auth, like getUser did.
+ * The name and email come from the token, so a change shows after the next token refresh (within an hour).
+ */
 export async function getUser() {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
+  const { data } = await supabase.auth.getClaims();
+  const c = data?.claims;
+  const user: SessionUser | null = c?.sub
+    ? { id: c.sub, email: typeof c.email === "string" ? c.email : null, user_metadata: (c.user_metadata as Record<string, unknown>) ?? {} }
+    : null;
+  return { supabase, user };
 }
 
 export async function requireUser(next = "/businesses") {
