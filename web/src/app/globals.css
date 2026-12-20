@@ -147,6 +147,13 @@ code { font-family: var(--font-geist-mono), monospace; font-size: .9em; }
 .board-items { margin: 2px 0; padding-left: 18px; }
 .board-actions { margin-top: 6px; }
 .board-actions input, .board-actions select { font-size: 13px; padding: 6px 8px; min-width: 0; }
+.queue { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
+.queue-step.done { background: var(--panel2); }
+.queue-step.done h2 { color: var(--muted); }
+.queue-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #eef0ff; color: var(--brand); font-size: 13px; margin-right: 8px; vertical-align: 1px; }
+.queue-step.done .queue-num { background: #ebf7f1; color: var(--good); }
+.queue-lines { margin: 8px 0 0; padding-left: 18px; }
+.queue-lines li.late { color: var(--cod); }
 .board-photo-pick { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .board-photo-pick label { position: relative; cursor: pointer; }
 .board-photo-pick label:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }

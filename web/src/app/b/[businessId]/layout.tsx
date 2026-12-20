@@ -21,6 +21,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
   const items: NavItem[] = [
     { href: base, label: money ? "Profit" : "Home", icon: "home" },
     ...(writes && !creative ? [{ href: `${base}/import`, label: "Upload files", icon: "upload" }] : []),
+    ...(!creative ? [{ href: `${base}/queue`, label: "My queue", icon: "queue", section: "Sell" }] : []),
     ...(writes && !creative ? [{ href: `${base}/orders/new`, label: "Encode an order", icon: "encode", section: "Sell" }] : []),
     ...(!creative ? [{ href: `${base}/orders/board`, label: "Orders board", icon: "board", section: "Sell" }] : []),
     ...(!creative ? [{ href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell" }] : []),
