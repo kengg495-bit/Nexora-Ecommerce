@@ -1,6 +1,12 @@
 # Verity roadmap: from today's site to the full mockup, with AI agents
 
-Written 2026-12-18. This is the master plan. It joins three earlier documents:
+Written 2026-12-18. This is the master plan.
+
+> **Update 2026-12-20:** the phase order was changed and approved. Follow section 5 of `docs/VERITY_STUDY_2026-12-20.md`
+> (4 finish → 4.5 Fast and safe base → 5 Owner money truth → 6 Free audit → 7 Pilot sellers → 8 Billing → 9 COD chat
+> confirm → 10 Store connections → 11 Grow → 12 Launch). Agent list: section 2 of the study.
+
+It joins three earlier documents:
 - `docs/BUILD_PLAN.md`: tech stack, applications to start, Phase 0–2 detail.
 - `docs/ROLES_AND_AI_PLAN.md`: roles (Admin, Finance, Staff encoders and creatives) and the open-source AI picked for each.
 - `design/` (mockup v5) and `design/NEXT_MOCKUP.md`: what the finished product looks like.

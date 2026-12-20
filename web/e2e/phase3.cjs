@@ -62,6 +62,18 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   ok(true, "shipping moves the order to On the way with its tracking number");
   await shot(k, "p3-board.png");
 
+  // My queue: today's shift as steps, each with its count.
+  await k.click("nav >> text=My queue"); await k.waitForURL("**/queue");
+  const queue = await k.textContent("main");
+  ok(queue.includes("Confirm with the buyer") && queue.includes("Pack and ship") && queue.includes("Receive returns"), "My queue lists the steps of the shift");
+  ok(await k.locator(".queue-step .pill").count() >= 4, "each step shows how many are waiting or Done");
+  await shot(k, "p3-queue.png");
+
+  // Installable on phones: the app manifest is served with its name and icons.
+  const mf = await (await k.request.get(U + "/manifest.webmanifest")).json();
+  ok(mf.name === "Verity" && mf.display === "standalone" && mf.icons.length === 3, "the app can be installed on a phone");
+  ok((await k.request.get(U + "/icons/icon-192.png")).ok(), "the phone icon loads");
+
   // Encoding a brand-new product asks for its cost in the AI feed.
   // COD Risk Check: a vague address on a COD order is flagged before saving.
   await k.goto(U + base + "/orders/new");
