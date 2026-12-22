@@ -16,6 +16,8 @@ const PATHS: Record<string, string> = {
   activity: "M22 12h-4l-3 9L9 3l-3 9H2",
   cash: "M3 6h18v13H3zM3 10h18M8 3v4M16 3v4M7 14h3M7 17h6",
   guard: "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3ZM9 12l2 2 4-4",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  close: "M6 6l12 12M18 6 6 18",
   audit: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM20 20l-4.7-4.7M8 12.5l2-2 1.5 1.5L14 9",
 };
 
