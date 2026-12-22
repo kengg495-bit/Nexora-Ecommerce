@@ -338,3 +338,10 @@ tr:target { background: #fff6d6; }
 .help-tip { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 12px 14px; border-radius: 10px; background: #f5f6ff; border: 1px solid #dfe2fb; font-size: 14px; }
 .help-tip .btn { flex: none; }
 .help-tip:has(button[data-gone]) { display: none; }
+
+/* Landing page audit hook (Phase 6.6) */
+.how-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.how-steps h3 { margin: 8px 0 4px; }
+.how-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 700; }
+.example-found { font-size: 20px; }
+.example-found b { color: #18794e; font-size: 28px; }
