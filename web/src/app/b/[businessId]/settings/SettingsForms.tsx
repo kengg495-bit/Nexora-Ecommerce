@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteBusiness, saveEstimateRules, savePlatformFees, saveSettings } from "./actions";
+import { deleteBusiness, saveDailyBrief, saveEstimateRules, savePlatformFees, saveSettings } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CATEGORIES, CHANNELS, ORDER_BANDS } from "@/lib/options";
@@ -141,6 +141,26 @@ export function PlatformFeesForm({ businessId, fees, canEdit }: { businessId: st
       ) : (
         <p className="muted small">Only the owner or an admin can change these.</p>
       )}
+    </form>
+  );
+}
+
+export function DailyBriefForm({ businessId, on }: { businessId: string; on: boolean }) {
+  const [state, action] = useActionState(saveDailyBrief, undefined);
+  return (
+    <form action={action} className="card stack">
+      <h2>Daily Brief email</h2>
+      <p className="muted small">
+        Every morning at about 8 AM: yesterday&apos;s orders, sales and profit, and the two things to watch today. It goes
+        to owners, admins and finance. This switch is only for you.
+      </p>
+      <input type="hidden" name="business_id" value={businessId} />
+      <label className="row" style={{ gap: 8, alignItems: "center" }}>
+        <input type="checkbox" id="daily_brief" name="daily_brief" defaultChecked={on} style={{ width: "auto" }} />
+        Email me the Daily Brief
+      </label>
+      <FormMessage state={state} />
+      <div><SubmitButton>Save</SubmitButton></div>
     </form>
   );
 }

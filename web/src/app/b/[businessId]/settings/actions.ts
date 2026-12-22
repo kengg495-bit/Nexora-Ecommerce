@@ -90,3 +90,14 @@ export async function savePlatformFees(_prev: FormState, formData: FormData): Pr
   revalidatePath(`/b/${businessId}`, "layout");
   return { message: "Saved. Shopee and TikTok Shop orders without a fee now use these rates." };
 }
+
+export async function saveDailyBrief(_prev: FormState, formData: FormData): Promise<FormState> {
+  const businessId = String(formData.get("business_id"));
+  const { supabase, role } = await requireMembership(businessId);
+  if (!["owner", "admin", "finance"].includes(role)) return { error: "The Daily Brief is for owners, admins and finance." };
+  const on = formData.get("daily_brief") === "on";
+  const { error } = await supabase.rpc("set_daily_brief", { p_business_id: businessId, p_on: on });
+  if (error) return { error: "Could not save right now. Try again." };
+  revalidatePath(`/b/${businessId}/settings`);
+  return { message: on ? "You will get the Daily Brief every morning." : "The Daily Brief is off for you." };
+}

@@ -192,6 +192,16 @@ async function importNow(p) {
   await k.keyboard.press("Escape");
   ok(true, "search finds orders, products and pages");
 
+  // Daily Brief: each money person can turn their own email off; the job refuses callers without the secret
+  await k.goto(U + base + "/settings");
+  ok(await k.isChecked("#daily_brief"), "daily brief on by default");
+  await k.uncheck("#daily_brief");
+  await k.click("form:has(#daily_brief) button[type=submit]");
+  await k.waitForSelector("text=The Daily Brief is off for you.");
+  await k.reload(); ok(!(await k.isChecked("#daily_brief")), "daily brief turned off");
+  const cron = await k.request.get(U + "/api/cron/daily-brief");
+  ok(cron.status() === 401, "daily brief job needs the secret");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
@@ -213,6 +223,7 @@ async function importNow(p) {
   ok(!(await m.textContent("main")).includes("Break-even"), "staff cannot open profit guard");
   await m.goto(U + base + "/settings");
   ok(!(await m.textContent("main")).includes("Platform fees"), "staff do not see platform fees");
+  ok(!(await m.textContent("main")).includes("Daily Brief email"), "staff do not get the daily brief setting");
   ok(!(await m.isVisible("nav >> text=Cash flow")), "staff nav has no cash flow");
   await m.goto(U + base + "/cash-flow");
   ok(!(await m.textContent("main")).includes("By week"), "staff cannot open cash flow");
