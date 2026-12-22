@@ -6,13 +6,19 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
     <div className="auth">
       <section className="pitch">
         <Logo />
-        <span className="tag">Free Profit Leak Audit for online sellers</span>
+        <span className="tag">Business automation for ecommerce</span>
         <div className="pitch-body">
-          <h1>Find where your shop <span>leaks money.</span></h1>
+          <h1>Run your ecommerce business <span>on autopilot.</span></h1>
           <p>
-            Your real profit after COD fees, returns, platform fees, shipping and ads, and how much couriers and
-            platforms still owe you. Free to start, no card.
+            Verity brings your orders, stock, costs and payouts together in one workspace. AI helpers encode orders,
+            flag risky COD orders and track money owed by couriers and marketplaces, so you always know your real
+            profit.
           </p>
+          <ul className="pitch-points">
+            <li>Real profit after fees, returns, shipping and ads</li>
+            <li>AI helpers that do the routine work and ask before they act</li>
+            <li>One workspace for your whole team, with the right access for each role</li>
+          </ul>
         </div>
       </section>
       <section className="formside">
