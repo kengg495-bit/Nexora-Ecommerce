@@ -19,7 +19,7 @@ import {
   type OrderStatus,
 } from "@/lib/imports.ts";
 import { assistMapping, type MoveInResult } from "@/lib/moveIn.ts";
-import { exportGuides, suggestKind } from "@/lib/exportGuides.ts";
+import { exportGuides, KIND_NOUN, suggestKind } from "@/lib/exportGuides.ts";
 
 type Parsed = { fileName: string; headers: string[]; rows: unknown[][] };
 
@@ -244,7 +244,7 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
           {looksLike && (
             <div className="notice warn row between" role="alert">
               <span>
-                This looks like a <b>{KINDS[looksLike].title.toLowerCase()}</b> file, not {KINDS[kind].title.toLowerCase()}.
+                This looks like a <b>{KIND_NOUN[looksLike]}</b> file, not {KIND_NOUN[kind]}.
               </span>
               {kinds.includes(looksLike) && lastFile && (
                 <button type="button" className="btn small" onClick={() => {
@@ -252,7 +252,7 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
                   reset(looksLike);
                   void onFile(f, looksLike);
                 }}>
-                  Upload it as {KINDS[looksLike].title.toLowerCase()}
+                  Upload it as {KIND_NOUN[looksLike]}
                 </button>
               )}
             </div>

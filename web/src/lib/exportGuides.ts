@@ -131,6 +131,14 @@ export function exportGuides(kind: ImportKind, source: string, platform: string)
 
 const ORDER: ImportKind[] = ["orders", "settlement", "products", "ad_spend"];
 
+/** Short names for the wrong-file hint: "This looks like a products file, not orders." */
+export const KIND_NOUN: Record<ImportKind, string> = {
+  orders: "orders",
+  settlement: "payout report",
+  products: "products",
+  ad_spend: "ad spend",
+};
+
 /**
  * Names the kind a file looks like when it is not the chosen one: either the chosen kind is missing a
  * required column, or another kind fits and explains far more of the file's columns. Headers only.
