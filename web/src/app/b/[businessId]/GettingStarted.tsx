@@ -18,15 +18,16 @@ export async function GettingStarted({ supabase, businessId }: { supabase: Db; b
     supabase.from("data_imports").select("id").eq("business_id", businessId).eq("kind", "orders").eq("is_sample", false).limit(1),
     supabase.from("data_imports").select("id").eq("business_id", businessId).eq("kind", "settlement").eq("is_sample", false).limit(1),
     supabase.from("data_imports").select("id").eq("business_id", businessId).eq("is_sample", true).limit(1),
-    supabase.from("products").select("sku, unit_cost_centavos").eq("business_id", businessId).eq("is_active", true).limit(2000),
+    // Costs are closed to direct reads; this function shows them to people who may see money.
+    supabase.rpc("products_with_costs", { p_business_id: businessId }),
     supabase.from("business_members").select("user_id", { count: "exact", head: true }).eq("business_id", businessId),
     supabase.from("business_invites").select("id", { count: "exact", head: true })
       .eq("business_id", businessId).is("accepted_at", null).gt("expires_at", new Date().toISOString()),
   ]);
 
   const hasSample = (sample.data ?? []).length > 0;
-  const own = ((products.data ?? []) as { sku: string | null; unit_cost_centavos: number }[])
-    .filter((p) => !(hasSample && p.sku && SAMPLE_SKUS.includes(p.sku)));
+  const own = ((products.data ?? []) as { sku: string | null; unit_cost_centavos: number; is_active: boolean }[])
+    .filter((p) => p.is_active && !(hasSample && p.sku && SAMPLE_SKUS.includes(p.sku)));
   const c = buildChecklist({
     hasOrders: (encoded.data ?? []).length > 0 || (ownOrderFile.data ?? []).length > 0,
     products: own.length,

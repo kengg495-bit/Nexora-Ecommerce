@@ -73,10 +73,6 @@ async function importNow(p) {
   await k.waitForSelector("text=Start with last month", { timeout: 30000 });
   ok(!(await k.isVisible("text=Sample shop.")), "sample data removed, the shop is empty again");
   ok((await k.textContent("main")).includes("Getting started · 0 of 4 done"), "sample data never ticks a checklist step");
-  await k.click("section.checklist button:has-text('Hide')");
-  await k.waitForSelector("section.checklist", { state: "detached" });
-  await k.reload();
-  ok(!(await k.isVisible("section.checklist")), "the owner can hide the checklist");
 
   // Products with costs
   await upload(k, base, "Products and costs", "sample-products-costs.csv");
@@ -119,6 +115,15 @@ async function importNow(p) {
   await upload(k, base, "Ad spend", "sample-meta-ad-spend.csv");
   st = await importNow(k);
   ok(st["Added"] === 45, "45 days of ad spend imported");
+
+  // Getting started: orders, costs and the payout report are ticked from the uploads; the team is next
+  await k.goto(U + base);
+  const checklist = await k.textContent("section.checklist");
+  ok(checklist.includes("3 of 4 done") && checklist.includes("Invite your team"), "checklist ticks orders, costs and payout report");
+  await k.click("section.checklist button:has-text('Hide')");
+  await k.waitForSelector("section.checklist", { state: "detached" });
+  await k.reload();
+  ok(!(await k.isVisible("section.checklist")), "the owner can hide the checklist");
 
   // Dashboard
   await k.goto(U + base + "?range=90d");
