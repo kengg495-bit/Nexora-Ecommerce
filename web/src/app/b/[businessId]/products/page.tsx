@@ -27,7 +27,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
             <thead><tr><th>Product</th><th>SKU</th><th style={{ textAlign: "right" }}>Price</th></tr></thead>
             <tbody>
               {(data ?? []).map((p) => (
-                <tr key={p.id}><td>{p.name}</td><td className="muted">{p.sku}</td><td style={{ textAlign: "right" }}>{formatPeso(p.selling_price_centavos)}</td></tr>
+                <tr key={p.id} id={`p-${p.id}`}><td>{p.name}</td><td className="muted">{p.sku}</td><td style={{ textAlign: "right" }}>{formatPeso(p.selling_price_centavos)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -61,7 +61,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
               const margin = p.selling_price_centavos > 0 && p.unit_cost_centavos > 0
                 ? Math.round(((p.selling_price_centavos - p.unit_cost_centavos) * 10000) / p.selling_price_centavos) : null;
               return (
-                <tr key={p.id}>
+                <tr key={p.id} id={`p-${p.id}`}>
                   <td>{p.name}{p.sku && <div className="small muted">{p.sku}</div>}</td>
                   <td>{p.units_30d}</td>
                   <td style={{ textAlign: "right" }} className="small">{margin === null ? "—" : formatBps(margin)}</td>

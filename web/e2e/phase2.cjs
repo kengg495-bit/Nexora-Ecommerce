@@ -176,6 +176,22 @@ async function importNow(p) {
   ok(cash.includes("Cash at the end"), "cash on hand used");
   await shot(k, "p2-06d-cash-flow.png");
 
+  // Ctrl K search: pages, orders (number, buyer, tracking) and products; Enter opens the first result
+  await k.keyboard.press("Control+k");
+  await k.waitForSelector("[role=dialog][aria-label=Search]");
+  await k.fill("[role=dialog] input", "NX-1001");
+  await k.waitForSelector("[role=option] >> text=Order NX-1001");
+  await k.fill("[role=dialog] input", "glow");
+  await k.waitForSelector("[role=option] >> text=Glow Serum 30ml");
+  await k.fill("[role=dialog] input", "profit guard");
+  await k.waitForSelector("[role=option] >> text=Profit Guard");
+  await k.keyboard.press("Enter"); await k.waitForURL("**/profit-guard");
+  ok(!(await k.isVisible("[role=dialog][aria-label=Search]")), "search opens a page and closes");
+  await k.click("button.searchbtn"); await k.fill("[role=dialog] input", "JT7700037037");
+  await k.waitForSelector("[role=option] >> text=Order NX-1001");
+  await k.keyboard.press("Escape");
+  ok(true, "search finds orders, products and pages");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
