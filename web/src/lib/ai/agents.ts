@@ -14,37 +14,42 @@ export type Agent = {
   icon: string; // NavIcon name
   forWho: string;
   modes: AgentMode[];
-  phase: number; // the roadmap phase that switches it on; <= LIVE_PHASE means it works today
+  // ai     = works today and uses an AI model (counts toward the plan's AI tasks; the modes above apply)
+  // rules  = works today with plain rules and math, no AI cost; it has its own page and its own on/off
+  // coming = not built yet
+  status: "ai" | "rules" | "coming";
+  where?: { label: string; path: string }; // for "rules" helpers: where it lives and is switched, relative to the business
   askLabel?: string;
 };
 
-export const LIVE_PHASE = 4;
+/** Works today, in either way. */
+export const isWorking = (a: Agent) => a.status !== "coming";
 
 export const AGENTS: Agent[] = [
   { key: "order_encoder", name: "Order Encoder", job: "Turns a chat or screenshot into an order", color: "#433cdf", icon: "encode",
-    forWho: "Encoders", modes: ["ask", "off"], phase: 3, askLabel: "Fills the form; a person saves" },
+    forWho: "Encoders", modes: ["ask", "off"], status: "ai", askLabel: "Fills the form; a person saves" },
   { key: "cod_risk", name: "COD Risk Check", job: "Flags buyers likely to refuse a COD parcel", color: "#945307", icon: "orders",
-    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], phase: 4, askLabel: "Flags it; a person confirms with the buyer" },
+    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], status: "ai", askLabel: "Flags it; a person confirms with the buyer" },
   { key: "move_in", name: "Move-in Assistant", job: "Matches the columns of any spreadsheet you upload", color: "#2365a7", icon: "upload",
-    forWho: "Everyone who uploads", modes: ["ask", "off"], phase: 4, askLabel: "Suggests; a person confirms" },
+    forWho: "Everyone who uploads", modes: ["ask", "off"], status: "ai", askLabel: "Suggests; a person confirms" },
   { key: "daily_brief", name: "Daily Brief", job: "Yesterday's sales, profit and problems at 8 AM", color: "#087532", icon: "home",
-    forWho: "Owner, Finance", modes: ["auto", "off"], phase: 5 },
+    forWho: "Owner, Finance", modes: ["auto", "off"], status: "rules", where: { label: "On or off in Settings", path: "/settings" } },
   { key: "ask_verity", name: "Ask Verity", job: "Answers questions about your numbers", color: "#2365a7", icon: "activity",
-    forWho: "Everyone, by role", modes: ["auto", "off"], phase: 5 },
+    forWho: "Everyone, by role", modes: ["auto", "off"], status: "coming" },
   { key: "fee_watcher", name: "Fee Watcher", job: "Spots fee changes and products that stopped making money", color: "#b72543", icon: "costs",
-    forWho: "Owner, Finance", modes: ["ask", "off"], phase: 5 },
+    forWho: "Owner, Finance", modes: ["ask", "off"], status: "rules", where: { label: "Open Profit Guard", path: "/profit-guard" } },
   { key: "money_recovery", name: "Money Recovery", job: "Finds missing remittances and drafts the claim", color: "#087532", icon: "costs",
-    forWho: "Finance", modes: ["ask", "off"], phase: 5 },
+    forWho: "Finance", modes: ["ask", "off"], status: "rules", where: { label: "Open Money recovery", path: "/recovery" } },
   { key: "chat_responder", name: "Chat Responder", job: "Answers buyers in Taglish and takes orders", color: "#433cdf", icon: "team",
-    forWho: "Responders", modes: ["ask", "auto", "off"], phase: 6 },
+    forWho: "Responders", modes: ["ask", "auto", "off"], status: "coming" },
   { key: "content_helper", name: "Content Helper", job: "Captions, clips and product photos for creatives", color: "#7c3aed", icon: "products",
-    forWho: "Creatives", modes: ["ask", "off"], phase: 7 },
+    forWho: "Creatives", modes: ["ask", "off"], status: "coming" },
   { key: "ads_analyst", name: "Ads Analyst", job: "Finds ads that lose money after RTS and fees", color: "#b72543", icon: "costs",
-    forWho: "Owner", modes: ["ask", "off"], phase: 9 },
+    forWho: "Owner", modes: ["ask", "off"], status: "coming" },
   { key: "restock", name: "Restock Forecast", job: "Predicts stockouts before sale days", color: "#2365a7", icon: "products",
-    forWho: "Admin", modes: ["ask", "off"], phase: 10 },
+    forWho: "Admin", modes: ["ask", "off"], status: "coming" },
   { key: "trend_radar", name: "Trend Radar", job: "What to sell next, with profit and saturation", color: "#945307", icon: "activity",
-    forWho: "Owner, Creatives", modes: ["auto", "off"], phase: 10 },
+    forWho: "Owner, Creatives", modes: ["auto", "off"], status: "coming" },
 ];
 
 export const agentByKey = (key: string) => AGENTS.find((a) => a.key === key);

@@ -4,7 +4,8 @@
 export const TIP_PAGES = ["home", "orders", "profit-guard", "cash-flow", "recovery", "stock"] as const;
 export type TipPage = (typeof TIP_PAGES)[number];
 
-export const TIPS: Record<TipPage, { title: string; body: string; first: string }> = {
+// Pages that already explain themselves under the title get only the "Start here" line, so nothing is said twice.
+export const TIPS: Record<TipPage, { title: string; body?: string; first: string }> = {
   home: {
     title: "What is this page?",
     body: "Your profit after every cost: product cost, shipping, platform fees, returns and ads. Estimated profit counts orders still on the way; verified profit counts only money a courier or platform report proves.",
@@ -16,24 +17,20 @@ export const TIPS: Record<TipPage, { title: string; body: string; first: string 
     first: "Start here: the Board view shows what to pack, ship and follow up today.",
   },
   "profit-guard": {
-    title: "What is this page?",
-    body: "Products that lose money once fees, shipping and returns are counted, and the price that keeps your margin.",
-    first: "Start here: fix the products that lose the most first.",
+    title: "Tip",
+    first: "Start here: fix the products that lose the most first. Raise the price, or check the cost you entered.",
   },
   "cash-flow": {
-    title: "What is this page?",
-    body: "When money comes in and goes out: expected payouts from couriers and platforms next to ads and bills.",
-    first: "Start here: look for days when more goes out than comes in.",
+    title: "Tip",
+    first: "Start here: look for days when more goes out than comes in, and plan ad spend around them.",
   },
   recovery: {
-    title: "What is this page?",
-    body: "Money couriers and platforms still owe you, found from your orders and payout reports.",
-    first: "Start here: copy the claim message for the biggest case and send it yourself. Verity never sends anything.",
+    title: "Tip",
+    first: "Start here: work from the biggest amount down. Press \"I filed it\" after you send each claim.",
   },
   stock: {
-    title: "What is this page?",
-    body: "How many pieces you have, updated when orders ship and returns come back.",
-    first: "Start here: count each product once. After that, record supplier deliveries and damaged items.",
+    title: "Tip",
+    first: "Start here: count your best sellers first. Those are the ones that hurt most when they run out.",
   },
 };
 

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { HandoffForm, ModeForm } from "../AiForms";
 import { NavIcon } from "@/components/NavIcon";
 import { MANAGES, requireMembership } from "@/lib/auth";
-import { AGENTS, aiMonthlyRuns, LIVE_PHASE, MODE_LABEL, type AgentMode } from "@/lib/ai/agents";
+import { AGENTS, aiMonthlyRuns, isWorking, MODE_LABEL, type AgentMode } from "@/lib/ai/agents";
 import { aiEnabled } from "@/lib/ai/readOrder";
 
 export const metadata: Metadata = { title: "What the AI may do" };
@@ -70,7 +70,7 @@ export default async function AiSettingsPage({ params }: PageProps<"/b/[business
             <thead><tr><th>Helper</th><th>Works for</th><th style={{ textAlign: "right" }}>Last 30 days</th><th style={{ textAlign: "right" }}>Setting</th></tr></thead>
             <tbody>
               {AGENTS.map((a) => {
-                const live = a.phase <= LIVE_PHASE;
+                const live = isWorking(a);
                 const current = modeOf.get(a.key) ?? a.modes[0];
                 return (
                   <tr key={a.key}>
@@ -81,10 +81,17 @@ export default async function AiSettingsPage({ params }: PageProps<"/b/[business
                       </div>
                     </td>
                     <td className="small">{a.forWho}</td>
-                    <td className="small" style={{ textAlign: "right" }}>{live ? `${perAgent.get(a.key) ?? 0} ${perAgent.get(a.key) === 1 ? "task" : "tasks"}` : "—"}</td>
+                    <td className="small" style={{ textAlign: "right" }}>
+                      {a.status === "ai" ? `${perAgent.get(a.key) ?? 0} ${perAgent.get(a.key) === 1 ? "task" : "tasks"}` : a.status === "rules" ? "No AI cost" : "—"}
+                    </td>
                     <td style={{ textAlign: "right" }}>
-                      {live ? (
+                      {a.status === "ai" ? (
                         <ModeForm businessId={business.id} agent={a.key} modes={a.modes} current={current} askLabel={a.askLabel} />
+                      ) : a.status === "rules" && a.where ? (
+                        <span className="stack" style={{ alignItems: "flex-end", gap: 2 }}>
+                          <span className="pill good">Working · rules, no AI</span>
+                          <Link className="small" href={`/b/${business.id}${a.where.path}`}>{a.where.label}</Link>
+                        </span>
                       ) : (
                         <span className="pill">Coming soon · {a.modes.filter((m) => m !== "off").map((m) => MODE_LABEL[m]).join(" or ")}</span>
                       )}
