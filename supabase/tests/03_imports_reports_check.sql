@@ -81,12 +81,12 @@ end $$;
 set request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
 update public.products set unit_cost_centavos = 5000 where sku = 'SOAP-01';
 -- Owner uploads the products file again after the orders (products already exist): costs update, no errors.
-do $ declare r jsonb; begin
+do $$ declare r jsonb; begin
   r := public.import_products(current_setting('nx.bid')::uuid, '[
     {"row":1,"sku":"SER-01","name":"Glow Serum","price":59900,"cost":15000},
     {"row":2,"sku":"SOAP-01","name":"Kojic Soap","price":19900,"cost":5000}]');
   assert (r ->> 'updated')::int = 2 and jsonb_array_length(r -> 'errors') = 0, 'owner re-imports costs for existing products: ' || r;
-end $;
+end $$;
 insert into public.expenses (business_id, expense_date, category, amount_centavos) values (:'bid', '2026-12-05', 'packaging', 100000);
 do $$ declare r jsonb; begin
   r := public.import_ad_spend(current_setting('nx.bid')::uuid, null, 'Meta export', '[{"row":1,"date":"2026-12-01","platform":"meta","campaign":"Serum Dec","amount":50000}]');
