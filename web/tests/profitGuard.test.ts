@@ -1,7 +1,7 @@
 // Unit tests for Profit Guard. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { friendlyPrice, guardRows, priceForMargin, shopCosts, type GuardProductIn, type ShopCosts } from "../src/lib/profitGuard.ts";
+import { friendlyPrice, guardRows, priceForMargin, priceFromResults, shopCosts, type GuardProductIn, type ShopCosts } from "../src/lib/profitGuard.ts";
 
 const shop: ShopCosts = { shippingPerOrderCentavos: 8000, feeBps: 200, shopRtsBps: 2000, rtsFeeBps: 10000 };
 const product = (over: Partial<GuardProductIn> = {}): GuardProductIn => ({
@@ -81,4 +81,26 @@ test("shop costs come from the delivered orders", () => {
     { delivered_count: 0, rts_rate_bps: null }, 10000, 250);
   assert.equal(empty.feeBps, 250);
   assert.equal(empty.shippingPerOrderCentavos, 0);
+});
+
+test("price from results agrees with the margin shown (several units per order, shared shipping)", () => {
+  // 40 units at ₱249 average, ₱5,727 profit: margin 57.5% — already above 30%, so no raise needed
+  const [r] = guardRows([product({ units_delivered: 40, rts_orders: 4, revenue_centavos: 40 * 24900, profit_centavos: 572700 })], shop, 3000);
+  assert.equal(r.status, "ok");
+  assert.equal(r.priceBasis, "results");
+  assert.ok(r.breakEvenCentavos! < 24900);
+  assert.ok(r.suggestedCentavos! <= 24900);
+});
+
+test("price from results: plugging the price back in gives the target margin", () => {
+  const p = priceFromResults(20000, 10, -5000, 200, 3000)!;
+  const profit = -5000 + (p - 20000) * 10 * 0.98;
+  assert.ok(Math.abs(profit - 0.3 * 10 * p) < 10);
+  assert.equal(priceFromResults(20000, 0, 0, 200, 3000), null);
+});
+
+test("no delivered sales yet: estimate from cost", () => {
+  const [r] = guardRows([product({ units_delivered: 0, revenue_centavos: 0, profit_centavos: -3000 })], shop);
+  assert.equal(r.priceBasis, "estimate");
+  assert.equal(r.breakEvenCentavos, priceForMargin(10000, shop, 2000, 0));
 });
