@@ -11,8 +11,14 @@ export async function HelpTip({ page }: { page: TipPage }) {
   return (
     <aside className="help-tip" aria-label={t.title}>
       <div>
-        <b>{t.title}</b> {t.body}
-        <div className="small" style={{ marginTop: 4 }}>{t.first}</div>
+        {t.body ? (
+          <>
+            <b>{t.title}</b> {t.body}
+            <div className="small" style={{ marginTop: 4 }}>{t.first}</div>
+          </>
+        ) : (
+          <><b>Start here:</b> {t.first.replace(/^Start here: /, "")}</>
+        )}
       </div>
       <CloseTipButton page={page} />
     </aside>

@@ -6,12 +6,12 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
     <div className="auth">
       <section className="pitch">
         <Logo />
-        <span className="tag">One business platform for Filipino companies</span>
+        <span className="tag">Free Profit Leak Audit for online sellers</span>
         <div className="pitch-body">
-          <h1>Your whole business. <span>One platform.</span></h1>
+          <h1>Find where your shop <span>leaks money.</span></h1>
           <p>
-            Sales, orders, COD remittances, costs and your team from every store and channel, together in one
-            system, with profit you can trust.
+            Your real profit after COD fees, returns, platform fees, shipping and ads, and how much couriers and
+            platforms still owe you. Free to start, no card.
           </p>
         </div>
       </section>

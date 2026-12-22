@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CopyText, DecideButtons, SetCostForm } from "./AiForms";
 import { NavIcon } from "@/components/NavIcon";
 import { MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
-import { agentByKey, AGENTS, decides, LIVE_PHASE } from "@/lib/ai/agents";
+import { agentByKey, AGENTS, decides, isWorking } from "@/lib/ai/agents";
 import { formatPeso } from "@/lib/money";
 
 export const metadata: Metadata = { title: "AI feed" };
@@ -43,7 +43,8 @@ export default async function AiFeedPage({ params, searchParams }: PageProps<"/b
   const items = (data ?? []) as Item[];
   const { data: modes } = await supabase.from("ai_settings").select("agent, mode").eq("business_id", business.id);
   const modeOf = new Map((modes ?? []).map((m) => [m.agent, m.mode]));
-  const live = AGENTS.filter((a) => a.phase <= LIVE_PHASE);
+  const live = AGENTS.filter(isWorking);
+  const coming = AGENTS.filter((a) => !isWorking(a));
   const base = `/b/${business.id}`;
 
   return (
@@ -61,20 +62,24 @@ export default async function AiFeedPage({ params, searchParams }: PageProps<"/b
         <div className="section-body">
           <div className="aiteam">
             {live.map((a) => {
-              const off = modeOf.get(a.key) === "off";
+              const off = a.status === "ai" && modeOf.get(a.key) === "off";
               return (
                 <div key={a.key} className="aimember">
                   <span className="aiicon" style={{ background: a.color }}><NavIcon name={a.icon} /></span>
                   <div>
-                    <b>{a.name}</b> <span className={off ? "pill" : "pill good"}>{off ? "Off" : "On"}</span>
+                    <b>{a.name}</b> <span className={off ? "pill" : "pill good"}>{a.status === "rules" ? "Working" : off ? "Off" : "On"}</span>
+                    {a.status === "rules" && <> <span className="pill">Rules · no AI cost</span></>}
                     <div className="small muted">{a.job}</div>
+                    {a.where && <Link className="small" href={`${base}${a.where.path}`}>{a.where.label}</Link>}
                   </div>
                 </div>
               );
             })}
-            <div className="aimember muted small">
-              {AGENTS.length - live.length} more helpers are coming: {AGENTS.filter((a) => a.phase > LIVE_PHASE).slice(0, 4).map((a) => a.name).join(", ")}…
-            </div>
+            {coming.length > 0 && (
+              <div className="aimember muted small">
+                {coming.length} more {coming.length === 1 ? "helper is" : "helpers are"} coming: {coming.slice(0, 4).map((a) => a.name).join(", ")}{coming.length > 4 ? "…" : ""}
+              </div>
+            )}
           </div>
         </div>
       </section>

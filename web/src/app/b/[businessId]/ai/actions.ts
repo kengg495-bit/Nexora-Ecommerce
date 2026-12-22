@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
 import { MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
-import { agentByKey, HANDOFF_TOPICS, LIVE_PHASE, type AgentMode } from "@/lib/ai/agents";
+import { agentByKey, HANDOFF_TOPICS, type AgentMode } from "@/lib/ai/agents";
 import { pesoInputToCentavos } from "@/lib/money";
 
 /** Approve, reject or undo an item in the AI feed. The database checks who may decide. */
@@ -67,7 +67,7 @@ export async function saveAgentMode(_prev: FormState, formData: FormData): Promi
   if (!MANAGES.includes(role)) return { error: "Only the owner or an admin can change AI settings." };
   const agent = agentByKey(String(formData.get("agent")));
   const mode = String(formData.get("mode")) as AgentMode;
-  if (!agent || agent.phase > LIVE_PHASE || !agent.modes.includes(mode)) return { error: "That choice is not available." };
+  if (!agent || agent.status !== "ai" || !agent.modes.includes(mode)) return { error: "That choice is not available." };
   const { error } = await supabase
     .from("ai_settings")
     .upsert({ business_id: businessId, agent: agent.key, mode, updated_at: new Date().toISOString() });
