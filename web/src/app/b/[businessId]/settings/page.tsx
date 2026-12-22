@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
-import { DeleteBusinessForm, EstimateRulesForm, SettingsForm } from "./SettingsForms";
-import { requireMembership } from "@/lib/auth";
+import { DeleteBusinessForm, EstimateRulesForm, PlatformFeesForm, SettingsForm } from "./SettingsForms";
+import { requireMembership, SEES_MONEY } from "@/lib/auth";
 import { bandLabel, channelLabel } from "@/lib/options";
+import type { PlatformFees } from "@/lib/platformFees";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage({ params }: PageProps<"/b/[businessId]/settings">) {
   const { businessId } = await params;
-  const { role, business } = await requireMembership(businessId);
+  const { supabase, role, business } = await requireMembership(businessId);
   const canEdit = role === "owner" || role === "admin";
+  // Read separately so Settings still opens if the platform fee columns are not in the database yet.
+  const { data: fees } = SEES_MONEY.includes(role)
+    ? await supabase.from("businesses")
+        .select("shopee_fee_bps, shopee_order_fee_centavos, tiktok_fee_bps, tiktok_order_fee_centavos")
+        .eq("id", business.id).maybeSingle<PlatformFees>()
+    : { data: null };
 
   return (
     <div className="stack">
@@ -36,6 +43,7 @@ export default async function SettingsPage({ params }: PageProps<"/b/[businessId
           </p>
         </div>
       )}
+      {fees && <PlatformFeesForm businessId={business.id} fees={fees} canEdit={canEdit} />}
       <div className="card stack">
         <h2>Plan</h2>
         <p>

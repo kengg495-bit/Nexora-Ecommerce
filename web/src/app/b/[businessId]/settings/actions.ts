@@ -6,6 +6,7 @@ import type { FormState } from "@/components/FormMessage";
 import { requireMembership } from "@/lib/auth";
 import { pickBand, pickCategory, pickChannels } from "@/lib/options";
 import { PHOTO_BUCKET } from "@/lib/packingPhoto";
+import { parseFeePercent, parseOrderFee } from "@/lib/platformFees";
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
@@ -69,4 +70,23 @@ export async function saveEstimateRules(_prev: FormState, formData: FormData): P
   if (error) return { error: "Could not save." };
   revalidatePath(`/b/${businessId}`, "layout");
   return { message: "Saved. Every estimate now uses these numbers." };
+}
+
+export async function savePlatformFees(_prev: FormState, formData: FormData): Promise<FormState> {
+  const businessId = String(formData.get("business_id"));
+  const { supabase, role } = await requireMembership(businessId);
+  if (role !== "owner" && role !== "admin") return { error: "Only the owner or an admin can change these." };
+  const fees = {
+    shopee_fee_bps: parseFeePercent(formData.get("shopee_fee")),
+    shopee_order_fee_centavos: parseOrderFee(formData.get("shopee_order_fee")),
+    tiktok_fee_bps: parseFeePercent(formData.get("tiktok_fee")),
+    tiktok_order_fee_centavos: parseOrderFee(formData.get("tiktok_order_fee")),
+  };
+  if (Object.values(fees).some((v) => v === null)) {
+    return { error: "Use a percent from 0 to 50 (like 12.74) and a per-order fee from ₱0 to ₱1,000." };
+  }
+  const { error } = await supabase.from("businesses").update(fees).eq("id", businessId);
+  if (error) return { error: "Could not save." };
+  revalidatePath(`/b/${businessId}`, "layout");
+  return { message: "Saved. Shopee and TikTok Shop orders without a fee now use these rates." };
 }
