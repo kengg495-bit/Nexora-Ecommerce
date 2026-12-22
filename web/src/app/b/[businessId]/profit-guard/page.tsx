@@ -137,7 +137,8 @@ export default async function ProfitGuardPage({ params, searchParams }: PageProp
           the product has fewer than {MIN_FINISHED_FOR_OWN_RTS} finished orders).
         </p>
         <p>
-          Suggested prices are rounded up to end in 9. Ad spend is not split per product, so leave room for it.
+          Prices never go below your cost plus fees. When today&apos;s price already reaches the target we say{" "}
+          <b>Keep</b>: Profit Guard never tells you to cut a price. Suggested prices are rounded up to end in 9. Ad spend is not split per product, so leave room for it.
         </p>
       </details>
 
@@ -168,7 +169,8 @@ function Row({ r }: { r: GuardRow }) {
       <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.priceCentavos === null ? "—" : formatPeso(r.priceCentavos)}</td>
       <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.breakEvenCentavos === null ? "—" : `${est}${formatPeso(r.breakEvenCentavos)}`}</td>
       <td style={{ textAlign: "right", whiteSpace: "nowrap", fontWeight: raise ? 700 : undefined }}>
-        {r.suggestedCentavos === null ? (r.status === "no_cost" ? "Add a cost" : "—") : `${est}${formatPeso(r.suggestedCentavos)}`}
+        {r.keep ? <span className="good">Keep {formatPeso(r.priceCentavos)}</span>
+          : r.suggestedCentavos === null ? (r.status === "no_cost" ? "Add a cost" : "—") : `${est}${formatPeso(r.suggestedCentavos)}`}
         {raise && <div className="small muted">+{formatPeso(r.suggestedCentavos! - r.priceCentavos!)}</div>}
       </td>
     </tr>

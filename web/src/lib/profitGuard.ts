@@ -49,7 +49,10 @@ export type GuardRow = {
   rtsIsShop: boolean;
   priceCentavos: number | null;
   breakEvenCentavos: number | null;
+  /** Price for the target margin; null when there is none, or when today's price already reaches it (keep). */
   suggestedCentavos: number | null;
+  /** Today's price already reaches the target margin: say "keep", never suggest a cut. */
+  keep: boolean;
 };
 
 const clampBps = (v: number) => Math.min(10000, Math.max(0, Math.round(v)));
@@ -121,8 +124,18 @@ export function guardRows(products: GuardProductIn[], shop: ShopCosts, marginBps
     const price = (m: number) => !hasCost ? null
       : fromResults ? priceFromResults(avgPrice, units, profit, shop.feeBps, m)
       : priceForMargin(cost, shop, rtsBps, m);
-    const breakEven = price(0);
-    const target = price(marginBps);
+    // Never below the cost plus fees: the period's results can look better than they are
+    // (orders still on the way count at their expected profit), and no price under cost is safe.
+    const fee = clampBps(shop.feeBps) / 10000;
+    const floor = (mBps: number) => {
+      const left = 1 - fee - mBps / 10000;
+      return hasCost && left > 0.01 ? Math.ceil(cost / left) : 0;
+    };
+    const atLeast = (v: number | null, mBps: number) => (v === null ? null : Math.max(v, floor(mBps)));
+    const breakEven = atLeast(price(0), 0);
+    const target = atLeast(price(marginBps), marginBps);
+    const priceNow = p.price_centavos === null ? null : Number(p.price_centavos);
+    const keep = status === "ok" && target !== null && priceNow !== null && friendlyPrice(target) <= priceNow;
     return {
       id: p.product_id,
       name: p.product_name,
@@ -136,7 +149,8 @@ export function guardRows(products: GuardProductIn[], shop: ShopCosts, marginBps
       rtsIsShop,
       priceCentavos: p.price_centavos === null ? null : Number(p.price_centavos),
       breakEvenCentavos: breakEven,
-      suggestedCentavos: target === null ? null : friendlyPrice(target),
+      suggestedCentavos: target === null || keep ? null : friendlyPrice(target),
+      keep,
     };
   });
   const rank: Record<GuardStatus, number> = { losing: 0, thin: 1, no_cost: 2, ok: 3 };
