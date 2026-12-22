@@ -89,7 +89,8 @@ test("price from results agrees with the margin shown (several units per order, 
   assert.equal(r.status, "ok");
   assert.equal(r.priceBasis, "results");
   assert.ok(r.breakEvenCentavos! < 24900);
-  assert.ok(r.suggestedCentavos! <= 24900);
+  assert.equal(r.keep, true);
+  assert.equal(r.suggestedCentavos, null);
 });
 
 test("price from results: plugging the price back in gives the target margin", () => {
@@ -103,4 +104,20 @@ test("no delivered sales yet: estimate from cost", () => {
   const [r] = guardRows([product({ units_delivered: 0, revenue_centavos: 0, profit_centavos: -3000 })], shop);
   assert.equal(r.priceBasis, "estimate");
   assert.equal(r.breakEvenCentavos, priceForMargin(10000, shop, 2000, 0));
+});
+
+test("on target never suggests a cut: keep today's price", () => {
+  // Lip Tint on live: ₱299, 76.7% margin
+  const [r] = guardRows([product({ price_centavos: 29900, cost_centavos: 6000, units_delivered: 20, rts_orders: 1, revenue_centavos: 20 * 29900, profit_centavos: 458700 })], shop, 3000);
+  assert.equal(r.status, "ok");
+  assert.equal(r.keep, true);
+  assert.equal(r.suggestedCentavos, null);
+});
+
+test("break-even and suggested price never fall below cost plus fees", () => {
+  // Results look very good, but cost is ₱100: break-even at least 100 / 0.98, 30% price at least 100 / 0.68
+  const [r] = guardRows([product({ cost_centavos: 10000, units_delivered: 10, rts_orders: 0, revenue_centavos: 10 * 12000, profit_centavos: 90000, price_centavos: 12000 })], shop, 3000);
+  assert.ok(r.breakEvenCentavos! >= Math.ceil(10000 / 0.98));
+  assert.equal(r.keep, false);
+  assert.ok(r.suggestedCentavos! >= Math.ceil(10000 / 0.68));
 });
