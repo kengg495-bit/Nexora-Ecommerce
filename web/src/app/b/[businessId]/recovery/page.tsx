@@ -1,3 +1,4 @@
+import { HelpTip } from "../HelpTip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -81,6 +82,7 @@ export default async function RecoveryPage({ params, searchParams }: PageProps<"
           message, send it to them, and record what they said. Verity never sends anything by itself.
         </p>
       </div>
+      <HelpTip page="recovery" />
 
       <div className="metrics">
         <div className="metric">

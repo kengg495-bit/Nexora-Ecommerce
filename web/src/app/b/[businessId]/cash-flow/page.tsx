@@ -1,3 +1,4 @@
+import { HelpTip } from "../HelpTip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -73,6 +74,7 @@ export default async function CashFlowPage({ params, searchParams }: PageProps<"
         <h1>Cash flow</h1>
         <p className="muted">The next {HORIZON_DAYS} days: payouts coming in from couriers and platforms, and ads and bills going out.</p>
       </div>
+      <HelpTip page="cash-flow" />
 
       <form className="row" method="get" style={{ alignItems: "flex-end" }}>
         <div style={{ flex: "0 1 220px" }}>
