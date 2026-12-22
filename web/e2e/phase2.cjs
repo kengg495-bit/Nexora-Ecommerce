@@ -167,6 +167,15 @@ async function importNow(p) {
   await k.waitForSelector("text=Shopee and TikTok Shop orders without a fee now use these rates");
   ok(true, "owner changes platform fees");
 
+  // Cash flow: next 30 days by week; cash on hand changes the last column
+  await k.click("nav >> text=Cash flow"); await k.waitForURL("**/cash-flow");
+  let cash = await k.textContent("main");
+  ok(cash.includes("By week") && cash.includes("Coming in") && cash.includes("Running total"), "cash flow by week");
+  await k.fill("#cash", "1000"); await k.click("button:has-text('Update')"); await k.waitForURL("**cash=1000**");
+  cash = await k.textContent("main");
+  ok(cash.includes("Cash at the end"), "cash on hand used");
+  await shot(k, "p2-06d-cash-flow.png");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
@@ -188,6 +197,9 @@ async function importNow(p) {
   ok(!(await m.textContent("main")).includes("Break-even"), "staff cannot open profit guard");
   await m.goto(U + base + "/settings");
   ok(!(await m.textContent("main")).includes("Platform fees"), "staff do not see platform fees");
+  ok(!(await m.isVisible("nav >> text=Cash flow")), "staff nav has no cash flow");
+  await m.goto(U + base + "/cash-flow");
+  ok(!(await m.textContent("main")).includes("By week"), "staff cannot open cash flow");
   await m.goto(U + base + "/products");
   const staffProducts = await m.textContent("main");
   ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");
