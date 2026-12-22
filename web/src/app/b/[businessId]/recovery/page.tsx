@@ -11,6 +11,11 @@ import {
 
 export const metadata: Metadata = { title: "Money recovery" };
 
+type Unmatched = {
+  ref: string; source: string | null; settled_on: string | null;
+  settled_amount_centavos: number | null; collection_fee_centavos: number | null;
+};
+
 const TABS = [
   { key: "todo", label: "To do" },
   { key: "filed", label: "Filed" },
@@ -29,11 +34,14 @@ export default async function RecoveryPage({ params, searchParams }: PageProps<"
   const canAct = SETS_COSTS.includes(role);
   const tab = TABS.find((t) => t.key === sp.show)?.key ?? "todo";
 
-  const [{ data, error }, { data: wonRows }] = await Promise.all([
+  const [{ data, error }, { data: wonRows }, { data: unmatchedRows }] = await Promise.all([
     supabase.rpc("recovery_cases", { p_business_id: business.id }),
     // Won claims stay counted even after the order is settled and leaves the cases list.
     supabase.from("recovery_claims").select("amount_centavos").eq("business_id", business.id).eq("status", "won").limit(5000),
+    // Report lines with no order (empty until the matching SQL is in the database).
+    supabase.rpc("recovery_unmatched_lines", { p_business_id: business.id }),
   ]);
+  const unmatched = (unmatchedRows ?? []) as Unmatched[];
   const missing = error && (error.code === "PGRST202" || error.code === "42883");
   if (error && !missing) {
     return (
@@ -149,6 +157,32 @@ export default async function RecoveryPage({ params, searchParams }: PageProps<"
             )}
           </section>
         ))
+      )}
+
+      {unmatched.length > 0 && (
+        <details className="card">
+          <summary><b>Report lines with no matching order · {unmatched.length}</b></summary>
+          <p className="small muted">
+            These lines are in a remittance or payout report, but no order has that number or tracking number. Upload the
+            missing orders, or check with the courier: it may be someone else&apos;s parcel, or money paid to you twice.
+          </p>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Number or tracking</th><th>Report</th><th>Paid on</th><th style={{ textAlign: "right" }}>Amount</th><th style={{ textAlign: "right" }}>Fee</th></tr></thead>
+              <tbody>
+                {unmatched.map((u, i) => (
+                  <tr key={`${u.ref}-${i}`}>
+                    <td>{u.ref}</td>
+                    <td>{u.source ?? "—"}</td>
+                    <td>{u.settled_on ? fmtDate(u.settled_on) : "—"}</td>
+                    <td style={{ textAlign: "right" }}>{u.settled_amount_centavos === null ? "—" : formatPeso(u.settled_amount_centavos)}</td>
+                    <td style={{ textAlign: "right" }}>{u.collection_fee_centavos === null ? "—" : formatPeso(u.collection_fee_centavos)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
 
       <p className="small muted">

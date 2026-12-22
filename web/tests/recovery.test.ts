@@ -60,3 +60,12 @@ test("totals split to do, filed and won", () => {
   ]);
   assert.deepEqual(t, { toDoCentavos: 98_000, toDoCount: 1, filedCentavos: 8_000, filedCount: 1, wonCentavos: 25_000 });
 });
+
+test("claim messages for a fee above the agreed rate and a fee charged twice", () => {
+  const over = claimMessage({ ...base, kind: "fee_overcharged", amount_centavos: 3500 }, "Sun Skin");
+  assert.match(over, /higher than our agreed rate/);
+  assert.match(over, /₱35\.00/);
+  const twice = claimMessage({ ...base, kind: "double_fee", amount_centavos: 2500 }, "Sun Skin");
+  assert.match(twice, /more than one line/);
+  assert.match(twice, /₱25\.00/);
+});

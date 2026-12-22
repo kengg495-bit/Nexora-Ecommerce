@@ -3,7 +3,8 @@
 
 import { formatPeso } from "./money.ts";
 
-export type RecoveryKind = "unpaid" | "underpaid" | "lost_return" | "damaged_return" | "return_late";
+export type RecoveryKind = "unpaid" | "underpaid" | "lost_return" | "damaged_return" | "return_late" | "fee_overcharged" | "double_fee";
+export const RECOVERY_KINDS: RecoveryKind[] = ["unpaid", "underpaid", "lost_return", "damaged_return", "return_late", "fee_overcharged", "double_fee"];
 export type ClaimStatus = "filed" | "won" | "lost" | "dismissed";
 
 export type RecoveryCase = {
@@ -32,6 +33,8 @@ export const KIND_LABEL: Record<RecoveryKind, string> = {
   lost_return: "Return was lost",
   damaged_return: "Return came back damaged",
   return_late: "Return not back yet",
+  fee_overcharged: "COD fee higher than agreed",
+  double_fee: "Fee charged twice",
 };
 
 export const KIND_HELP: Record<RecoveryKind, string> = {
@@ -40,6 +43,8 @@ export const KIND_HELP: Record<RecoveryKind, string> = {
   lost_return: "The courier lost the parcel on its way back. Ask them to pay its cost.",
   damaged_return: "The item came back damaged. Ask the courier to pay its cost.",
   return_late: "The parcel was returned but has not reached you. Ask the courier where it is.",
+  fee_overcharged: "The courier's COD fee in the remittance report is higher than the rate in Settings → Estimate rules.",
+  double_fee: "The remittance report charged a fee for this order on more than one line.",
 };
 
 export const STATUS_LABEL: Record<ClaimStatus, string> = {
@@ -100,6 +105,18 @@ export function claimMessage(c: RecoveryCase, businessName: string): string {
       lines.push(
         `${ref[0].toUpperCase()}${ref.slice(1)}${tracking} was marked for return, but we have not received it yet.`,
         `Please tell us where the parcel is. If it is lost, we are claiming ${amount}, the cost of the item.`,
+      );
+      break;
+    case "fee_overcharged":
+      lines.push(
+        `The remittance for ${ref}${tracking} deducted a COD fee higher than our agreed rate.`,
+        `Please refund the extra ${amount}, or send the rate you used.`,
+      );
+      break;
+    case "double_fee":
+      lines.push(
+        `Your remittance report charged a fee for ${ref}${tracking} on more than one line.`,
+        `Please refund the extra ${amount}.`,
       );
       break;
   }
