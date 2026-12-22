@@ -290,3 +290,24 @@ th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align
 .palette li[aria-selected="true"] .palette-row { background: var(--active, #e9ecfb); }
 .palette-foot { border-top: 1px solid var(--line); padding: 8px 14px; }
 tr:target { background: #fff6d6; }
+
+/* Profit Leak Audit (Phase 6.1) */
+.audit-found p { font-size: 18px; margin: 0; }
+.audit-total { font-size: 28px; color: var(--bad, #b42318); white-space: nowrap; }
+.leaks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.leaks li { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e3e8f3; }
+.leaks li:last-child { border-bottom: 0; }
+.leak-amount { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.leak-title { font-weight: 600; }
+.pill.verified { background: #e3f6ec; color: #18794e; }
+.pill.estimated { background: #fff4e0; color: #8a5a00; }
+@media (max-width: 640px) {
+  .leaks li { grid-template-columns: 1fr; gap: 4px; }
+}
+@media print {
+  .side, .noprint, .searchbtn { display: none !important; }
+  .shell { display: block; }
+  .main { padding: 0; }
+  .section, .metric, .card { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

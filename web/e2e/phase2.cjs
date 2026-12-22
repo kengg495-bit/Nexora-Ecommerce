@@ -176,6 +176,15 @@ async function importNow(p) {
   ok(cash.includes("Cash at the end"), "cash on hand used");
   await shot(k, "p2-06d-cash-flow.png");
 
+  // Profit Leak Audit: one page with the total found, the plain facts and the leaks, biggest first
+  await k.click("nav >> text=Profit Leak Audit"); await k.waitForURL("**/audit");
+  const audit = await k.textContent("main");
+  ok(audit.includes("Profit Leak Audit") && audit.includes("Delivered sales") && audit.includes("Fees took")
+    && (audit.includes("Verity found") || audit.includes("No leaks found")), "profit leak audit shows its numbers");
+  await k.goto(U + base + "/audit?range=90d");
+  ok((await k.textContent("main")).includes("Last 90 days"), "audit period can be changed");
+  await shot(k, "p2-06e-audit.png");
+
   // Ctrl K search: pages, orders (number, buyer, tracking) and products; Enter opens the first result
   await k.keyboard.press("Control+k");
   await k.waitForSelector("[role=dialog][aria-label=Search]");
@@ -227,6 +236,9 @@ async function importNow(p) {
   ok(!(await m.isVisible("nav >> text=Cash flow")), "staff nav has no cash flow");
   await m.goto(U + base + "/cash-flow");
   ok(!(await m.textContent("main")).includes("By week"), "staff cannot open cash flow");
+  ok(!(await m.isVisible("nav >> text=Profit Leak Audit")), "staff nav has no audit");
+  await m.goto(U + base + "/audit");
+  ok(!(await m.textContent("main")).includes("Fees took"), "staff cannot open the audit");
   await m.goto(U + base + "/products");
   const staffProducts = await m.textContent("main");
   ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");
