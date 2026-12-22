@@ -126,10 +126,17 @@ export default async function ProfitGuardPage({ params, searchParams }: PageProp
           expected delivery rate. Margin is profit as a share of delivered sales.
         </p>
         <p>
-          <b>Break-even</b> and the <b>suggested price</b> assume one unit per order and use your shop&apos;s numbers:
-          shipping and packaging {formatPeso(shop.shippingPerOrderCentavos)} per order, fees {formatBps(shop.feeBps)} of the
-          price, return shipping {formatBps(shop.rtsFeeBps)} of the shipping, and the product&apos;s own return rate (your
-          shop&apos;s rate {formatBps(shop.shopRtsBps)} when it has fewer than {MIN_FINISHED_FOR_OWN_RTS} finished orders).
+          <b>Break-even</b> and the <b>suggested price</b> come from the product&apos;s own results in this period: the same
+          units sold at a new price, where every extra peso is profit after fees ({formatBps(shop.feeBps)} of the price).
+          So they always agree with the margin shown, even with several items per order and shared shipping.
+        </p>
+        <p>
+          A price with <b>~</b> is an estimate for a product with no delivered sales yet: one unit per order, its cost, your
+          shop&apos;s shipping and packaging of {formatPeso(shop.shippingPerOrderCentavos)} per order, return shipping
+          {" "}{formatBps(shop.rtsFeeBps)} of the shipping, and the return rate (your shop&apos;s {formatBps(shop.shopRtsBps)} when
+          the product has fewer than {MIN_FINISHED_FOR_OWN_RTS} finished orders).
+        </p>
+        <p>
           Suggested prices are rounded up to end in 9. Ad spend is not split per product, so leave room for it.
         </p>
       </details>
@@ -145,6 +152,7 @@ export default async function ProfitGuardPage({ params, searchParams }: PageProp
 
 function Row({ r }: { r: GuardRow }) {
   const st = STATUS[r.status];
+  const est = r.priceBasis === "estimate" ? "~" : "";
   const raise = r.suggestedCentavos !== null && r.priceCentavos !== null && r.suggestedCentavos > r.priceCentavos;
   return (
     <tr>
@@ -158,9 +166,9 @@ function Row({ r }: { r: GuardRow }) {
         {formatBps(r.rtsBps)}{r.rtsIsShop ? "*" : ""}
       </td>
       <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.priceCentavos === null ? "—" : formatPeso(r.priceCentavos)}</td>
-      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.breakEvenCentavos === null ? "—" : formatPeso(r.breakEvenCentavos)}</td>
+      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.breakEvenCentavos === null ? "—" : `${est}${formatPeso(r.breakEvenCentavos)}`}</td>
       <td style={{ textAlign: "right", whiteSpace: "nowrap", fontWeight: raise ? 700 : undefined }}>
-        {r.suggestedCentavos === null ? (r.status === "no_cost" ? "Add a cost" : "—") : formatPeso(r.suggestedCentavos)}
+        {r.suggestedCentavos === null ? (r.status === "no_cost" ? "Add a cost" : "—") : `${est}${formatPeso(r.suggestedCentavos)}`}
         {raise && <div className="small muted">+{formatPeso(r.suggestedCentavos! - r.priceCentavos!)}</div>}
       </td>
     </tr>

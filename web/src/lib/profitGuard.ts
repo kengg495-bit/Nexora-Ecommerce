@@ -41,6 +41,8 @@ export type GuardRow = {
   profitCentavos: number;
   /** Profit (or loss) per order in the period. */
   perOrderCentavos: number;
+  /** "results": from the product's own sales in the period; "estimate": from its cost and the shop's averages. */
+  priceBasis: "results" | "estimate";
   /** Profit as a share of delivered sales, or null with no delivered sales. */
   marginBps: number | null;
   rtsBps: number;
@@ -71,6 +73,21 @@ export function priceForMargin(costCentavos: number, shop: ShopCosts, rtsBps: nu
   return Math.ceil(p);
 }
 
+/**
+ * Price for a margin from what the product really did in the period, so it always agrees with the margin shown.
+ * Raising the price by d on the same delivered units adds d * units * (1 - fee) to profit (returns and costs do not change):
+ *   profit + (P - P0) * units * (1 - fee) = margin * units * P
+ *   P = (P0 * (1 - fee) - profit / units) / (1 - fee - margin)
+ * P0 is the average delivered price. This handles several units per order and shared shipping. Null when no price can do it.
+ */
+export function priceFromResults(avgPriceCentavos: number, unitsDelivered: number, profitCentavos: number, feeBps: number, marginBps: number) {
+  const fee = clampBps(feeBps) / 10000;
+  const m = marginBps / 10000;
+  if (unitsDelivered <= 0 || 1 - fee - m <= 0.01) return null;
+  const p = (avgPriceCentavos * (1 - fee) - profitCentavos / unitsDelivered) / (1 - fee - m);
+  return p > 0 ? Math.ceil(p) : null;
+}
+
 /** Round a price up to the next whole peso ending in 9 (₱287 → ₱289, ₱290 → ₱299). */
 export function friendlyPrice(centavos: number) {
   const pesos = Math.ceil(centavos / 100);
@@ -97,8 +114,15 @@ export function guardRows(products: GuardProductIn[], shop: ShopCosts, marginBps
     else if (marginNow === null || marginNow < marginBps) status = "thin";
     else status = "ok";
 
-    const breakEven = hasCost ? priceForMargin(cost, shop, rtsBps, 0) : null;
-    const target = hasCost ? priceForMargin(cost, shop, rtsBps, marginBps) : null;
+    // With delivered sales, price from the product's real results; without, estimate from its cost.
+    const units = Number(p.units_delivered) || 0;
+    const fromResults = units > 0 && revenue > 0;
+    const avgPrice = fromResults ? revenue / units : 0;
+    const price = (m: number) => !hasCost ? null
+      : fromResults ? priceFromResults(avgPrice, units, profit, shop.feeBps, m)
+      : priceForMargin(cost, shop, rtsBps, m);
+    const breakEven = price(0);
+    const target = price(marginBps);
     return {
       id: p.product_id,
       name: p.product_name,
@@ -106,6 +130,7 @@ export function guardRows(products: GuardProductIn[], shop: ShopCosts, marginBps
       status,
       profitCentavos: profit,
       perOrderCentavos: orders > 0 ? Math.round(profit / orders) : 0,
+      priceBasis: fromResults ? "results" : "estimate",
       marginBps: marginNow,
       rtsBps,
       rtsIsShop,
