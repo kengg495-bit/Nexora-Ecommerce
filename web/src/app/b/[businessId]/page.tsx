@@ -5,6 +5,7 @@ import { formatBps, formatPeso } from "@/lib/money";
 import { RANGES, resolveRange } from "@/lib/period";
 import { buildAttention, SHIP_DAYS, UNPAID_DAYS, type AttentionItem } from "@/lib/attention";
 import { stockSummary, type StockProduct } from "@/lib/stock";
+import { averageShipping, buildSavedYou, type SavedYou } from "@/lib/savedYou";
 
 const UNPAID_READ = 1000; // the most rows Supabase returns in one read
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
@@ -103,7 +104,10 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
   const args = { p_business_id: business.id, p_from: range.from, p_to: range.to };
   const unpaidCutoff = daysAgo(UNPAID_DAYS);
   // Everything at once: the profit numbers and the "Needs attention" checks.
-  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }, { data: unpaidRows }, { count: codToConfirm }, { count: lateToShip }, stockRead] =
+  // The period in Manila time, for tables that store a timestamp instead of an order date.
+  const periodStart = `${range.from}T00:00:00+08:00`;
+  const periodEnd = `${range.to}T23:59:59.999+08:00`;
+  const [{ data: bd }, { data: sm }, { data: weeks }, { data: products }, { data: unpaidRows }, { count: codToConfirm }, { count: lateToShip }, stockRead, wonRead, codFlagRead] =
     await Promise.all([
       supabase.rpc("profit_breakdown", args).single<Breakdown>(),
       supabase.rpc("profit_summary", args).single<Summary>(),
@@ -128,7 +132,15 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
       // Counted products, for "out of stock" (fails quietly before the stock SQL is run).
       supabase.from("products").select("id, name, sku, stock_tracked, stock_on_hand, low_stock_at")
         .eq("business_id", business.id).eq("is_active", true).eq("stock_tracked", true).limit(2000),
+      // "Verity saved you": claims won, and orders the COD Risk Check flagged, in this period.
+      supabase.from("recovery_claims").select("amount_centavos")
+        .eq("business_id", business.id).eq("status", "won").gte("resolved_at", periodStart).lte("resolved_at", periodEnd).limit(1000),
+      supabase.from("ai_actions").select("ref_id")
+        .eq("business_id", business.id).eq("kind", "cod_confirm").not("ref_id", "is", null)
+        .gte("created_at", periodStart).lte("created_at", periodEnd).limit(200), // ids go in one URL below
     ]);
+  const saved = await savedYou(supabase, business.id, business.rts_fee_bps, wonRead.data ?? [],
+    ((codFlagRead.data ?? []) as { ref_id: string }[]).map((r) => r.ref_id));
   const b = bd as Breakdown;
   const s = sm as Summary;
   const prods = (products ?? []) as ProductRow[];
@@ -188,6 +200,8 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         </div>
       </Section>
 
+      <SavedYouBox saved={saved} base={base} period={range.label} />
+
       <NeedsAttention items={attention} base={base} canWrite={canWrite} />
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
@@ -224,6 +238,61 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         </p>
       )}
     </div>
+  );
+}
+
+type Db = Awaited<ReturnType<typeof requireMembership>>["supabase"];
+
+/** Flagged orders that were cancelled before shipping, and the shop's usual shipping cost to price them. */
+async function savedYou(supabase: Db, businessId: string, rtsFeeBps: number, won: { amount_centavos: number }[], flagged: string[]) {
+  let codStopped = 0;
+  let avgShippingCentavos: number | null = null;
+  const ids = [...new Set(flagged)];
+  if (ids.length) {
+    const [{ count }, { data: ship }] = await Promise.all([
+      supabase.from("orders").select("id", { count: "exact", head: true })
+        .eq("business_id", businessId).eq("status", "cancelled").in("id", ids),
+      supabase.from("orders").select("shipping_cost_centavos")
+        .eq("business_id", businessId).gt("shipping_cost_centavos", 0).order("order_date", { ascending: false }).limit(200),
+    ]);
+    codStopped = count ?? 0;
+    avgShippingCentavos = averageShipping((ship ?? []) as { shipping_cost_centavos: number }[]);
+  }
+  return buildSavedYou({ wonClaims: won, codStopped, avgShippingCentavos, rtsFeeBps: Number(rtsFeeBps) });
+}
+
+function SavedYouBox({ saved, base, period }: { saved: SavedYou; base: string; period: string }) {
+  return (
+    <Section title="Verity saved you" tone="mint" right={period}>
+      {saved.empty ? (
+        <p className="muted small">
+          Nothing yet in this period. When you win a claim in <Link href={`${base}/recovery`}>Money recovery</Link> or
+          stop a risky COD order before it ships, the money shows here.
+        </p>
+      ) : (
+        <div className="stack">
+          <div className="saved-total">
+            <span className="value good">{formatPeso(saved.totalCentavos, { whole: true })}</span>
+            <span className="muted small">got back or not lost</span>
+          </div>
+          <ul className="saved-lines">
+            {saved.lines.map((l) => (
+              <li key={l.key}>
+                <span>{l.label} <span className="muted">· {l.count}</span></span>
+                <b>{l.centavos === null ? "—" : formatPeso(l.centavos, { whole: true })}</b>
+                <span className="small muted">{l.detail}</span>
+              </li>
+            ))}
+          </ul>
+          <details className="small muted">
+            <summary>How we count</summary>
+            Only things a person recorded: claims you marked as won, and orders the COD Risk Check flagged that you
+            cancelled before shipping. Fees caught and other savings will be added as Verity learns them. We never count
+            sales you made anyway.
+          </details>
+        </div>
+      )}
+    </Section>
   );
 }
 

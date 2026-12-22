@@ -125,6 +125,21 @@ async function importNow(p) {
   ok(rec.includes("You can still claim") && rec.includes("Won back") && !rec.includes("not switched on"), "money recovery page works");
   await shot(k, "p2-06-recovery.png");
 
+  // Verity saved you (Home): empty until a claim is won, then it counts the amount received
+  await k.goto(U + base);
+  let home = await k.textContent("main");
+  ok(home.includes("Verity saved you") && home.includes("Nothing yet in this period"), "saved box starts empty");
+  await k.goto(U + base + "/recovery");
+  await k.locator("button:has-text('I filed it')").first().click();
+  await k.waitForSelector("button:has-text('Money received')");
+  await k.locator("button:has-text('Money received')").first().click();
+  await k.waitForFunction(() => !document.querySelector("button[value=won]"));
+  await k.waitForTimeout(500);
+  await k.goto(U + base);
+  home = await k.textContent("main");
+  ok(home.includes("Claims won from couriers and platforms") && home.includes("got back or not lost"), "a won claim shows in Verity saved you");
+  await shot(k, "p2-06b-saved-you.png");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
