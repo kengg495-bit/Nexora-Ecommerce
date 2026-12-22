@@ -6,15 +6,15 @@ select id as bid from public.businesses where name = 'Sun Skin' \gset
 set nx.bid = :'bid';
 
 insert into public.orders (id, business_id, external_ref, order_date, payment_method, status, channel, collect_amount_centavos, platform_fee_centavos) values
- ('eeeeeeee-1111-0000-0000-000000000001', :'bid', 'FEE-TT', current_date, 'marketplace', 'delivered', 'tiktok', 0, 0),
- ('eeeeeeee-1111-0000-0000-000000000002', :'bid', 'FEE-SH', current_date, 'marketplace', 'delivered', 'shopee', 0, 7000),
- ('eeeeeeee-1111-0000-0000-000000000003', :'bid', 'FEE-SH0', current_date, 'marketplace', 'delivered', 'shopee', 0, 0),
- ('eeeeeeee-1111-0000-0000-000000000004', :'bid', 'FEE-FB', current_date, 'cod', 'delivered', 'facebook', 50000, 0);
+ ('f0f0f0f0-5400-0000-0000-000000000001', :'bid', 'FEE-TT', current_date, 'marketplace', 'delivered', 'tiktok', 0, 0),
+ ('f0f0f0f0-5400-0000-0000-000000000002', :'bid', 'FEE-SH', current_date, 'marketplace', 'delivered', 'shopee', 0, 7000),
+ ('f0f0f0f0-5400-0000-0000-000000000003', :'bid', 'FEE-SH0', current_date, 'marketplace', 'delivered', 'shopee', 0, 0),
+ ('f0f0f0f0-5400-0000-0000-000000000004', :'bid', 'FEE-FB', current_date, 'cod', 'delivered', 'facebook', 50000, 0);
 insert into public.order_items (business_id, order_id, product_name, quantity, unit_price_centavos) values
- (:'bid', 'eeeeeeee-1111-0000-0000-000000000001', 'Fee Test Gel', 2, 25000),
- (:'bid', 'eeeeeeee-1111-0000-0000-000000000002', 'Fee Test Gel', 2, 25000),
- (:'bid', 'eeeeeeee-1111-0000-0000-000000000003', 'Fee Test Gel', 2, 25000),
- (:'bid', 'eeeeeeee-1111-0000-0000-000000000004', 'Fee Test Gel', 2, 25000);
+ (:'bid', 'f0f0f0f0-5400-0000-0000-000000000001', 'Fee Test Gel', 2, 25000),
+ (:'bid', 'f0f0f0f0-5400-0000-0000-000000000002', 'Fee Test Gel', 2, 25000),
+ (:'bid', 'f0f0f0f0-5400-0000-0000-000000000003', 'Fee Test Gel', 2, 25000),
+ (:'bid', 'f0f0f0f0-5400-0000-0000-000000000004', 'Fee Test Gel', 2, 25000);
 
 set role authenticated;
 set request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
