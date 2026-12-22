@@ -200,6 +200,10 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
         </div>
       </Section>
 
+      <p className="small">
+        <Link href={`${base}/audit?range=${range.key}`}>See where your money leaks: Profit Leak Audit →</Link>
+      </p>
+
       <SavedYouBox saved={saved} base={base} period={range.label} />
 
       <NeedsAttention items={attention} base={base} canWrite={canWrite} />

@@ -32,4 +32,6 @@ out=$(run supabase/tests/10_recovery_matching_check.sql 2>&1) || true
 echo "$out" | grep -q "recovery matching checks passed" || { echo "$out"; echo "FAILED: 10_recovery_matching_check"; exit 1; }
 out=$(run supabase/tests/11_daily_brief_check.sql 2>&1) || true
 echo "$out" | grep -q "daily brief checks passed" || { echo "$out"; echo "FAILED: 11_daily_brief_check"; exit 1; }
+out=$(run supabase/tests/12_audit_check.sql 2>&1) || true
+echo "$out" | grep -q "audit checks passed" || { echo "$out"; echo "FAILED: 12_audit_check"; exit 1; }
 echo "All database checks passed"
