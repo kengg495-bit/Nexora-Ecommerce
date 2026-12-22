@@ -26,10 +26,15 @@ do $$ declare b uuid := current_setting('nx.bid')::uuid; d jsonb; refused boolea
 end $$;
 reset role;
 
--- Sent once: a second run of the job the same day skips the owner
-insert into public.daily_brief_log (business_id, user_id, brief_day, status)
-values (:'bid', '66666666-6666-6666-6666-666666666666', current_date, 'sent');
+-- Sent once: the job writes its log as service_role (insert, then update like its upsert),
+-- and a second run the same day skips the owner
 set role service_role;
+insert into public.daily_brief_log (business_id, user_id, brief_day, status)
+values (:'bid', '66666666-6666-6666-6666-666666666666', current_date, 'failed')
+on conflict (business_id, user_id, brief_day) do update set status = excluded.status;
+insert into public.daily_brief_log (business_id, user_id, brief_day, status)
+values (:'bid', '66666666-6666-6666-6666-666666666666', current_date, 'sent')
+on conflict (business_id, user_id, brief_day) do update set status = excluded.status;
 do $$ begin
   assert not exists (select 1 from public.daily_brief_recipients(current_date) where user_id = '66666666-6666-6666-6666-666666666666'
                      and business_id = current_setting('nx.bid')::uuid), 'not sent twice in a day';
