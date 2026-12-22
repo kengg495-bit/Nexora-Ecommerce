@@ -21,7 +21,7 @@ do $$ declare b uuid := current_setting('nx.bid')::uuid; r jsonb; rows jsonb := 
     {"row":5,"ref":"JT-NOPE-9","status":"delivered","collection_fee":2500,"settled_amount":50000,"settled_on":"2026-12-20"}]';
 begin
   r := public.apply_settlement_report(b, null, 'J&T remittance', rows);
-  assert (r ->> 'matched')::int = 4 and jsonb_array_length(r -> 'errors') = 1, 'report applied: ' || r;
+  assert (r ->> 'matched')::int = 4 and jsonb_array_length(r -> 'errors') = 1, 'report applied: ' || r::text;
   assert (select count(*) from public.settlement_lines where business_id = b and ref like 'JT-%') = 5, 'every line kept, matched or not';
 
   -- ₱60 fee where 2.5% of ₱1,000 = ₱25 was agreed: ₱35 over
@@ -53,7 +53,7 @@ end $$;
 set request.jwt.claim.sub = '77777777-7777-7777-7777-777777777777';
 do $$ declare b uuid := current_setting('nx.bid')::uuid; r jsonb; begin
   r := public.apply_settlement_report(b, null, 'J&T remittance', '[{"row":1,"ref":"JT-STAFF-1","collection_fee":100,"settled_amount":100,"settled_on":"2026-12-21"}]');
-  assert jsonb_array_length(r -> 'errors') = 1, 'staff line has no order';
+  assert jsonb_array_length(r -> 'errors') = 1, 'staff line has no order: ' || r::text;
   assert (select count(*) from public.settlement_lines) = 0, 'staff read no lines';
   assert (select count(*) from public.recovery_unmatched_lines(b)) = 0, 'staff get no unmatched list';
 end $$;
