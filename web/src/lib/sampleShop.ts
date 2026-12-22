@@ -14,6 +14,9 @@ export const SAMPLE_FILES: SampleFile[] = [
   { kind: "ad_spend", file: "sample-meta-ad-spend.csv", options: { platform: "meta" } },
 ];
 
+/** SKUs in sample-products-costs.csv (a unit test checks they match), so sample products are not counted as the seller's. */
+export const SAMPLE_SKUS = ["GS-30", "KS-3", "SB-50", "LT-2", "BS-250"];
+
 /** How many days the newest order sits before today. */
 export const SAMPLE_LAG_DAYS = 2;
 
