@@ -20,7 +20,7 @@ export type NavItem = {
   count?: number;
 };
 
-export const SECTIONS = ["Workspace", "Sell", "Money", "AI helpers", "Team and business"] as const;
+export const SECTIONS = ["Workspace", "Sell", "Money", "AI helpers", "Business"] as const;
 
 /** "all" only when the person chose it; new accounts start with the Simple menu. */
 export const readNavMode = (v: string | undefined): NavMode => (v === "all" ? "all" : "simple");
@@ -47,9 +47,9 @@ export function buildNav({ base, role, job, waiting = 0 }: { base: string; role:
     !creative && { key: "costs", href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" },
     { key: "ai", href: `${base}/ai`, label: "AI feed", icon: "ai", section: "AI helpers", simple: true, count: waiting },
     manager && { key: "ai-settings", href: `${base}/ai/settings`, label: "AI permissions", icon: "settings", section: "AI helpers" },
-    { key: "team", href: `${base}/team`, label: "Team", icon: "team", section: "Team and business" },
-    { key: "settings", href: `${base}/settings`, label: "Settings", icon: "settings", section: "Team and business", simple: true },
-    manager && { key: "activity", href: `${base}/activity`, label: "Activity log", icon: "activity", section: "Team and business" },
+    { key: "team", href: `${base}/team`, label: "Team", icon: "team", section: "Business" },
+    { key: "settings", href: `${base}/settings`, label: "Settings", icon: "settings", section: "Business", simple: true },
+    manager && { key: "activity", href: `${base}/activity`, label: "Activity log", icon: "activity", section: "Business" },
   ];
   return items.filter((i): i is NavItem => Boolean(i));
 }
