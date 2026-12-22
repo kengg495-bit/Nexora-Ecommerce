@@ -30,4 +30,6 @@ out=$(run supabase/tests/09_platform_fees_check.sql 2>&1) || true
 echo "$out" | grep -q "platform fee checks passed" || { echo "$out"; echo "FAILED: 09_platform_fees_check"; exit 1; }
 out=$(run supabase/tests/10_recovery_matching_check.sql 2>&1) || true
 echo "$out" | grep -q "recovery matching checks passed" || { echo "$out"; echo "FAILED: 10_recovery_matching_check"; exit 1; }
+out=$(run supabase/tests/11_daily_brief_check.sql 2>&1) || true
+echo "$out" | grep -q "daily brief checks passed" || { echo "$out"; echo "FAILED: 11_daily_brief_check"; exit 1; }
 echo "All database checks passed"
