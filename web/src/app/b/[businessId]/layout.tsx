@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { SideNav, type NavItem } from "@/components/SideNav";
+import { SearchPalette } from "@/components/SearchPalette";
 import { signOut } from "@/app/(auth)/actions";
 import { CAN_WRITE, JOB_LABEL, MANAGES, requireMembership, ROLE_LABEL, SEES_MONEY } from "@/lib/auth";
 
@@ -46,6 +47,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
           {business.name}
           <div className="small muted" style={{ fontWeight: 400 }}>{ROLE_LABEL[role]}{job && role === "staff" ? ` · ${JOB_LABEL[job]}` : ""}</div>
         </div>
+        <SearchPalette businessId={business.id} pages={items.map(({ href, label, section }) => ({ href, label, section }))} />
         <SideNav items={items} />
         <div className="side-foot">
           <span className="email">{user.email}</span>
