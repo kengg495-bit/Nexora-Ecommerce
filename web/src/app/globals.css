@@ -326,3 +326,10 @@ tr:target { background: #fff6d6; }
 .step-title { font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) { .steps li { grid-template-columns: 28px 1fr; } .steps li .btn { grid-column: 2; justify-self: start; } }
+
+/* Export guides in the upload wizard (Phase 6.4) */
+.guide { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--panel2, #fafbff); }
+.guide summary { cursor: pointer; font-weight: 600; }
+.guide-block { margin-top: 10px; }
+.guide-block ol { margin: 6px 0 4px; padding-left: 20px; }
+.guide-block li { margin: 3px 0; }
