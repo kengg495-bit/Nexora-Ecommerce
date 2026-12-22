@@ -131,6 +131,7 @@ async function importNow(p) {
   ok(home.includes("Verity saved you") && home.includes("Nothing yet in this period"), "saved box starts empty");
   await k.goto(U + base + "/recovery");
   await k.locator("button:has-text('I filed it')").first().click();
+  await k.waitForLoadState("networkidle"); // let the save finish before leaving the page
   // A filed claim moves to the Filed tab (reload until the save has landed)
   for (let i = 0; i < 20; i++) {
     await k.waitForTimeout(500);
@@ -138,6 +139,7 @@ async function importNow(p) {
     if (await k.locator("button:has-text('Money received')").count()) break;
   }
   await k.locator("button:has-text('Money received')").first().click();
+  await k.waitForLoadState("networkidle"); // let the save finish before leaving the page
   for (let i = 0; i < 20; i++) {
     await k.waitForTimeout(500);
     await k.goto(U + base + "/recovery?show=done");
