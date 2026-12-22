@@ -228,7 +228,8 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
         <ProductList title="Best products" tone="mint" rows={winners} empty="No profitable products in this period yet." />
-        <ProductList title="Products losing money" tone="apricot" rows={losers} empty="None. Every product made money. 🎉" />
+        <ProductList title="Products losing money" tone="apricot" rows={losers} empty="None. Every product made money. 🎉"
+          footer={<Link href={`${base}/profit-guard?range=${range.key}`}>See prices that fix this in Profit Guard →</Link>} />
       </div>
 
       {canWrite && (
@@ -355,7 +356,7 @@ function Line({ label, value, strong }: { label: string; value: number; strong?:
   );
 }
 
-function ProductList({ title, tone, rows, empty }: { title: string; tone: "mint" | "apricot"; rows: ProductRow[]; empty: string }) {
+function ProductList({ title, tone, rows, empty, footer }: { title: string; tone: "mint" | "apricot"; rows: ProductRow[]; empty: string; footer?: React.ReactNode }) {
   return (
     <Section title={title} tone={tone}>
       {rows.length === 0 ? (
@@ -375,6 +376,7 @@ function ProductList({ title, tone, rows, empty }: { title: string; tone: "mint"
           </tbody>
         </table>
       )}
+      {footer && rows.length > 0 && <p className="small" style={{ marginTop: 8 }}>{footer}</p>}
     </Section>
   );
 }
