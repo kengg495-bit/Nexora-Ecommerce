@@ -15,7 +15,7 @@ insert into public.data_imports (business_id, kind, file_name) values (:'bid', '
 set nx.imp = :'imp';
 
 set role authenticated;
-do $ declare b uuid := current_setting('nx.bid')::uuid; r jsonb; rows jsonb := '[
+do $$ declare b uuid := current_setting('nx.bid')::uuid; r jsonb; rows jsonb := '[
     {"row":1,"ref":"JT-MT-1","status":"delivered","collection_fee":6000,"settled_amount":94000,"settled_on":"2026-12-20"},
     {"row":2,"ref":"JT-MT-2","status":"delivered","collection_fee":2500,"settled_amount":97500,"settled_on":"2026-12-20"},
     {"row":3,"ref":"JT-MT-2","status":"delivered","collection_fee":2500,"settled_amount":0,"settled_on":"2026-12-20"},
