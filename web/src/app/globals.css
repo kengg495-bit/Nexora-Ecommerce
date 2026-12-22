@@ -311,3 +311,6 @@ tr:target { background: #fff6d6; }
   .section, .metric, .card { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* Sample shop banner (Phase 6.2) */
+.sample-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }

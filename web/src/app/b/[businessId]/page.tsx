@@ -6,6 +6,7 @@ import { RANGES, resolveRange } from "@/lib/period";
 import { buildAttention, SHIP_DAYS, UNPAID_DAYS, type AttentionItem } from "@/lib/attention";
 import { stockSummary, type StockProduct } from "@/lib/stock";
 import { averageShipping, buildSavedYou, type SavedYou } from "@/lib/savedYou";
+import { TrySampleButton } from "./SampleShop";
 
 const UNPAID_READ = 1000; // the most rows Supabase returns in one read
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
@@ -94,6 +95,16 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
             <p className="muted small">Ask the owner or staff to upload the first orders.</p>
           )}
         </div>
+        {(role === "owner" || role === "admin") && (
+          <div className="card stack">
+            <h2>No file ready? Try a sample shop first</h2>
+            <p className="muted">
+              Load a made-up skincare shop with a month of orders, returns, a courier payout report and ad spend. See your
+              Profit Leak Audit in seconds, then remove the sample with one click.
+            </p>
+            <div className="row"><TrySampleButton businessId={business.id} /></div>
+          </div>
+        )}
       </div>
     );
   }

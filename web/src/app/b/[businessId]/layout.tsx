@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { SideNav, type NavItem } from "@/components/SideNav";
 import { SearchPalette } from "@/components/SearchPalette";
+import { SampleBanner } from "./SampleShop";
 import { signOut } from "@/app/(auth)/actions";
 import { CAN_WRITE, JOB_LABEL, MANAGES, requireMembership, ROLE_LABEL, SEES_MONEY } from "@/lib/auth";
 
@@ -13,11 +14,16 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
   const manager = MANAGES.includes(role);
   const creative = role === "staff" && job === "creative";
   const writes = CAN_WRITE.includes(role);
-  const { count: waiting } = await supabase
-    .from("ai_actions")
-    .select("id", { count: "exact", head: true })
-    .eq("business_id", business.id)
-    .eq("status", "needs_ok");
+  const [{ count: waiting }, sampleRead] = await Promise.all([
+    supabase
+      .from("ai_actions")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", business.id)
+      .eq("status", "needs_ok"),
+    // Sample shop data in this business? (Fails quietly before the sample shop SQL is run.)
+    supabase.from("data_imports").select("id").eq("business_id", business.id).eq("is_sample", true).limit(1),
+  ]);
+  const hasSample = !sampleRead.error && (sampleRead.data ?? []).length > 0;
 
   const items: NavItem[] = [
     { href: base, label: money ? "Profit" : "Home", icon: "home" },
@@ -59,7 +65,10 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
           </form>
         </div>
       </nav>
-      <main className="main">{children}</main>
+      <main className="main">
+        {hasSample && <SampleBanner businessId={business.id} canRemove={role === "owner" || role === "admin"} />}
+        {children}
+      </main>
     </div>
   );
 }

@@ -59,6 +59,19 @@ async function importNow(p) {
   const base = new URL(k.url()).pathname;
   ok((await k.textContent("main")).includes("Start with last month"), "empty shop asks for the first upload");
 
+  // Sample shop: one click fills a made-up shop and opens the audit; one click removes it all again
+  ok((await k.textContent("main")).includes("Try a sample shop first"), "empty shop offers the sample shop");
+  await k.click("button:has-text('Try with a sample shop')");
+  await k.waitForURL("**/audit", { timeout: 60000 });
+  const sampleAudit = await k.textContent("main");
+  ok(sampleAudit.includes("Sample shop.") && sampleAudit.includes("Verity found") && sampleAudit.includes("Where the money leaks"), "sample shop shows its audit");
+  await k.goto(U + base);
+  ok((await k.textContent("main")).includes("Estimated profit"), "sample shop fills the dashboard");
+  await shot(k, "p2-00-sample-shop.png");
+  await k.click("button:has-text('Remove sample data')");
+  await k.waitForSelector("text=Start with last month", { timeout: 30000 });
+  ok(!(await k.isVisible("text=Sample shop.")), "sample data removed, the shop is empty again");
+
   // Products with costs
   await upload(k, base, "Products and costs", "sample-products-costs.csv");
   let st = await importNow(k);
