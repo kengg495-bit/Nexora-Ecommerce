@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Verity",
     short_name: "Verity",
-    description: "Orders, stock, COD and real profit for Filipino online sellers.",
+    description: "Business automation for ecommerce: orders, stock, COD payouts and real profit in one place.",
     start_url: "/businesses",
     scope: "/",
     display: "standalone",

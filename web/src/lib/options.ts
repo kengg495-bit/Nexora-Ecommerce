@@ -29,7 +29,7 @@ export const ORDER_BANDS = [
 ] as const;
 
 export const BUSINESS_TYPES = [
-  { value: "ecommerce", label: "Online selling", help: "Shopee, TikTok, Lazada, Facebook, COD", ready: true },
+  { value: "ecommerce", label: "Ecommerce", help: "Shopee, TikTok, Lazada, Facebook, COD", ready: true },
   { value: "logistics", label: "Logistics / courier", help: "Riders, hubs, deliveries", ready: false },
   { value: "clinic", label: "Clinic", help: "Patients, bookings, services", ready: false },
   { value: "real_estate", label: "Real estate", help: "Listings, leads, agents", ready: false },

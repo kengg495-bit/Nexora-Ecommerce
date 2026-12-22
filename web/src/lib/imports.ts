@@ -104,13 +104,13 @@ export const KINDS: Record<ImportKind, { title: string; help: string; fields: Fi
   },
   products: {
     title: "Products and costs",
-    help: "Your product list. Cost (puhunan) is what one piece costs you. Only the owner or an admin can set costs.",
+    help: "Your product list. Cost is what one piece costs you. Only the owner or an admin can set costs.",
     fields: [
       { key: "name", label: "Product name", required: true, type: "text",
         guesses: ["product name", "name", "item name", "product", "item", "description"] },
       { key: "sku", label: "SKU", type: "text", guesses: ["sku", "seller sku", "sku code", "code"] },
       { key: "price", label: "Selling price", type: "money", guesses: ["selling price", "price", "srp", "retail price"] },
-      { key: "cost", label: "Cost per piece (puhunan)", type: "money",
+      { key: "cost", label: "Cost per piece", type: "money",
         guesses: ["cost", "unit cost", "cost price", "capital", "puhunan", "cogs", "landed cost", "buying price"] },
     ],
   },

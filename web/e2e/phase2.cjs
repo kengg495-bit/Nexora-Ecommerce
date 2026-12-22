@@ -18,6 +18,7 @@ const num = (s) => Number(String(s).replace(/[^\d]/g, ""));
 
 async function ctx(browser) {
   const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await c.addCookies([{ name: "vnav", value: "all", url: U }]); // full sidebar; the Simple menu is checked in flow.cjs
   const p = await c.newPage();
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   p.on("pageerror", (e) => errors.push(String(e)));
@@ -52,7 +53,7 @@ async function importNow(p) {
   const k = await ctx(browser);
   await signup(k, "Joy Santos", "owner@sunskin.ph");
   await k.waitForURL("**/onboarding");
-  await k.click("button.tile:has-text('Online selling')");
+  await k.click("button.tile:has-text('Ecommerce')");
   await k.fill("#name", "Sun Skin Shop");
   await k.click("button:has-text('Start my 14-day free trial')");
   await k.waitForURL(/\/b\/[0-9a-f-]{36}$/);

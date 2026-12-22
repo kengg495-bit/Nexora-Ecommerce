@@ -11,7 +11,7 @@ export async function savePackingPhotoAction(_prev: FormState, formData: FormDat
   const businessId = String(formData.get("business_id"));
   const orderId = String(formData.get("order_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (!CAN_WRITE.includes(role)) return { error: "Your role can only look at orders." };
+  if (!CAN_WRITE.includes(role)) return { error: "Your role can view orders but not change them." };
 
   const photo = formData.get("photo");
   const file = photo instanceof File ? photo : null;

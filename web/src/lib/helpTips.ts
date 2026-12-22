@@ -14,7 +14,7 @@ export const TIPS: Record<TipPage, { title: string; body?: string; first: string
   orders: {
     title: "What is this page?",
     body: "Every order from your uploads and from Encode an order. Filter by status to find orders stuck on the way or returned.",
-    first: "Start here: the Board view shows what to pack, ship and follow up today.",
+    first: "Start here: the Board view shows what to pack, ship and follow up on today.",
   },
   "profit-guard": {
     title: "Tip",

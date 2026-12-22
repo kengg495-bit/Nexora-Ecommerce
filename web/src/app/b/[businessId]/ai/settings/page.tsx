@@ -7,7 +7,7 @@ import { MANAGES, requireMembership } from "@/lib/auth";
 import { AGENTS, aiMonthlyRuns, isWorking, MODE_LABEL, type AgentMode } from "@/lib/ai/agents";
 import { aiEnabled } from "@/lib/ai/readOrder";
 
-export const metadata: Metadata = { title: "What the AI may do" };
+export const metadata: Metadata = { title: "AI permissions" };
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400_000).toISOString();
 
@@ -33,7 +33,7 @@ export default async function AiSettingsPage({ params }: PageProps<"/b/[business
     <div className="stack">
       <div className="row between">
         <div>
-          <h1 style={{ margin: 0 }}>What the AI may do</h1>
+          <h1 style={{ margin: 0 }}>AI permissions</h1>
           <p className="muted" style={{ margin: "4px 0 0" }}>
             Choose, per helper, whether it asks first or acts and tells you. Money, prices and messages to buyers always follow these rules.
           </p>

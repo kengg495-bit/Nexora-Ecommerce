@@ -88,7 +88,7 @@ const PRODUCT_GUIDES: Guide[] = [
   {
     title: "Your product list with costs",
     steps: [
-      "Any sheet with: product name, SKU, selling price and cost (puhunan) per piece.",
+      "Any sheet with: product name, SKU, selling price and cost per piece.",
       "Use the same SKU or product name as in your orders, so Verity can match them.",
       ...SHEET_STEPS,
     ],

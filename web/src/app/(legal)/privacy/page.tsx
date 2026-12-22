@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <p className="muted">Last updated: December 16, 2026</p>
 
       <p>
-        Verity (&quot;we&quot;) helps online sellers in the Philippines see their real profit. This policy explains what
+        Verity (&quot;we&quot;) helps ecommerce businesses in the Philippines see their real profit. This policy explains what
         personal data we collect, why, and your rights under the Data Privacy Act of 2012 (Republic Act No. 10173).
       </p>
 
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           Shop, Lazada, Meta, couriers or files you upload. This can include your buyers&apos; names, phone numbers and
           addresses.
         </li>
-        <li><b>Usage data:</b> log-ins and the changes made in your business (the activity log).</li>
+        <li><b>Usage data:</b> sign-ins and the changes made in your business (the activity log).</li>
       </ul>
 
       <h2>Why we use it</h2>

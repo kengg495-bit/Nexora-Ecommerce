@@ -80,7 +80,7 @@ function WaitlistForm({ type, label }: { type: string; label: string }) {
   return (
     <form action={action} className="card stack">
       <h2>{label} is coming soon</h2>
-      <p className="muted">Verity works for online sellers first. Join the list and we will tell you when it is ready for you.</p>
+      <p className="muted">Verity is available for ecommerce businesses first. Join the list and we will tell you when it is ready for you.</p>
       <input type="hidden" name="business_type" value={type} />
       <div className="field">
         <label htmlFor="business_name">Business name (optional)</label>

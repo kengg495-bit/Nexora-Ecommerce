@@ -12,6 +12,7 @@ const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓
 
 async function ctx(browser) {
   const c = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  await c.addCookies([{ name: "vnav", value: "all", url: U }]); // full sidebar; the Simple menu is checked in flow.cjs
   const p = await c.newPage();
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   p.on("pageerror", (e) => errors.push(String(e)));
@@ -47,7 +48,7 @@ async function signup(p, name, email, url = U + "/signup") {
   await signup(k, "Kenneth Reyes", "kenneth@luna.ph");
   await k.waitForURL("**/onboarding"); ok(true, "sign-up lands on onboarding");
   ok((await k.textContent("h1")).includes("Kenneth"), "onboarding greets by first name");
-  await k.click("button.tile:has-text('Online selling')");
+  await k.click("button.tile:has-text('Ecommerce')");
   await k.fill("#name", "  Luna Beauty PH  "); await k.selectOption("#category", "Beauty and skincare");
   await k.check("input[value=shopee]"); await k.check("input[value=tiktok_shop]"); await k.selectOption("#orders", "300_1500");
   await shot(k, "03-onboarding.png");
@@ -57,6 +58,22 @@ async function signup(p, name, email, url = U + "/signup") {
   ok((await k.textContent("main")).includes("14 days left"), "trial shows 14 days left");
   ok((await k.textContent("main")).includes("Shopee, TikTok Shop"), "channels saved");
   await shot(k, "04-home.png");
+
+  // Simple menu, All tools and the Verity AI panel
+  await k.context().addCookies([{ name: "vnav", value: "simple", url: U }]); await k.reload();
+  const simpleNav = await k.textContent("nav.side");
+  ok(simpleNav.includes("Orders") && simpleNav.includes("Profit Leak Audit") && !simpleNav.includes("Activity log") && !simpleNav.includes("Orders board"), "the Simple menu shows the main pages only");
+  await k.click("button.alltools-btn"); await k.waitForSelector("[role=dialog][aria-label='All tools']");
+  ok(await k.isVisible("[role=dialog] >> text=Activity log"), "All tools lists every page");
+  await shot(k, "04b-all-tools.png");
+  await k.click("[role=dialog] .mode-sw button:has-text('All tools')");
+  await k.waitForFunction(() => document.querySelector("nav.side")?.textContent?.includes("Activity log"));
+  ok(true, "switching to All tools puts every page in the sidebar");
+  await k.keyboard.press("Escape");
+  await k.click(".rail-fab"); await k.waitForSelector(".rail.open");
+  ok((await k.textContent(".rail")).includes("helpers working for Luna Beauty PH"), "the Verity AI panel opens");
+  await shot(k, "04c-ai-panel.png");
+  await k.click(".rail-hide");
 
   // Invite Maria
   await k.click("nav >> text=Team"); await k.waitForURL("**/team");

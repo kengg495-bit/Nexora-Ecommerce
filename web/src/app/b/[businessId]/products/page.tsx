@@ -43,7 +43,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
     <div className="stack">
       <h1>Products</h1>
       <p className="muted">
-        Cost is what one piece costs you (puhunan). Staff never see costs. When you add a cost, past orders of that
+        Cost is what one piece costs you. Staff never see costs. When you add a cost, past orders of that
         product that had no cost use it too.
       </p>
       {missing > 0 && <p className="notice warn">⚠ {missing} {missing === 1 ? "product needs" : "products need"} a cost. Fill the orange boxes.</p>}

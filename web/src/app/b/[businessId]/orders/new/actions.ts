@@ -33,7 +33,7 @@ export type ReadResult =
 /** Lets the AI fill in the form from a chat and/or screenshots. Saves nothing. */
 export async function readOrderAction(businessId: string, text: string, images: ReadImage[]): Promise<ReadResult> {
   const { supabase, role, business } = await requireMembership(businessId);
-  if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can only read orders." };
+  if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can view orders but not add them." };
   if (!aiEnabled()) return { ok: false, error: "The AI reader is not switched on yet. Type the order in below." };
   const t = String(text ?? "").slice(0, MAX_TEXT);
   const imgs = Array.isArray(images) ? images.slice(0, MAX_IMAGES) : [];
@@ -111,7 +111,7 @@ export type SaveResult =
 /** Saves the checked order. Warns first when the same buyer ordered in the last 7 days. */
 export async function saveEncodedOrder(businessId: string, draft: Draft, confirmDuplicate: boolean): Promise<SaveResult> {
   const { supabase, role, business } = await requireMembership(businessId);
-  if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can only read orders." };
+  if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can view orders but not add them." };
 
   const name = String(draft.customer_name ?? "").trim();
   const phone = normalizePhone(String(draft.customer_phone ?? ""));

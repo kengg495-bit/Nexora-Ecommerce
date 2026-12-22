@@ -54,7 +54,7 @@ export default async function AiFeedPage({ params, searchParams }: PageProps<"/b
           <h1 style={{ margin: 0 }}>AI feed</h1>
           <p className="muted" style={{ margin: "4px 0 0" }}>What your AI helpers did, and what is waiting for a person.</p>
         </div>
-        {MANAGES.includes(role) && <Link className="btn small" href={`${base}/ai/settings`}>What the AI may do</Link>}
+        {MANAGES.includes(role) && <Link className="btn small" href={`${base}/ai/settings`}>AI permissions</Link>}
       </div>
 
       <section className="section mint">

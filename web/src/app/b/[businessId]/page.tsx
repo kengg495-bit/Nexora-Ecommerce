@@ -231,7 +231,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
           <table>
             <tbody>
               <Line label="Delivered sales" value={b.delivered_revenue_centavos} />
-              <Line label="Cost of goods (puhunan)" value={-b.delivered_cogs_centavos} />
+              <Line label="Cost of goods" value={-b.delivered_cogs_centavos} />
               <Line label="Shipping and packaging" value={-b.delivered_shipping_centavos} />
               <Line label="COD and marketplace fees" value={-b.delivered_fees_centavos} />
               <Line label="Profit from delivered orders" value={b.delivered_profit_centavos} strong />
@@ -256,7 +256,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
 
       {canWrite && (
         <p className="small muted">
-          Numbers come from your uploads. <Link href={`${base}/import`}>Upload the latest orders or courier report</Link> to
+          Numbers come from your uploads. <Link href={`${base}/import`}>Upload the latest orders or a courier report</Link> to
           keep them fresh.
         </p>
       )}
@@ -420,7 +420,7 @@ async function StaffHome({ base, businessId, header }: { base: string; businessI
         <div className="card"><div className="small muted">Returned (RTS)</div><div style={{ fontSize: 28, fontWeight: 700 }}>{returned}</div></div>
       </div>
       <div className="row">
-        <Link className="btn pri" href={`${base}/import`}>Upload orders or courier report</Link>
+        <Link className="btn pri" href={`${base}/import`}>Upload orders or a courier report</Link>
         <Link className="btn" href={`${base}/orders`}>See orders</Link>
       </div>
     </div>

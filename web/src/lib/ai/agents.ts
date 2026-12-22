@@ -1,5 +1,5 @@
 // The AI team, as shown in the mockup. Plain data, safe in client components.
-// "modes" lists what the owner may choose on the "What the AI may do" page:
+// "modes" lists what the owner may choose on the "AI permissions" page:
 //   ask  = the AI prepares, a person confirms (default)
 //   auto = the AI does it and tells you, with Undo
 //   off  = the helper is switched off
