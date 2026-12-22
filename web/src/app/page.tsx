@@ -48,7 +48,7 @@ export default async function Home() {
       <div className="landing-hero">
         <section className="hero wrap">
           <SetupNotice />
-          <p className="pill brand">Free Profit Leak Audit for online sellers</p>
+          <p className="pill brand">Free Profit Leak Audit for ecommerce businesses</p>
           <h1>
             Find where your shop <span className="grad">leaks money.</span>
           </h1>
@@ -85,7 +85,7 @@ export default async function Home() {
         <section className="card stack" aria-labelledby="example">
           <div>
             <h2 id="example" style={{ margin: 0 }}>What the audit shows</h2>
-            <p className="small muted" style={{ margin: "4px 0 0" }}>From Verity&apos;s sample shop, one month of made-up COD orders.</p>
+            <p className="small muted" style={{ margin: "4px 0 0" }}>Based on Verity&apos;s sample shop: one month of made-up COD orders.</p>
           </div>
           <div className="example-found">Verity found <b>₱2,165</b> this shop can save or claim back.</div>
           <div className="grid">

@@ -1,20 +1,32 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Logo } from "@/components/Logo";
-import { SideNav, type NavItem } from "@/components/SideNav";
+import { SideNav } from "@/components/SideNav";
 import { SearchPalette } from "@/components/SearchPalette";
+import { AllTools } from "@/components/AllTools";
+import { OrdersTabs } from "@/components/OrdersTabs";
+import { RailFrame } from "@/components/RailFrame";
+import { AiRail, type RailItem } from "./AiRail";
 import { SampleBanner } from "./SampleShop";
 import { signOut } from "@/app/(auth)/actions";
-import { CAN_WRITE, JOB_LABEL, MANAGES, requireMembership, ROLE_LABEL, SEES_MONEY } from "@/lib/auth";
+import { JOB_LABEL, requireMembership, ROLE_LABEL } from "@/lib/auth";
+import { buildNav, NAV_COOKIE, orderTabs, RAIL_COOKIE, readNavMode, sidebarItems } from "@/lib/nav";
+
+/** Midnight today in Manila, as an ISO time. */
+function manilaMidnight() {
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  return `${day}T00:00:00+08:00`;
+}
 
 export default async function BusinessLayout({ children, params }: LayoutProps<"/b/[businessId]">) {
   const { businessId } = await params;
   const { supabase, user, role, job, business, list } = await requireMembership(businessId);
   const base = `/b/${business.id}`;
-  const money = SEES_MONEY.includes(role);
-  const manager = MANAGES.includes(role);
-  const creative = role === "staff" && job === "creative";
-  const writes = CAN_WRITE.includes(role);
-  const [{ count: waiting }, sampleRead] = await Promise.all([
+  const jar = await cookies();
+  const mode = readNavMode(jar.get(NAV_COOKIE)?.value);
+  const railClosed = jar.get(RAIL_COOKIE)?.value === "0";
+
+  const [{ count: waiting }, sampleRead, latest, { count: doneToday }, runs] = await Promise.all([
     supabase
       .from("ai_actions")
       .select("id", { count: "exact", head: true })
@@ -22,29 +34,23 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
       .eq("status", "needs_ok"),
     // Sample shop data in this business? (Fails quietly before the sample shop SQL is run.)
     supabase.from("data_imports").select("id").eq("business_id", business.id).eq("is_sample", true).limit(1),
+    supabase
+      .from("ai_actions")
+      .select("id, agent, kind, status, audience, title, created_at")
+      .eq("business_id", business.id)
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("ai_actions")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", business.id)
+      .in("status", ["done", "approved"])
+      .gte("created_at", manilaMidnight()),
+    supabase.rpc("ai_runs_this_month", { p_business_id: business.id }),
   ]);
   const hasSample = !sampleRead.error && (sampleRead.data ?? []).length > 0;
 
-  const items: NavItem[] = [
-    { href: base, label: money ? "Profit" : "Home", icon: "home" },
-    ...(writes && !creative ? [{ href: `${base}/import`, label: "Upload files", icon: "upload" }] : []),
-    ...(!creative ? [{ href: `${base}/queue`, label: "My queue", icon: "queue", section: "Sell" }] : []),
-    ...(writes && !creative ? [{ href: `${base}/orders/new`, label: "Encode an order", icon: "encode", section: "Sell" }] : []),
-    ...(!creative ? [{ href: `${base}/orders/board`, label: "Orders board", icon: "board", section: "Sell" }] : []),
-    ...(!creative ? [{ href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell" }] : []),
-    { href: `${base}/products`, label: "Products", icon: "products", section: "Sell" },
-    ...(!creative ? [{ href: `${base}/stock`, label: "Stock", icon: "stock", section: "Sell" }] : []),
-    ...(money ? [{ href: `${base}/audit`, label: "Profit Leak Audit", icon: "audit", section: "Money" }] : []),
-    ...(money ? [{ href: `${base}/profit-guard`, label: "Profit Guard", icon: "guard", section: "Money" }] : []),
-    ...(money ? [{ href: `${base}/cash-flow`, label: "Cash flow", icon: "cash", section: "Money" }] : []),
-    ...(money ? [{ href: `${base}/recovery`, label: "Money recovery", icon: "recover", section: "Money" }] : []),
-    ...(!creative ? [{ href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" }] : []),
-    { href: `${base}/ai`, label: "AI feed", icon: "ai", section: "AI helpers", count: waiting ?? 0 },
-    ...(manager ? [{ href: `${base}/ai/settings`, label: "What the AI may do", icon: "settings", section: "AI helpers" }] : []),
-    { href: `${base}/team`, label: "Team", icon: "team", section: "Business" },
-    { href: `${base}/settings`, label: "Settings", icon: "settings", section: "Business" },
-    ...(manager ? [{ href: `${base}/activity`, label: "Activity log", icon: "activity", section: "Business" }] : []),
-  ];
+  const items = buildNav({ base, role, job, waiting: waiting ?? 0 });
 
   return (
     <div className="shell">
@@ -55,7 +61,9 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
           <div className="small muted" style={{ fontWeight: 400 }}>{ROLE_LABEL[role]}{job && role === "staff" ? ` · ${JOB_LABEL[job]}` : ""}</div>
         </div>
         <SearchPalette businessId={business.id} pages={items.map(({ href, label, section }) => ({ href, label, section }))} />
-        <SideNav items={items} />
+        <SideNav items={sidebarItems(items, mode)} />
+        <div className="navgap" />
+        <AllTools items={items} mode={mode} />
         <div className="side-foot">
           <span className="email">{user.email}</span>
           {list.length > 1 && <Link href="/businesses">Switch business</Link>}
@@ -67,8 +75,14 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
       </nav>
       <main className="main">
         {hasSample && <SampleBanner businessId={business.id} canRemove={role === "owner" || role === "admin"} />}
+        <OrdersTabs tabs={orderTabs(items)} />
         {children}
       </main>
+      <RailFrame initialClosed={railClosed} waiting={waiting ?? 0}>
+        <AiRail base={base} businessId={business.id} businessName={business.name} role={role}
+          items={(latest.data ?? []) as RailItem[]} waiting={waiting ?? 0} doneToday={doneToday ?? 0}
+          runsThisMonth={runs.error ? null : (runs.data as number | null)} />
+      </RailFrame>
     </div>
   );
 }

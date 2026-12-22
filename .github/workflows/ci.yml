@@ -100,7 +100,7 @@ jobs:
       - name: Run the Phase 3 flow (AI feed, AI settings, finance and creative roles)
         working-directory: web
         run: E2E_SHOTS=e2e-shots node e2e/phase3.cjs
-      - if: failure()
+      - if: always() # screenshots of every run, for design review
         uses: actions/upload-artifact@v4
         with:
           name: e2e-debug

@@ -125,7 +125,7 @@ export function buildAudit(i: AuditInput): Audit {
 
   const warnings: string[] = [];
   if (i.productsMissingCost > 0) {
-    warnings.push(`${plural(i.productsMissingCost, "product has", "products have")} no cost (puhunan) yet, so profit shows higher than it really is.`);
+    warnings.push(`${plural(i.productsMissingCost, "product has", "products have")} no cost yet, so profit shows higher than it really is.`);
   }
   if (!i.hasPayoutReport && i.finishedOrders > 0) {
     warnings.push("No courier or platform payout report yet, so every number here is an estimate. Upload one to verify it.");

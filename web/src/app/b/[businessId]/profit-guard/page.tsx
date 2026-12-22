@@ -165,7 +165,7 @@ function Row({ r }: { r: GuardRow }) {
         {formatPeso(r.perOrderCentavos)}
       </td>
       <td>{r.marginBps === null ? "—" : formatBps(r.marginBps)}</td>
-      <td title={r.rtsIsShop ? "Few finished orders: shop return rate used" : undefined}>
+      <td title={r.rtsIsShop ? "Too few finished orders, so the shop-wide return rate is used" : undefined}>
         {formatBps(r.rtsBps)}{r.rtsIsShop ? "*" : ""}
       </td>
       <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{r.priceCentavos === null ? "—" : formatPeso(r.priceCentavos)}</td>

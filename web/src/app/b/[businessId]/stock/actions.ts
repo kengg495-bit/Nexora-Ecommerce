@@ -17,7 +17,7 @@ const KNOWN = ["your role cannot change stock", "count this product first", "typ
 export async function recordStockAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (!canChange(role)) return { error: "Your role can only look at stock." };
+  if (!canChange(role)) return { error: "Your role can view stock but not change it." };
   const kind = String(formData.get("kind")) as Kind;
   if (!KINDS.includes(kind)) return { error: "Unknown step." };
   let qty = parseQty(formData.get("qty"));
@@ -46,7 +46,7 @@ export async function recordStockAction(_prev: FormState, formData: FormData): P
 export async function setLowAtAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (!canChange(role)) return { error: "Your role can only look at stock." };
+  if (!canChange(role)) return { error: "Your role can view stock but not change it." };
   const qty = parseQty(formData.get("low_at"));
   if (qty === null || qty < 0) return { error: "Type 0 or more." };
   const { data, error } = await supabase.from("products").update({ low_stock_at: qty })

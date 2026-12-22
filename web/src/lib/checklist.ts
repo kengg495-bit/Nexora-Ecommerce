@@ -31,7 +31,7 @@ export function buildChecklist(i: ChecklistInput) {
     },
     {
       key: "costs",
-      title: "Add the cost (puhunan) of every product",
+      title: "Add the cost of every product",
       detail:
         i.products > 0 && i.productsMissingCost > 0
           ? `${i.productsMissingCost} of ${i.products} products have no cost yet, so profit shows higher than it is.`

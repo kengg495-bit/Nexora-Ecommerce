@@ -10,6 +10,7 @@ const shot = (p, name) => (S ? p.screenshot({ path: S + name, fullPage: true }) 
 
 async function ctx(browser) {
   const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await c.addCookies([{ name: "vnav", value: "all", url: U }]); // full sidebar; the Simple menu is checked in flow.cjs
   const p = await c.newPage();
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   p.on("pageerror", (e) => errors.push(String(e)));
@@ -115,7 +116,7 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await shot(k, "p3-stock.png");
 
   // AI settings: usage is counted; switching the Order Encoder off disables the AI button.
-  await k.click("a:has-text('What the AI may do')"); await k.waitForURL("**/ai/settings");
+  await k.click("a:has-text('AI permissions')"); await k.waitForURL("**/ai/settings");
   ok(/[1-9]\d* of 300 AI tasks/.test(await k.textContent("main")), "AI use this month counted");
   ok((await k.textContent("main")).includes("Coming soon"), "future helpers listed as coming soon");
   const recoveryRow = k.locator("tr", { hasText: "Money Recovery" });
@@ -151,7 +152,7 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   ok((await f.textContent(".bizname")).includes("Finance"), "Dina joined as Finance");
   const fn = await navText(f);
   ok(fn.includes("Profit") && fn.includes("Ads and expenses") && fn.includes("AI feed"), "finance sees money pages and the AI feed");
-  ok(!fn.includes("What the AI may do") && !fn.includes("Activity log"), "finance cannot change AI rules or read the activity log");
+  ok(!fn.includes("AI permissions") && !fn.includes("Activity log"), "finance cannot change AI rules or read the activity log");
   await f.goto(U + base + "/products");
   ok(await f.isVisible("[aria-label='Cost per piece']"), "finance can set product costs");
 

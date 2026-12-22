@@ -11,7 +11,7 @@ const STEPS: Step[] = ["confirm", "cancel", "ship", "deliver", "rts", "got_back"
 export async function moveOrderAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (!CAN_WRITE.includes(role)) return { error: "Your role can only look at orders." };
+  if (!CAN_WRITE.includes(role)) return { error: "Your role can view orders but not change them." };
   const step = String(formData.get("step")) as Step;
   if (!STEPS.includes(step)) return { error: "Unknown step." };
 

@@ -18,6 +18,7 @@ const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓
   await shot.close();
 
   const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await c.addCookies([{ name: "vnav", value: "all", url: U }]); // full sidebar; the Simple menu is checked in flow.cjs
   const p = await c.newPage();
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   p.on("pageerror", (e) => errors.push(String(e)));

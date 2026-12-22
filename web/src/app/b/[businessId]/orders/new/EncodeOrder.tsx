@@ -286,7 +286,7 @@ export function EncodeOrder({ businessId, products, aiOn }: { businessId: string
           {unknown.length > 0 && <p className="small muted">New product: {unknown.map((u) => u.product).join(", ")}. It will be added to Products (the owner adds the cost).</p>}
 
           <div className="grid">
-            <div><label htmlFor="e-ship">Shipping fee charged to buyer (₱)</label><input id="e-ship" inputMode="decimal" value={draft.shipping_fee} onChange={(e) => set("shipping_fee", e.target.value)} /></div>
+            <div><label htmlFor="e-ship">Shipping fee charged to the buyer (₱)</label><input id="e-ship" inputMode="decimal" value={draft.shipping_fee} onChange={(e) => set("shipping_fee", e.target.value)} /></div>
             <div><label htmlFor="e-disc">Discount (₱)</label><input id="e-disc" inputMode="decimal" value={draft.discount} onChange={(e) => set("discount", e.target.value)} /></div>
           </div>
           <div><label htmlFor="e-notes">Notes</label><input id="e-notes" value={draft.notes} onChange={(e) => set("notes", e.target.value)} maxLength={1000} placeholder="e.g. call before delivery" /></div>

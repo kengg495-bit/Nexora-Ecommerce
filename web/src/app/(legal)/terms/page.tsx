@@ -10,7 +10,7 @@ export default function TermsPage() {
 
       <h2>1. The service</h2>
       <p>
-        Verity gives online sellers reports about sales, costs, returns, payouts and ads. Numbers depend on the data you
+        Verity gives ecommerce businesses reports about sales, costs, returns, payouts and ads. Numbers depend on the data you
         connect or upload. Estimates are marked as estimates. Verity is a tool to help you decide; it is not
         accounting, tax or legal advice.
       </p>

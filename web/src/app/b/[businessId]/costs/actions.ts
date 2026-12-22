@@ -25,7 +25,7 @@ function amountAndDate(formData: FormData): { amount: number; date: string } | {
 export async function addExpense(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
   const { supabase, role } = await requireMembership(businessId);
-  if (role === "viewer" || role === "partner") return { error: "Your role can only read." };
+  if (role === "viewer" || role === "partner") return { error: "Your role can view this page but not change it." };
   const v = amountAndDate(formData);
   if ("error" in v) return v;
   const category = String(formData.get("category"));
