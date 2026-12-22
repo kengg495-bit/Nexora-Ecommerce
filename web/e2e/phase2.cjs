@@ -77,6 +77,11 @@ async function importNow(p) {
   ok(st["New orders"] === 63 && st["Order lines"] === 87 && st["New products"] === 0 && st["Skipped"] === 0, "63 orders, 87 lines, matched to existing products");
   await shot(k, "p2-02-imported.png");
 
+  // Products file again after the orders: the products exist now, so the costs update
+  await upload(k, base, "Products and costs", "sample-products-costs.csv");
+  st = await importNow(k);
+  ok(st["Updated"] === 5 && st["Skipped"] === 0, "costs update for existing products after orders");
+
   // Same file again: remembered mapping, no duplicates
   await upload(k, base, "Orders", "sample-orders.csv", async (p) => { await p.selectOption("#source", "facebook"); });
   ok(await k.waitForSelector("text=We remembered how you matched this file", { timeout: 5000 }).then(() => true, () => false), "column matching remembered");
