@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteBusiness, saveEstimateRules, saveSettings } from "./actions";
+import { deleteBusiness, saveEstimateRules, savePlatformFees, saveSettings } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CATEGORIES, CHANNELS, ORDER_BANDS } from "@/lib/options";
+import { DEFAULT_FEES, FEES_CHECKED, PLATFORMS, type PlatformFees } from "@/lib/platformFees";
 
 type B = { id: string; name: string; category: string | null; channels: string[]; monthly_orders_band: string | null };
 
@@ -91,6 +92,55 @@ export function EstimateRulesForm({ businessId, fee, delivery, rts }: { business
       </div>
       <FormMessage state={state} />
       <div><SubmitButton className="btn pri" pendingText="Saving…">Save rules</SubmitButton></div>
+    </form>
+  );
+}
+
+export function PlatformFeesForm({ businessId, fees, canEdit }: { businessId: string; fees: PlatformFees; canEdit: boolean }) {
+  const [state, action] = useActionState(savePlatformFees, undefined);
+  const pct = (bps: number) => String(bps / 100);
+  const pesos = (c: number) => String(c / 100);
+  return (
+    <form action={action} className="card stack">
+      <h2>Platform fees</h2>
+      <p className="muted small">
+        Used for Shopee and TikTok Shop orders when your file has no fee column. A fee in the file or a payout report
+        always wins. Facebook, Instagram and website orders have no platform fee (the courier COD fee is counted above).
+      </p>
+      <input type="hidden" name="business_id" value={businessId} />
+      {PLATFORMS.map((p) => (
+        <div key={p.key} className="stack" style={{ gap: 6 }}>
+          <b>{p.label}</b>
+          <div className="row" style={{ alignItems: "flex-end" }}>
+            <div style={{ flex: "1 1 180px" }}>
+              <label htmlFor={`${p.key}_fee`}>Fees (% of the order total)</label>
+              <input id={`${p.key}_fee`} name={`${p.key}_fee`} type="text" inputMode="decimal" disabled={!canEdit}
+                defaultValue={pct(fees[`${p.key}_fee_bps`])} />
+            </div>
+            <div style={{ flex: "1 1 180px" }}>
+              <label htmlFor={`${p.key}_order_fee`}>Fixed fee per order (₱)</label>
+              <input id={`${p.key}_order_fee`} name={`${p.key}_order_fee`} type="text" inputMode="decimal" disabled={!canEdit}
+                defaultValue={pesos(fees[`${p.key}_order_fee_centavos`])} />
+            </div>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            Default {pct(DEFAULT_FEES[`${p.key}_fee_bps`])}% + ₱{pesos(DEFAULT_FEES[`${p.key}_order_fee_centavos`])}: {p.parts} {p.note}{" "}
+            {p.sellerCenter}
+          </p>
+        </div>
+      ))}
+      <p className="small muted">
+        Defaults checked {FEES_CHECKED} from public seller guides. Platforms change fees often, and new sellers may pay 0%
+        commission for their first 90 days: check your seller center and change these if yours differ.
+      </p>
+      {canEdit ? (
+        <>
+          <FormMessage state={state} />
+          <div><SubmitButton className="btn pri" pendingText="Saving…">Save platform fees</SubmitButton></div>
+        </>
+      ) : (
+        <p className="muted small">Only the owner or an admin can change these.</p>
+      )}
     </form>
   );
 }

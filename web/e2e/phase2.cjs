@@ -159,6 +159,14 @@ async function importNow(p) {
   ok(guard.includes("Price for 40%"), "target margin can be changed");
   await shot(k, "p2-06c-profit-guard.png");
 
+  // Platform fees (Settings): defaults shown with their sources, owner can change them
+  await k.goto(U + base + "/settings");
+  ok((await k.inputValue("#shopee_fee")) === "12.74" && (await k.inputValue("#tiktok_fee")) === "8.94", "platform fee defaults shown");
+  await k.fill("#tiktok_fee", "2.24"); await k.fill("#tiktok_order_fee", "0");
+  await k.click("button:has-text('Save platform fees')");
+  await k.waitForSelector("text=Shopee and TikTok Shop orders without a fee now use these rates");
+  ok(true, "owner changes platform fees");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
@@ -178,6 +186,8 @@ async function importNow(p) {
   ok(!(await m.isVisible("nav >> text=Profit Guard")), "staff nav has no profit guard");
   await m.goto(U + base + "/profit-guard");
   ok(!(await m.textContent("main")).includes("Break-even"), "staff cannot open profit guard");
+  await m.goto(U + base + "/settings");
+  ok(!(await m.textContent("main")).includes("Platform fees"), "staff do not see platform fees");
   await m.goto(U + base + "/products");
   const staffProducts = await m.textContent("main");
   ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");

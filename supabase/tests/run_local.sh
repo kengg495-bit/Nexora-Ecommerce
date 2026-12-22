@@ -26,4 +26,6 @@ out=$(run supabase/tests/07_stock_check.sql 2>&1) || true
 echo "$out" | grep -q "stock checks passed" || { echo "$out"; echo "FAILED: 07_stock_check"; exit 1; }
 out=$(run supabase/tests/08_packing_photo_check.sql 2>&1) || true
 echo "$out" | grep -q "packing photo checks passed" || { echo "$out"; echo "FAILED: 08_packing_photo_check"; exit 1; }
+out=$(run supabase/tests/09_platform_fees_check.sql 2>&1) || true
+echo "$out" | grep -q "platform fee checks passed" || { echo "$out"; echo "FAILED: 09_platform_fees_check"; exit 1; }
 echo "All database checks passed"
