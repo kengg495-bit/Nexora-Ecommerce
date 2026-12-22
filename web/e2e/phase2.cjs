@@ -125,6 +125,31 @@ async function importNow(p) {
   ok(rec.includes("You can still claim") && rec.includes("Won back") && !rec.includes("not switched on"), "money recovery page works");
   await shot(k, "p2-06-recovery.png");
 
+  // Verity saved you (Home): empty until a claim is won, then it counts the amount received
+  await k.goto(U + base);
+  let home = await k.textContent("main");
+  ok(home.includes("Verity saved you") && home.includes("Nothing yet in this period"), "saved box starts empty");
+  await k.goto(U + base + "/recovery");
+  await k.locator("button:has-text('I filed it')").first().click();
+  await k.waitForLoadState("networkidle"); // let the save finish before leaving the page
+  // A filed claim moves to the Filed tab (reload until the save has landed)
+  for (let i = 0; i < 20; i++) {
+    await k.waitForTimeout(500);
+    await k.goto(U + base + "/recovery?show=filed");
+    if (await k.locator("button:has-text('Money received')").count()) break;
+  }
+  await k.locator("button:has-text('Money received')").first().click();
+  await k.waitForLoadState("networkidle"); // let the save finish before leaving the page
+  for (let i = 0; i < 20; i++) {
+    await k.waitForTimeout(500);
+    await k.goto(U + base + "/recovery?show=done");
+    if (/Done · 1/.test(await k.textContent("main"))) break;
+  }
+  await k.goto(U + base);
+  home = await k.textContent("main");
+  ok(home.includes("Claims won from couriers and platforms") && home.includes("got back or not lost"), "a won claim shows in Verity saved you");
+  await shot(k, "p2-06b-saved-you.png");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");

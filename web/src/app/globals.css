@@ -267,3 +267,10 @@ th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align
 }
 .meter { height: 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
 .meter > span { display: block; height: 100%; border-radius: 999px; }
+
+/* Verity saved you (Home) */
+.saved-total { display: flex; align-items: baseline; gap: 10px; }
+.saved-total .value { font-size: 30px; font-weight: 600; letter-spacing: -.03em; }
+.saved-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.saved-lines li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.saved-lines li .small { grid-column: 1 / -1; }
