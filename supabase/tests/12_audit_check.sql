@@ -4,24 +4,20 @@
 select id as bid from public.businesses where name = 'Sun Skin' \gset
 set nx.bid = :'bid';
 
--- The delivered orders' profit, worked out directly (as the database owner)
-select coalesce(sum(p.contribution_centavos), 0) as by_order, count(*) as n
-from public.order_profit p
-where p.status = 'delivered'
-  and exists (select 1 from public.order_items oi where oi.order_id = p.order_id and oi.business_id = :'bid') \gset
-set nx.by_order = :'by_order';
-set nx.n = :'n';
-
--- The owner: one row per product, and the split adds back up (a centavo of rounding per order at most)
+-- The owner: one row per product, and the split adds back up to the delivered orders' profit
+-- (order_profit shows rows only to people who may see money, so this runs as the owner).
 set role authenticated;
 set request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
-do $$ declare b uuid := current_setting('nx.bid')::uuid; by_product bigint; rows_seen int; begin
-  assert current_setting('nx.n')::int > 0, 'Sun Skin has delivered orders with items';
+do $$ declare b uuid := current_setting('nx.bid')::uuid; by_product bigint; by_order bigint; n bigint; rows_seen int; begin
+  select coalesce(sum(p.contribution_centavos), 0), count(*) into by_order, n
+  from public.order_profit p
+  where p.status = 'delivered'
+    and exists (select 1 from public.order_items oi where oi.order_id = p.order_id and oi.business_id = b);
+  assert n > 0, 'Sun Skin has delivered orders with items';
   select count(*), coalesce(sum(delivered_profit_centavos), 0) into rows_seen, by_product
   from public.audit_product_losses(b, '2000-01-01', '2100-01-01');
   assert rows_seen > 0, 'owner sees product losses';
-  assert abs(by_product - current_setting('nx.by_order')::bigint) <= current_setting('nx.n')::bigint,
-    format('delivered only: %s by product vs %s by order', by_product, current_setting('nx.by_order'));
+  assert abs(by_product - by_order) <= n, format('delivered only: %s by product vs %s by order', by_product, by_order);
 end $$;
 reset role;
 
