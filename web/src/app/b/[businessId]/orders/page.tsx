@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
 import { STATUS_LABEL, type OrderStatus } from "@/lib/imports.ts";
 import { formatPeso } from "@/lib/money";
+import { HelpTip } from "../HelpTip";
 
 export const metadata: Metadata = { title: "Orders" };
 
@@ -62,6 +63,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
           {CAN_WRITE.includes(role) && <Link className="btn small pri" href={`/b/${business.id}/orders/new`}>+ Encode an order</Link>}
         </div>
       </div>
+      <HelpTip page="orders" />
       <div className="row between">
         <nav className="row" aria-label="Filter by status">
           {FILTERS.map((f) => (

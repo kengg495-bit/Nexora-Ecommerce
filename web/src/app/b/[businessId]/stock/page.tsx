@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CountForm, UpdateForms } from "./StockForms";
 import { requireMembership } from "@/lib/auth";
 import { LEVEL_LABEL, MOVE_LABEL, sortForStock, STOCK_ROLES, stockLevel, stockSummary, type StockProduct } from "@/lib/stock";
+import { HelpTip } from "../HelpTip";
 
 export const metadata: Metadata = { title: "Stock" };
 
@@ -66,6 +67,7 @@ export default async function StockPage({ params, searchParams }: PageProps<"/b/
           once to start; after that, record deliveries from your supplier and anything damaged or given away.
         </p>
       </div>
+      <HelpTip page="stock" />
 
       <div className="metrics">
         <div className="metric">

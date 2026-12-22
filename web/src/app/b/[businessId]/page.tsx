@@ -8,6 +8,7 @@ import { stockSummary, type StockProduct } from "@/lib/stock";
 import { averageShipping, buildSavedYou, type SavedYou } from "@/lib/savedYou";
 import { TrySampleButton } from "./SampleShop";
 import { GettingStarted } from "./GettingStarted";
+import { HelpTip } from "./HelpTip";
 
 const UNPAID_READ = 1000; // the most rows Supabase returns in one read
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
@@ -186,6 +187,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
       </div>
 
       {manager && <GettingStarted supabase={supabase} businessId={business.id} />}
+      {SEES_MONEY.includes(role) && <HelpTip page="home" />}
 
       <nav className="row" aria-label="Period">
         {RANGES.map((r) => (

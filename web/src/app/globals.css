@@ -333,3 +333,8 @@ tr:target { background: #fff6d6; }
 .guide-block { margin-top: 10px; }
 .guide-block ol { margin: 6px 0 4px; padding-left: 20px; }
 .guide-block li { margin: 3px 0; }
+
+/* Help tips (Phase 6.5) */
+.help-tip { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 12px 14px; border-radius: 10px; background: #f5f6ff; border: 1px solid #dfe2fb; font-size: 14px; }
+.help-tip .btn { flex: none; }
+.help-tip:has(button[data-gone]) { display: none; }

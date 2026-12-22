@@ -142,6 +142,16 @@ async function importNow(p) {
   const verified = num(await k.locator(".metric:has-text('Verified profit') .value").textContent());
   ok(verified !== 0, "verified profit shown");
   ok(await k.locator("svg[role=img] path").count() >= 4, "weekly bars drawn");
+
+  // Help tip: shown on Home, closes, and stays closed after a reload
+  ok(await k.isVisible("aside.help-tip"), "home shows the help tip");
+  await k.click("aside.help-tip button:has-text('Got it')");
+  await k.waitForSelector("aside.help-tip", { state: "detached" }); // gone from the page once the save finished
+  await k.reload();
+  ok(!(await k.isVisible("aside.help-tip")), "closed help tip stays closed");
+  await k.goto(U + base + "/orders");
+  ok(await k.isVisible("aside.help-tip"), "other pages still show their own tip");
+  await k.goto(U + base + "?range=90d");
   await k.hover("svg[role=img] rect[tabindex='0'] >> nth=1");
   ok(await k.waitForSelector("[role=status]:has-text('Week of')", { timeout: 3000 }).then(() => true, () => false), "hover shows the week's numbers");
   await shot(k, "p2-03-dashboard.png");

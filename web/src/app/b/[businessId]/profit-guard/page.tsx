@@ -1,3 +1,4 @@
+import { HelpTip } from "../HelpTip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -69,6 +70,7 @@ export default async function ProfitGuardPage({ params, searchParams }: PageProp
         <h1>Profit Guard</h1>
         <p className="muted">Which products lose money after fees, shipping and returns, and the price that keeps your target margin.</p>
       </div>
+      <HelpTip page="profit-guard" />
 
       <nav className="row" aria-label="Period">
         {RANGES.map((r) => (
