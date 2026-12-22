@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Papa from "papaparse";
 import { buildRows } from "../src/lib/imports.ts";
-import { addDays, latestDate, SAMPLE_FILES, sampleMapping, sampleSkus, shiftDays, shiftRows } from "../src/lib/sampleShop.ts";
+import { addDays, latestDate, SAMPLE_FILES, SAMPLE_SKUS, sampleMapping, sampleSkus, shiftDays, shiftRows } from "../src/lib/sampleShop.ts";
 
 function read(file: string) {
   const text = readFileSync(fileURLToPath(new URL(`../public/samples/${file}`, import.meta.url)), "utf8");
@@ -50,5 +50,5 @@ test("order statuses are understood, including returns", () => {
 
 test("the sample SKUs come from the products file", () => {
   const { headers, rows } = read("sample-products-costs.csv");
-  assert.deepEqual(sampleSkus(headers, rows), ["GS-30", "KS-3", "SB-50", "LT-2", "BS-250"]);
+  assert.deepEqual(sampleSkus(headers, rows), SAMPLE_SKUS);
 });

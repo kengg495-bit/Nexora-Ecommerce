@@ -7,6 +7,7 @@ import { buildAttention, SHIP_DAYS, UNPAID_DAYS, type AttentionItem } from "@/li
 import { stockSummary, type StockProduct } from "@/lib/stock";
 import { averageShipping, buildSavedYou, type SavedYou } from "@/lib/savedYou";
 import { TrySampleButton } from "./SampleShop";
+import { GettingStarted } from "./GettingStarted";
 
 const UNPAID_READ = 1000; // the most rows Supabase returns in one read
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
@@ -60,6 +61,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
   const firstName = String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").split(" ")[0];
   const left = business.plan === "trial" ? daysLeft(business.trial_ends_at) : null;
   const canWrite = CAN_WRITE.includes(role);
+  const manager = role === "owner" || role === "admin";
 
   // Only "is there at least one order?" is needed here; fetching one row is faster than counting all.
   const { data: anyOrder } = await supabase.from("orders").select("id").eq("business_id", business.id).limit(1);
@@ -80,6 +82,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
     return (
       <div className="stack">
         {header}
+        {manager && <GettingStarted supabase={supabase} businessId={business.id} />}
         <div className="card stack">
           <h2>Start with last month&apos;s orders</h2>
           <p className="muted">
@@ -95,7 +98,7 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
             <p className="muted small">Ask the owner or staff to upload the first orders.</p>
           )}
         </div>
-        {(role === "owner" || role === "admin") && (
+        {manager && (
           <div className="card stack">
             <h2>No file ready? Try a sample shop first</h2>
             <p className="muted">
@@ -181,6 +184,8 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
       <div className="row between">
         <div>{header}</div>
       </div>
+
+      {manager && <GettingStarted supabase={supabase} businessId={business.id} />}
 
       <nav className="row" aria-label="Period">
         {RANGES.map((r) => (
