@@ -56,10 +56,14 @@ export async function GET(request: Request) {
     }
     if (problem) failed++;
     else sent++;
-    await db.from("daily_brief_log").upsert(
+    const logged = await db.from("daily_brief_log").upsert(
       { business_id: p.business_id, user_id: p.user_id, brief_day: today, status: problem ? "failed" : "sent", detail: problem },
       { onConflict: "business_id,user_id,brief_day" },
     );
+    if (logged.error) {
+      // Without the log a second run today would send again, so stop here instead of mailing more people.
+      return Response.json({ error: "could not save the send log", sent, failed }, { status: 500 });
+    }
     await new Promise((r) => setTimeout(r, 600)); // Resend allows a few emails a second
   }
   return Response.json({ day: yesterday, recipients: people.length, sent, failed });
