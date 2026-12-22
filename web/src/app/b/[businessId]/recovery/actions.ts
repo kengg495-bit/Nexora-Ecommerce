@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
 import { requireMembership, SETS_COSTS } from "@/lib/auth";
 import { parseMoney } from "@/lib/money";
+import { RECOVERY_KINDS } from "@/lib/recovery";
 
-const KINDS = ["unpaid", "underpaid", "lost_return", "damaged_return", "return_late"];
+const KINDS: string[] = RECOVERY_KINDS;
 const STATUSES = ["filed", "won", "lost", "dismissed", "todo"];
 
 /** Records what happened to a claim. The database checks the role again (owner, admin, finance). */
