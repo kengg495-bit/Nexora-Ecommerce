@@ -14,6 +14,7 @@ const PATHS: Record<string, string> = {
   board: "M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v6h-4z",
   queue: "M9 6h12M9 12h12M9 18h12M4 6l1 1 2-2M4 12l1 1 2-2M4 18h.01",
   activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+  guard: "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3ZM9 12l2 2 4-4",
 };
 
 export function NavIcon({ name }: { name: string }) {

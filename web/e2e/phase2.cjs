@@ -150,6 +150,15 @@ async function importNow(p) {
   ok(home.includes("Claims won from couriers and platforms") && home.includes("got back or not lost"), "a won claim shows in Verity saved you");
   await shot(k, "p2-06b-saved-you.png");
 
+  // Profit Guard: every product with a break-even and a suggested price; the margin choice changes the column
+  await k.click("nav >> text=Profit Guard"); await k.waitForURL("**/profit-guard");
+  let guard = await k.textContent("main");
+  ok(guard.includes("Break-even") && guard.includes("Price for 30%") && guard.includes("Glow Serum") && !guard.includes("Add a cost"), "profit guard prices every product");
+  await k.click("nav[aria-label='Target margin'] >> text=40%"); await k.waitForURL("**margin=40**");
+  guard = await k.textContent("main");
+  ok(guard.includes("Price for 40%"), "target margin can be changed");
+  await shot(k, "p2-06c-profit-guard.png");
+
   // Staff: invite, join, no money anywhere
   await k.goto(U + base + "/team");
   await k.fill("#invite-email", "staff@sunskin.ph"); await k.click("button:has-text('Create invite link')");
@@ -166,6 +175,9 @@ async function importNow(p) {
   ok(!(await m.isVisible("nav >> text=Money recovery")), "staff nav has no money recovery");
   await m.goto(U + base + "/recovery");
   ok(!(await m.textContent("main")).includes("You can still claim"), "staff cannot open money recovery");
+  ok(!(await m.isVisible("nav >> text=Profit Guard")), "staff nav has no profit guard");
+  await m.goto(U + base + "/profit-guard");
+  ok(!(await m.textContent("main")).includes("Break-even"), "staff cannot open profit guard");
   await m.goto(U + base + "/products");
   const staffProducts = await m.textContent("main");
   ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");
