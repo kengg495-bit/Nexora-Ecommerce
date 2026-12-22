@@ -146,7 +146,7 @@ async function importNow(p) {
   // Help tip: shown on Home, closes, and stays closed after a reload
   ok(await k.isVisible("aside.help-tip"), "home shows the help tip");
   await k.click("aside.help-tip button:has-text('Got it')");
-  await k.waitForSelector("aside.help-tip", { state: "hidden" });
+  await k.waitForSelector("aside.help-tip", { state: "detached" }); // gone from the page once the save finished
   await k.reload();
   ok(!(await k.isVisible("aside.help-tip")), "closed help tip stays closed");
   await k.goto(U + base + "/orders");
