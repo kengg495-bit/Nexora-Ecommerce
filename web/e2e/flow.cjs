@@ -33,7 +33,7 @@ async function signup(p, name, email, url = U + "/signup") {
   ok((await k.textContent("h1")).includes("leaks money"), "landing talks about the free audit");
   await k.click(".landing-hero a:has-text('Get my free audit')");
   await k.waitForURL(/\/signup\?goal=audit/);
-  ok((await k.textContent("h1")).includes("Get your free Profit Leak Audit"), "sign-up keeps the audit goal");
+  ok((await k.textContent(".card h1")).includes("Get your free Profit Leak Audit"), "sign-up keeps the audit goal");
   ok(await k.getAttribute("input[name=next]", "value") === "/onboarding?goal=audit", "sign-up sends to onboarding with the goal");
   await k.goto(U + "/b/00000000-0000-0000-0000-000000000000");
   ok(k.url().includes("/login?next="), "signed-out user is sent to login");
