@@ -74,8 +74,17 @@ async function importNow(p) {
   ok(!(await k.isVisible("text=Sample shop.")), "sample data removed, the shop is empty again");
   ok((await k.textContent("main")).includes("Getting started · 0 of 4 done"), "sample data never ticks a checklist step");
 
+  // Export guide next to the file picker, and the wrong-file hint
+  await k.goto(U + base + "/import");
+  ok((await k.textContent("details.guide")).includes("Shopee Seller Centre"), "orders shows the Shopee export guide");
+  await upload(k, base, "Orders", "sample-products-costs.csv");
+  ok(await k.isVisible("text=This looks like a products file, not orders."), "products file under orders is flagged");
+  await k.click("button:has-text('Upload it as products')");
+  await k.waitForSelector("text=2. Match the columns");
+  ok(!(await k.isVisible("text=This looks like a products file")), "switching to products keeps the file and clears the hint");
+  ok(await k.getAttribute("button.tile:has-text('Products and costs')", "aria-pressed") === "true", "products tile is chosen");
+
   // Products with costs
-  await upload(k, base, "Products and costs", "sample-products-costs.csv");
   let st = await importNow(k);
   ok(st["Added"] === 5 && st["Skipped"] === 0, "5 products with costs imported");
 

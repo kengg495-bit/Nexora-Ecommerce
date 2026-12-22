@@ -19,6 +19,7 @@ import {
   type OrderStatus,
 } from "@/lib/imports.ts";
 import { assistMapping, type MoveInResult } from "@/lib/moveIn.ts";
+import { exportGuides, KIND_NOUN, suggestKind } from "@/lib/exportGuides.ts";
 
 type Parsed = { fileName: string; headers: string[]; rows: unknown[][] };
 
@@ -55,6 +56,7 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
   const [defaultPayment, setDefaultPayment] = useState("cod");
   const [dayFirst, setDayFirst] = useState(false);
   const [parsed, setParsed] = useState<Parsed | null>(null);
+  const [lastFile, setLastFile] = useState<File | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [statusValues, setStatusValues] = useState<Record<string, OrderStatus>>({});
   const [remembered, setRemembered] = useState(false);
@@ -70,10 +72,13 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
   );
   const missingRequired = def.fields.filter((f) => f.required && !fields[f.key]);
   const unknownWords = words.filter((w) => !statusValues[w.key] && !w.guess);
+  const looksLike = parsed ? suggestKind(kind, parsed.headers) : null;
+  const guides = exportGuides(kind, source, platform);
 
   function reset(nextKind?: ImportKind) {
     if (nextKind) setKind(nextKind);
     setParsed(null);
+    setLastFile(null);
     setFields({});
     setStatusValues({});
     setResult(null);
@@ -82,7 +87,7 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
     setHow({});
   }
 
-  async function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined, forKind: ImportKind = kind) {
     setResult(null);
     setFileError(null);
     if (!file) return;
@@ -91,6 +96,8 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
       if (p.headers.filter(Boolean).length === 0) throw new Error("The first row should have the column names.");
       if (p.rows.length === 0) throw new Error("The file has column names but no rows.");
       setParsed(p);
+      setLastFile(file);
+      const kind = forKind;
       const saved = await loadSavedMapping(businessId, kind, headerKey(p.headers));
       if (saved?.fields) {
         setFields(Object.fromEntries(Object.entries(saved.fields).filter(([, col]) => p.headers.includes(col))));
@@ -214,6 +221,17 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
             No file yet? <a href={SAMPLES[kind]} download>Download a sample {KINDS[kind].title.toLowerCase()} file</a> to try it.
           </p>
         </div>
+        <details className="guide" open={!parsed}>
+          <summary>How to get this file</summary>
+          {guides.map((g) => (
+            <div key={g.title} className="guide-block">
+              <b>{g.title}</b>
+              <ol>{g.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+              {g.note && <p className="small muted">{g.note}</p>}
+            </div>
+          ))}
+          <p className="small muted">Menu names change sometimes. If you can&apos;t find a step, look for Export or Download.</p>
+        </details>
         {fileError && <p className="notice error" role="alert">{fileError}</p>}
       </div>
 
@@ -223,6 +241,22 @@ export function ImportWizard({ businessId, canImportAds, moveInOn = true }: { bu
             <h2 style={{ margin: 0 }}>2. Match the columns</h2>
             <span className="small muted">{parsed.fileName} · {parsed.rows.length.toLocaleString()} rows</span>
           </div>
+          {looksLike && (
+            <div className="notice warn row between" role="alert">
+              <span>
+                This looks like a <b>{KIND_NOUN[looksLike]}</b> file, not {KIND_NOUN[kind]}.
+              </span>
+              {kinds.includes(looksLike) && lastFile && (
+                <button type="button" className="btn small" onClick={() => {
+                  const f = lastFile;
+                  reset(looksLike);
+                  void onFile(f, looksLike);
+                }}>
+                  Upload it as {KIND_NOUN[looksLike]}
+                </button>
+              )}
+            </div>
+          )}
           {remembered ? (
             <p className="notice ok">We remembered how you matched this file last time. Check and continue.</p>
           ) : Object.keys(how).length > 0 ? (
