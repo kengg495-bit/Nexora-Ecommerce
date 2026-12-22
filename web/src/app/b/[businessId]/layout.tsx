@@ -28,6 +28,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
     { href: `${base}/products`, label: "Products", icon: "products", section: "Sell" },
     ...(!creative ? [{ href: `${base}/stock`, label: "Stock", icon: "stock", section: "Sell" }] : []),
     ...(money ? [{ href: `${base}/profit-guard`, label: "Profit Guard", icon: "guard", section: "Money" }] : []),
+    ...(money ? [{ href: `${base}/cash-flow`, label: "Cash flow", icon: "cash", section: "Money" }] : []),
     ...(money ? [{ href: `${base}/recovery`, label: "Money recovery", icon: "recover", section: "Money" }] : []),
     ...(!creative ? [{ href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" }] : []),
     { href: `${base}/ai`, label: "AI feed", icon: "ai", section: "AI helpers", count: waiting ?? 0 },
