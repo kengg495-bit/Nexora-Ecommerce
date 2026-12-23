@@ -15,10 +15,10 @@ import type { Usage } from "@/lib/ai/runner";
 //   its products: the owner chose this knowingly. VERITY_AI_MODEL picks the model (default below).
 // - "ollama": a free, open-source model running on your own computer or server (https://ollama.com).
 //   Set AI_PROVIDER=ollama, OLLAMA_URL (default http://127.0.0.1:11434) and VERITY_AI_MODEL (a vision model, e.g. qwen2.5vl:7b).
-const PROVIDER = process.env.AI_PROVIDER === "ollama" ? "ollama" : process.env.AI_PROVIDER === "gemini" ? "gemini" : "anthropic";
-const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+export const PROVIDER = process.env.AI_PROVIDER === "ollama" ? "ollama" : process.env.AI_PROVIDER === "gemini" ? "gemini" : "anthropic";
+export const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
 const DEFAULT_MODEL = { ollama: "qwen2.5vl:7b", gemini: "gemini-flash-lite-latest", anthropic: "claude-opus-5-5" };
-const MODEL = process.env.VERITY_AI_MODEL || DEFAULT_MODEL[PROVIDER];
+export const MODEL = process.env.VERITY_AI_MODEL || DEFAULT_MODEL[PROVIDER];
 
 /** True when the server has an AI to read with: an Anthropic or Gemini API key, or AI_PROVIDER=ollama. */
 export const aiEnabled = () =>

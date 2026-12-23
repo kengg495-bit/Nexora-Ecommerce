@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DecideButtons } from "./ai/AiForms";
+import { TeamChat, type ChatMessage } from "./TeamChat";
 import { NavIcon } from "@/components/NavIcon";
 import { agentByKey, AGENTS, decides, isWorking } from "@/lib/ai/agents";
 import type { Role } from "@/lib/roles";
@@ -21,9 +22,10 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
 
 /** The right-hand Verity AI panel: the AI team, what waits for a person, and the latest work. Real data only. */
-export function AiRail({ base, businessId, businessName, role, items, waiting, doneToday, runsThisMonth }: {
+export function AiRail({ base, businessId, businessName, role, items, waiting, doneToday, runsThisMonth, chat, me, names, canPost }: {
   base: string; businessId: string; businessName: string; role: Role; items: RailItem[];
   waiting: number; doneToday: number; runsThisMonth: number | null;
+  chat: ChatMessage[] | null; me: string; names: Record<string, string>; canPost: boolean;
 }) {
   const team = AGENTS.filter(isWorking);
   return (
@@ -49,6 +51,10 @@ export function AiRail({ base, businessId, businessName, role, items, waiting, d
           ))}
         </div>
       </div>
+      {chat && (
+        <TeamChat businessId={businessId} base={base} me={me} names={names} messages={chat} canPost={canPost}
+          helpers={AGENTS.map(({ key, color, icon }) => ({ key, color, icon }))} />
+      )}
       <div className="rail-feed">
         <h2 className="rail-title">Latest from your helpers</h2>
         {!items.length ? (

@@ -18,6 +18,11 @@ http.createServer((req, res) => {
     const hasImage = JSON.stringify(j.messages ?? []).includes('"type":"image"');
     console.log("call", req.url, "model", j.model, "image", hasImage);
     res.writeHead(200, { "content-type": "application/json" });
+    // The Verity AI team chat asks for plain text, not an order.
+    const chat = String(j.system ?? "").includes("Verity team chat") || JSON.stringify(j.messages ?? []).includes("Verity team chat");
+    const reply = "Sige boss! Verity AI here, checking the facts for you. (fake AI)";
+    if (chat && req.url === "/api/chat") return res.end(JSON.stringify({ model: j.model, message: { role: "assistant", content: reply }, done: true, prompt_eval_count: 5, eval_count: 5 }));
+    if (chat) return res.end(JSON.stringify({ id: "msg_fake_chat", type: "message", role: "assistant", model: j.model, stop_reason: "end_turn", stop_sequence: null, content: [{ type: "text", text: reply }], usage: { input_tokens: 5, output_tokens: 5 } }));
     if (req.url === "/api/chat") {
       const images = (j.messages ?? []).some((m) => m.images?.length);
       console.log("ollama", j.model, "schema", Boolean(j.format), "images", images);

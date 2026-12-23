@@ -33,8 +33,8 @@ const money = (s: string) => {
   }
 };
 
-export function EncodeOrder({ businessId, products, aiOn }: { businessId: string; products: ProductOption[]; aiOn: boolean }) {
-  const [text, setText] = useState("");
+export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { businessId: string; products: ProductOption[]; aiOn: boolean; initialText?: string }) {
+  const [text, setText] = useState(initialText);
   const [pics, setPics] = useState<Pic[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [warnings, setWarnings] = useState<string[]>([]);

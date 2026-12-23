@@ -7,9 +7,10 @@ import { AllTools } from "@/components/AllTools";
 import { OrdersTabs } from "@/components/OrdersTabs";
 import { RailFrame } from "@/components/RailFrame";
 import { AiRail, type RailItem } from "./AiRail";
+import type { ChatMessage } from "./TeamChat";
 import { SampleBanner } from "./SampleShop";
 import { signOut } from "@/app/(auth)/actions";
-import { JOB_LABEL, requireMembership, ROLE_LABEL } from "@/lib/auth";
+import { CAN_WRITE, JOB_LABEL, requireMembership, ROLE_LABEL } from "@/lib/auth";
 import { buildNav, NAV_COOKIE, orderTabs, RAIL_COOKIE, readNavMode, sidebarItems } from "@/lib/nav";
 
 /** Midnight today in Manila, as an ISO time. */
@@ -26,7 +27,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
   const mode = readNavMode(jar.get(NAV_COOKIE)?.value);
   const railClosed = jar.get(RAIL_COOKIE)?.value === "0";
 
-  const [{ count: waiting }, sampleRead, latest, { count: doneToday }, runs] = await Promise.all([
+  const [{ count: waiting }, sampleRead, latest, { count: doneToday }, runs, chatRead, teamRead] = await Promise.all([
     supabase
       .from("ai_actions")
       .select("id", { count: "exact", head: true })
@@ -47,7 +48,20 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
       .in("status", ["done", "approved"])
       .gte("created_at", manilaMidnight()),
     supabase.rpc("ai_runs_this_month", { p_business_id: business.id }),
+    // The team chat: the latest 30 messages this person may see (fails quietly before its SQL is run).
+    supabase
+      .from("ai_chat_messages")
+      .select("id, author, user_id, audience, body, link_label, link_path, created_at")
+      .eq("business_id", business.id)
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabase.rpc("team_members", { p_business_id: business.id }),
   ]);
+  const chat = chatRead.error ? null : ((chatRead.data ?? []) as ChatMessage[]).reverse();
+  const names: Record<string, string> = {};
+  for (const m of (teamRead.data ?? []) as { user_id: string; full_name: string | null; email: string }[]) {
+    names[m.user_id] = m.full_name?.trim() || m.email.split("@")[0];
+  }
   const hasSample = !sampleRead.error && (sampleRead.data ?? []).length > 0;
 
   const items = buildNav({ base, role, job, waiting: waiting ?? 0 });
@@ -81,7 +95,8 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
       <RailFrame initialClosed={railClosed} waiting={waiting ?? 0}>
         <AiRail base={base} businessId={business.id} businessName={business.name} role={role}
           items={(latest.data ?? []) as RailItem[]} waiting={waiting ?? 0} doneToday={doneToday ?? 0}
-          runsThisMonth={runs.error ? null : (runs.data as number | null)} />
+          runsThisMonth={runs.error ? null : (runs.data as number | null)}
+          chat={chat} me={user.id} names={names} canPost={CAN_WRITE.includes(role)} />
       </RailFrame>
     </div>
   );
