@@ -11,12 +11,19 @@ test("new accounts start with the Simple menu", () => {
   assert.equal(readNavMode("all"), "all");
 });
 
-test("the owner's Simple menu has the 8 main pages; All tools has every page", () => {
-  const items = buildNav({ base, role: "owner", job: null, waiting: 2 });
-  assert.deepEqual(keys(sidebarItems(items, "simple")), ["home", "import", "orders", "products", "audit", "recovery", "ai", "settings"]);
+test("the owner's Simple menu has the 9 main pages; All tools has every page", () => {
+  const items = buildNav({ base, role: "owner", job: null, waiting: 2, unread: 3 });
+  assert.deepEqual(keys(sidebarItems(items, "simple")), ["home", "import", "inbox", "orders", "products", "audit", "recovery", "ai", "settings"]);
   assert.equal(sidebarItems(items, "all").length, items.length);
   assert.ok(keys(items).includes("activity") && keys(items).includes("board"));
   assert.equal(items.find((i) => i.key === "ai")?.count, 2);
+  assert.equal(items.find((i) => i.key === "inbox")?.count, 3, "unread buyer chats show on the Inbox");
+});
+
+test("buyer chats: staff see the Inbox; viewers, partners and creatives do not", () => {
+  assert.ok(keys(buildNav({ base, role: "staff", job: "encoder" })).includes("inbox"));
+  for (const role of ["viewer", "partner"] as const) assert.ok(!keys(buildNav({ base, role, job: null })).includes("inbox"), role);
+  assert.ok(!keys(buildNav({ base, role: "staff", job: "creative" })).includes("inbox"));
 });
 
 test("staff never get money pages, and see Stock in the Simple menu", () => {

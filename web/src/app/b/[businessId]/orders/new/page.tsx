@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireMembership, CAN_WRITE } from "@/lib/auth";
 import { aiEnabled } from "@/lib/ai/readOrder";
 import { agentMode } from "@/lib/ai/runner";
+import { buyerText, type ResponderMessage } from "@/lib/ai/chatResponder";
 import type { ProductOption } from "@/lib/encode";
 import { EncodeOrder } from "./EncodeOrder";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Encode an order" };
 
 export default async function EncodeOrderPage({ params, searchParams }: PageProps<"/b/[businessId]/orders/new">) {
   const { businessId } = await params;
-  const { chat } = await searchParams;
+  const { chat, thread } = await searchParams;
   const { supabase, user, role, business } = await requireMembership(businessId);
   if (!CAN_WRITE.includes(role)) {
     return <p className="notice">Your role can read orders but not add them. <Link href={`/b/${business.id}/orders`}>Back to Orders</Link></p>;
@@ -28,6 +29,12 @@ export default async function EncodeOrderPage({ params, searchParams }: PageProp
     const { data: m } = await supabase.from("ai_chat_messages").select("body")
       .eq("id", chat).eq("business_id", business.id).eq("author", "user").eq("user_id", user.id).maybeSingle();
     initialText = (m?.body ?? "").replace(/@[A-Za-z]+\s*/g, "").trim();
+  }
+  // "Make an order" from the Inbox: start with what the buyer wrote in that chat.
+  if (!initialText && typeof thread === "string" && /^[0-9a-f-]{36}$/.test(thread)) {
+    const { data: msgs } = await supabase.from("inbox_messages").select("direction, body")
+      .eq("thread_id", thread).eq("business_id", business.id).order("created_at", { ascending: false }).limit(20);
+    initialText = buyerText(((msgs ?? []) as ResponderMessage[]).reverse());
   }
   const products: ProductOption[] = (data ?? []).map((p) => ({ id: p.id, name: p.name, sku: p.sku, price: Number(p.selling_price_centavos) }));
 

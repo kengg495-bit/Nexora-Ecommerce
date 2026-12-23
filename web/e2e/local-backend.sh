@@ -32,13 +32,14 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 SQL
 
-# A throwaway JWT secret and an anon key signed with it.
-read -r SECRET ANON < <(node -e '
+# A throwaway JWT secret, an anon key and a service key signed with it (the service key is for
+# server-only code such as the Meta webhook; it never reaches the browser).
+read -r SECRET ANON SERVICE < <(node -e '
 const c = require("crypto"); const s = c.randomBytes(32).toString("hex");
 const b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const h = b({ alg: "HS256", typ: "JWT" }), now = Math.floor(Date.now() / 1000);
-const p = b({ role: "anon", iss: "supabase", iat: now, exp: now + 7 * 86400 });
-console.log(s, h + "." + p + "." + c.createHmac("sha256", s).update(h + "." + p).digest("base64url"));')
+const jwt = (role) => { const p = b({ role, iss: "supabase", iat: now, exp: now + 7 * 86400 }); return h + "." + p + "." + c.createHmac("sha256", s).update(h + "." + p).digest("base64url"); };
+console.log(s, jwt("anon"), jwt("service_role"));')
 
 PGADDR="${PGHOST:-127.0.0.1}:${PGPORT:-5432}"
 docker rm -f verity-auth verity-rest >/dev/null 2>&1 || true
@@ -69,3 +70,4 @@ for i in $(seq 1 30); do curl -sf localhost:54321/rest/v1/ -o /dev/null && break
 echo "Backend ready. Put these in web/.env.local, then build and start the app on port 3000:"
 echo "NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321"
 echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON"
+echo "SUPABASE_SECRET_KEY=$SERVICE"
