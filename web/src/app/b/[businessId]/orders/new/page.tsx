@@ -8,9 +8,10 @@ import { EncodeOrder } from "./EncodeOrder";
 
 export const metadata: Metadata = { title: "Encode an order" };
 
-export default async function EncodeOrderPage({ params }: PageProps<"/b/[businessId]/orders/new">) {
+export default async function EncodeOrderPage({ params, searchParams }: PageProps<"/b/[businessId]/orders/new">) {
   const { businessId } = await params;
-  const { supabase, role, business } = await requireMembership(businessId);
+  const { chat } = await searchParams;
+  const { supabase, user, role, business } = await requireMembership(businessId);
   if (!CAN_WRITE.includes(role)) {
     return <p className="notice">Your role can read orders but not add them. <Link href={`/b/${business.id}/orders`}>Back to Orders</Link></p>;
   }
@@ -21,6 +22,13 @@ export default async function EncodeOrderPage({ params }: PageProps<"/b/[busines
     .eq("is_active", true)
     .order("name")
     .limit(1000);
+  // "Open in Encode an order" from the team chat: start with the chat the person pasted there.
+  let initialText = "";
+  if (typeof chat === "string" && /^[0-9a-f-]{36}$/.test(chat)) {
+    const { data: m } = await supabase.from("ai_chat_messages").select("body")
+      .eq("id", chat).eq("business_id", business.id).eq("author", "user").eq("user_id", user.id).maybeSingle();
+    initialText = (m?.body ?? "").replace(/@[A-Za-z]+\s*/g, "").trim();
+  }
   const products: ProductOption[] = (data ?? []).map((p) => ({ id: p.id, name: p.name, sku: p.sku, price: Number(p.selling_price_centavos) }));
 
   return (
@@ -32,7 +40,7 @@ export default async function EncodeOrderPage({ params }: PageProps<"/b/[busines
         </div>
         <Link className="btn small" href={`/b/${business.id}/orders`}>← Orders</Link>
       </div>
-      <EncodeOrder businessId={business.id} products={products} aiOn={aiEnabled() && (await agentMode(supabase, business.id, "order_encoder")) !== "off"} />
+      <EncodeOrder businessId={business.id} products={products} initialText={initialText} aiOn={aiEnabled() && (await agentMode(supabase, business.id, "order_encoder")) !== "off"} />
     </div>
   );
 }

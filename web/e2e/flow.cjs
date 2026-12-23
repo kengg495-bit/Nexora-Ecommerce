@@ -73,7 +73,19 @@ async function signup(p, name, email, url = U + "/signup") {
   await k.click(".rail-fab"); await k.waitForSelector(".rail.open");
   ok((await k.textContent(".rail")).includes("helpers working for Luna Beauty PH"), "the Verity AI panel opens");
   await shot(k, "04c-ai-panel.png");
-  await k.click(".rail-hide");
+
+  // Team chat: the boss asks, the helper that owns the topic answers.
+  await k.fill("#team-chat", "Anong ganap today?"); await k.press("#team-chat", "Enter");
+  await k.waitForSelector(".chat-msg.helper >> text=Verity AI", { timeout: 30000 });
+  ok((await k.textContent(".chat-list")).includes("Anong ganap today?"), "the team chat shows the question and a helper's answer");
+  await k.fill("#team-chat", "@Encoder Hi po! Order ko po 2 Glow Serum\nLia Cruz 0917 123 4567\n12 Mabini St, Quezon City");
+  await k.click(".chat-form button[type=submit]");
+  await k.waitForSelector(".chat-msg.helper a:has-text('Open in Encode an order')", { timeout: 30000 });
+  await shot(k, "04d-team-chat.png");
+  await k.click(".chat-msg.helper a:has-text('Open in Encode an order')"); await k.waitForURL(/\/orders\/new\?chat=/);
+  ok((await k.inputValue("#chat")).includes("Lia Cruz 0917 123 4567") && !(await k.inputValue("#chat")).includes("@Encoder"), "Order Encoder puts the pasted chat in Encode an order");
+  await k.goto(U + base);
+  if (await k.isVisible(".rail.open")) await k.click(".rail-hide");
 
   // Invite Maria
   await k.click("nav >> text=Team"); await k.waitForURL("**/team");
