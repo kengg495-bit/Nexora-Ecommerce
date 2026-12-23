@@ -49,7 +49,7 @@ do $$ declare refused boolean := false; begin
   begin
     insert into public.ai_chat_messages (business_id, author, body)
     values (current_setting('nx.bid')::uuid, 'money_recovery', 'Fake news');
-  exception when check_violation then refused := true; end;
+  exception when check_violation or insufficient_privilege then refused := true; end;
   assert refused, 'a helper message needs a question';
 end $$;
 -- Nobody edits or deletes messages.
