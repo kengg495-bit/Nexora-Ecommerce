@@ -40,7 +40,7 @@ create policy ai_chat_insert on public.ai_chat_messages for insert to authentica
       author = 'user'
       or exists (
         select 1 from public.ai_chat_messages q
-        where q.id = reply_to and q.business_id = ai_chat_messages.business_id
+        where q.id = ai_chat_messages.reply_to and q.business_id = ai_chat_messages.business_id
           and q.author = 'user' and q.user_id = (select auth.uid())
           and q.created_at > now() - interval '10 minutes'
       )
