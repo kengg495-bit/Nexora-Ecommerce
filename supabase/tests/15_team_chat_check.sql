@@ -53,8 +53,15 @@ do $$ declare refused boolean := false; begin
   assert refused, 'a helper message needs a question';
 end $$;
 -- Nobody edits or deletes messages.
-update public.ai_chat_messages set body = 'changed' where id = 'c0c0c0c0-1500-0000-0000-000000000003';
-delete from public.ai_chat_messages where id = 'c0c0c0c0-1500-0000-0000-000000000003';
+do $$ declare refused int := 0; begin
+  begin
+    update public.ai_chat_messages set body = 'changed' where id = 'c0c0c0c0-1500-0000-0000-000000000003';
+  exception when insufficient_privilege then refused := refused + 1; end;
+  begin
+    delete from public.ai_chat_messages where id = 'c0c0c0c0-1500-0000-0000-000000000003';
+  exception when insufficient_privilege then refused := refused + 1; end;
+  assert refused = 2, 'edits and deletes are refused';
+end $$;
 reset role;
 do $$ begin
   assert (select body from public.ai_chat_messages where id = 'c0c0c0c0-1500-0000-0000-000000000003') = 'Ubos na ba ang Glow Serum?', 'messages cannot be changed';
