@@ -14,7 +14,31 @@ http.createServer((req, res) => {
   let body = "";
   req.on("data", (c) => (body += c));
   req.on("end", () => {
+    // A stand-in for Meta's Graph API (the Inbox). The Page token must arrive decrypted and intact.
+    if (/^\/v\d+\.\d+\//.test(req.url)) {
+      const u = new URL(req.url, "http://fake");
+      res.writeHead(200, { "content-type": "application/json" });
+      if (u.searchParams.get("access_token") !== "e2e-page-token") {
+        console.log("graph: bad token", u.pathname);
+        return res.end(JSON.stringify({ error: { message: "Invalid OAuth access token.", code: 190 } }));
+      }
+      if (u.pathname.endsWith("/me/messages")) {
+        const m = JSON.parse(body || "{}");
+        console.log("graph: send to", m.recipient?.id, JSON.stringify(m.message?.text ?? "").slice(0, 80));
+        return res.end(JSON.stringify({ recipient_id: m.recipient?.id, message_id: "m.fake." + Date.now() }));
+      }
+      if (u.pathname.endsWith("/subscribed_apps")) return res.end(JSON.stringify({ success: true }));
+      console.log("graph: profile", u.pathname);
+      return res.end(JSON.stringify({ first_name: "Mika", last_name: "Test", name: "Mika Test", username: "mikatest" }));
+    }
     const j = JSON.parse(body || "{}");
+    // The Inbox's Chat Responder drafts a reply to a buyer.
+    if (String(j.system ?? "").includes("Verity Chat Responder") || JSON.stringify(j.messages ?? []).includes("Verity Chat Responder")) {
+      const draft = "Hi po! Available po ang Glow Serum, ₱599 each. Ilang piraso po? (fake AI)";
+      res.writeHead(200, { "content-type": "application/json" });
+      if (req.url === "/api/chat") return res.end(JSON.stringify({ model: j.model, message: { role: "assistant", content: draft }, done: true, prompt_eval_count: 5, eval_count: 5 }));
+      return res.end(JSON.stringify({ id: "msg_fake_responder", type: "message", role: "assistant", model: j.model, stop_reason: "end_turn", stop_sequence: null, content: [{ type: "text", text: draft }], usage: { input_tokens: 5, output_tokens: 5 } }));
+    }
     const hasImage = JSON.stringify(j.messages ?? []).includes('"type":"image"');
     console.log("call", req.url, "model", j.model, "image", hasImage);
     res.writeHead(200, { "content-type": "application/json" });

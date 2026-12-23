@@ -25,7 +25,7 @@ export const SECTIONS = ["Workspace", "Sell", "Money", "AI helpers", "Business"]
 /** "all" only when the person chose it; new accounts start with the Simple menu. */
 export const readNavMode = (v: string | undefined): NavMode => (v === "all" ? "all" : "simple");
 
-export function buildNav({ base, role, job, waiting = 0 }: { base: string; role: Role; job: Job | null; waiting?: number }): NavItem[] {
+export function buildNav({ base, role, job, waiting = 0, unread = 0 }: { base: string; role: Role; job: Job | null; waiting?: number; unread?: number }): NavItem[] {
   const money = SEES_MONEY.includes(role);
   const manager = MANAGES.includes(role);
   const creative = role === "staff" && job === "creative";
@@ -34,6 +34,7 @@ export function buildNav({ base, role, job, waiting = 0 }: { base: string; role:
   const items: (NavItem | false)[] = [
     { key: "home", href: base, label: money ? "Profit" : "Home", icon: "home", section: "Workspace", simple: true },
     writes && !creative && { key: "import", href: `${base}/import`, label: "Upload files", icon: "upload", section: "Workspace", simple: true },
+    writes && !creative && { key: "inbox", href: `${base}/inbox`, label: "Inbox", icon: "inbox", section: "Sell", simple: true, count: unread },
     !creative && { key: "orders", href: `${base}/orders`, label: "Orders", icon: "orders", section: "Sell", simple: true, match: orderPaths },
     !creative && { key: "queue", href: `${base}/queue`, label: "My queue", icon: "queue", section: "Sell", toolsOnly: true },
     writes && !creative && { key: "encode", href: `${base}/orders/new`, label: "Encode an order", icon: "encode", section: "Sell", toolsOnly: true },

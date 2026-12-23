@@ -42,4 +42,6 @@ out=$(run supabase/tests/15_team_chat_check.sql 2>&1) || true
 echo "$out" | grep -q "team chat checks passed" || { echo "$out"; echo "FAILED: 15_team_chat_check"; exit 1; }
 out=$(run supabase/tests/16_chat_actions_check.sql 2>&1) || true
 echo "$out" | grep -q "chat actions checks passed" || { echo "$out"; echo "FAILED: 16_chat_actions_check"; exit 1; }
+out=$(run supabase/tests/17_meta_inbox_check.sql 2>&1) || true
+echo "$out" | grep -q "meta inbox checks passed" || { echo "$out"; echo "FAILED: 17_meta_inbox_check"; exit 1; }
 echo "All database checks passed"

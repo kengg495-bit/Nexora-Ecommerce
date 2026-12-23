@@ -27,7 +27,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
   const mode = readNavMode(jar.get(NAV_COOKIE)?.value);
   const railClosed = jar.get(RAIL_COOKIE)?.value === "0";
 
-  const [{ count: waiting }, sampleRead, latest, { count: doneToday }, runs, chatRead, teamRead] = await Promise.all([
+  const [{ count: waiting }, sampleRead, latest, { count: doneToday }, runs, chatRead, teamRead, { count: unread }] = await Promise.all([
     supabase
       .from("ai_actions")
       .select("id", { count: "exact", head: true })
@@ -56,6 +56,8 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
       .order("created_at", { ascending: false })
       .limit(30),
     supabase.rpc("team_members", { p_business_id: business.id }),
+    // Buyer chats waiting to be read (fails quietly before the inbox SQL is run, and for roles that cannot see it).
+    supabase.from("inbox_threads").select("id", { count: "exact", head: true }).eq("business_id", business.id).gt("unread", 0),
   ]);
   const chat = chatRead.error ? null : ((chatRead.data ?? []) as ChatMessage[]).reverse();
   const names: Record<string, string> = {};
@@ -64,7 +66,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
   }
   const hasSample = !sampleRead.error && (sampleRead.data ?? []).length > 0;
 
-  const items = buildNav({ base, role, job, waiting: waiting ?? 0 });
+  const items = buildNav({ base, role, job, waiting: waiting ?? 0, unread: unread ?? 0 });
 
   return (
     <div className="shell">

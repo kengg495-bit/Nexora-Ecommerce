@@ -426,3 +426,32 @@ tr:target { background: #fff6d6; }
 .how-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 700; }
 .example-found { font-size: 20px; }
 .example-found b { color: #18794e; font-size: 28px; }
+
+/* ---------- Inbox: buyer chats from Messenger and Instagram ---------- */
+.linkish { background: none; border: 0; padding: 0; color: var(--brand); cursor: pointer; font: inherit; font-size: 12.5px; }
+.linkish:hover { text-decoration: underline; }
+.inbox { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; border: 1px solid var(--line); border-radius: 12px; background: var(--panel, #fff); min-height: 520px; overflow: hidden; }
+.inbox-list { border-right: 1px solid var(--line); overflow-y: auto; max-height: 70vh; }
+.inbox-list .tabs { padding: 0 8px; }
+.inbox-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--text); }
+.inbox-item:hover { background: var(--panel2); text-decoration: none; }
+.inbox-item.on { background: #eef0ff; }
+.inbox-item.unread .inbox-name { font-weight: 700; }
+.inbox-name { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.inbox-preview { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inbox-thread { display: flex; flex-direction: column; min-width: 0; }
+.inbox-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.inbox-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; max-height: 52vh; background: var(--panel2); }
+.bubble { max-width: 75%; padding: 8px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.4; }
+.bubble.in { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bubble.out { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+.bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble-img { display: block; max-width: 220px; max-height: 220px; border-radius: 8px; margin-top: 4px; }
+.bubble-meta { font-size: 11.5px; opacity: .7; margin-top: 3px; }
+.inbox-reply { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.inbox-reply textarea { width: 100%; resize: vertical; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 760px) {
+  .inbox { grid-template-columns: 1fr; }
+  .inbox-list { border-right: 0; border-bottom: 1px solid var(--line); max-height: 260px; }
+  .bubble { max-width: 90%; }
+}

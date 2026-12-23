@@ -87,7 +87,9 @@ async function signup(p, name, email, url = U + "/signup") {
   // Glow Serum price yet, so the save is refused and the card waits again with the reason.
   await k.click(".job button:has-text('Approve: save the order')");
   await k.waitForSelector(".job >> text=Enter the price of Glow Serum", { timeout: 30000 });
-  ok(await k.isVisible(".job button:has-text('Approve: save the order')"), "a job that cannot finish goes back to waiting, with the reason");
+  // The card re-renders after the refusal; wait for its button to be back instead of checking at once.
+  await k.waitForSelector(".job button:has-text('Approve: save the order')", { timeout: 15000 });
+  ok(true, "a job that cannot finish goes back to waiting, with the reason");
   await k.click(".chat-msg.helper a:has-text('Edit in Encode an order')"); await k.waitForURL(/\/orders\/new\?chat=/);
   ok((await k.inputValue("#chat")).includes("Lia Cruz 0917 123 4567") && !(await k.inputValue("#chat")).includes("@Encoder"), "Edit opens the pasted chat in Encode an order");
   await k.goto(U + base);
