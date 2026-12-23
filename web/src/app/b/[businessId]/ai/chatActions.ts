@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireMembership, CAN_WRITE, ROLE_LABEL } from "@/lib/auth";
+import { requireMembership, CAN_WRITE, MANAGES, ROLE_LABEL, SETS_COSTS } from "@/lib/auth";
 import { agentByKey } from "@/lib/ai/agents";
 import { chatText } from "@/lib/ai/chatModel";
+import { draftCollect } from "@/lib/ai/codRiskCheck";
 import { aiEnabled } from "@/lib/ai/readOrder";
 import { agentMode, runAgent } from "@/lib/ai/runner";
 import {
@@ -17,12 +18,20 @@ import { formatPeso } from "@/lib/money";
 import { claimMessage, recoveryTotals, type RecoveryCase } from "@/lib/recovery";
 import { SEES_MONEY } from "@/lib/roles";
 import { stockLevel } from "@/lib/stock";
+import type { Draft } from "@/lib/encode";
+import { readOrderAction, saveEncodedOrder } from "../orders/new/actions";
 
 // The Verity AI team chat. Every read below runs as the signed-in person, so row security decides
 // what a helper can see for them: staff never get money facts, whatever they ask.
 
 const MAX_TEXT = 2000;
-type Reply = { body: string; link?: { label: string; path: string } | null };
+type JobKind = "save_order" | "mark_confirmed" | "file_claim";
+type Reply = {
+  body: string;
+  link?: { label: string; path: string } | null;
+  // A job the helper prepared. It runs only when a person presses Approve.
+  action?: { kind: JobKind; data: Record<string, unknown> } | null;
+};
 
 const daysAgo = (n: number) => {
   const d = new Date(`${todayManila()}T00:00:00Z`);
@@ -133,14 +142,19 @@ async function confirmReply(sb: SupabaseClient, bid: string, shop: string, text:
   const ref = orderRefIn(text);
   if (!ref) return { body: "COD Risk Check here. Tell me the order number, like \"confirm message for order 1043\"." };
   const { data: o } = await sb.from("orders")
-    .select("customer_name, city, collect_amount_centavos, payment_method, order_items(product_name, quantity)")
+    .select("id, status, customer_name, city, collect_amount_centavos, payment_method, order_items(product_name, quantity)")
     .eq("business_id", bid).eq("external_ref", ref).maybeSingle();
   if (!o) return { body: `COD Risk Check here. I can't find order ${ref}. Check the number on the Orders page.`, link: { label: "Open Orders", path: "/orders" } };
   const items = ((o.order_items ?? []) as { product_name: string; quantity: number }[])
     .map((i) => `${i.quantity} ${i.product_name}`).join(", ");
   const msg = confirmMessage({ name: o.customer_name ?? "", shop, items: items || "ang order", amount: formatPeso(Number(o.collect_amount_centavos)), city: o.city ?? "" });
   const note = o.payment_method === "cod" || o.payment_method === "cop" ? "" : " (Note: this order is not COD.)";
-  return { body: `Here is the confirmation message for order ${ref}. Copy it and send it to the buyer:${note}\n\n${msg}` };
+  const body = `Here is the confirmation message for order ${ref}. Copy it and send it to the buyer:${note}\n\n${msg}`;
+  if (o.status !== "pending") return { body: `${body}\n\n(Order ${ref} is already ${o.status}, so there is nothing to confirm.)` };
+  return {
+    body: `${body}\n\nWhen the buyer replies YES, press Approve and I will mark order ${ref} as Confirmed.`,
+    action: { kind: "mark_confirmed", data: { order_id: o.id, ref } },
+  };
 }
 
 /** What can be claimed, from a courier if one is named, with the first claim message ready. No AI. */
@@ -155,8 +169,13 @@ async function claimReply(sb: SupabaseClient, bid: string, shop: string, text: s
   const total = cases.reduce((s, c) => s + c.amount_centavos, 0);
   const first = [...cases].sort((a, b) => b.amount_centavos - a.amount_centavos)[0];
   const body = `Money Recovery here. ${cases.length} order${cases.length === 1 ? "" : "s"}, ${formatPeso(total)} to claim${who ? ` from ${who}` : ""}. ` +
-    `Here is the claim message for the biggest one. Send it, then press "I filed it" on Money recovery:\n\n${claimMessage(first, shop)}`;
-  return { body: body.slice(0, 3900), link };
+    `Here is the claim message for the biggest one (${first.external_ref ? `order ${first.external_ref}` : "one order"}, ${formatPeso(first.amount_centavos)}). ` +
+    `Send it, then press Approve and I will mark this claim as Filed:\n\n${claimMessage(first, shop)}`;
+  return {
+    body: body.slice(0, 3900),
+    link,
+    action: { kind: "file_claim", data: { order_id: first.order_id, kind: first.kind, ref: first.external_ref } },
+  };
 }
 
 async function buildReply(o: {
@@ -172,10 +191,15 @@ async function buildReply(o: {
     if (!looksLikeOrderChat(text)) {
       return { body: "Order Encoder here. Paste the buyer's chat (name, phone number, address and items) in one message and I'll set it up in Encode an order." };
     }
-    return {
-      body: "Order Encoder here. Got it, boss. I put this chat in Encode an order. Press \"Fill in with AI\", check the form, then save.",
-      link: { label: "Open in Encode an order", path: `/orders/new?chat=${o.questionId}` },
-    };
+    const edit = { label: "Edit in Encode an order", path: `/orders/new?chat=${o.questionId}` };
+    if (!aiEnabled()) {
+      return { body: "Order Encoder here. Got it, boss. I put this chat in Encode an order. Press \"Fill in (free reader)\", check the form, then save.", link: edit };
+    }
+    const read = await readOrderAction(bid, text.replace(/@[A-Za-z]+\s*/g, ""), []);
+    if (!read.ok) {
+      return { body: `Order Encoder here. I could not read it myself: ${read.error} I put the chat in Encode an order so you can finish it there.`, link: edit };
+    }
+    return { body: orderCard(read.draft, read.warnings), link: edit, action: { kind: "save_order", data: { draft: read.draft } } };
   }
   if (intent === "confirm_message") return confirmReply(sb, bid, shop, text);
   if (intent === "claim") return claimReply(sb, bid, shop, text);
@@ -223,7 +247,102 @@ export async function sendChatMessage(businessId: string, input: string): Promis
   await supabase.from("ai_chat_messages").insert({
     business_id: business.id, author: route.agent, audience, body: reply.body.slice(0, 4000), reply_to: q.id,
     link_label: reply.link?.label ?? null, link_path: reply.link?.path ?? null,
+    action: reply.action?.kind ?? null, action_data: reply.action?.data ?? null, action_status: reply.action ? "pending" : null,
   });
   revalidatePath(`/b/${business.id}`, "layout");
   return { ok: true };
+}
+
+/** The Order Encoder's card: what it read, in plain lines a person can check before Approve. */
+function orderCard(d: Draft, warnings: string[]) {
+  const items = d.items
+    .filter((i) => i.product.trim())
+    .map((i) => `• ${i.qty} × ${i.product}${i.price ? ` @ ₱${i.price}` : " (no price yet)"}`);
+  return [
+    "Order Encoder here. I read the order:",
+    `• ${d.customer_name || "(no name)"} · ${d.customer_phone || "(no phone)"}`,
+    `• ${[d.address, d.city, d.province].filter(Boolean).join(", ") || "(no address)"}`,
+    ...items,
+    `Total to collect: ${formatPeso(draftCollect(d))} · ${d.payment.toUpperCase()}`,
+    ...(warnings.length ? [`Check: ${warnings.join(" ")}`] : []),
+    "Press Approve and I will save it, or edit it first.",
+  ].join("\n").slice(0, 3900);
+}
+
+export type JobResult = { ok: true; message: string } | { ok: false; error: string };
+
+/**
+ * Approve or dismiss a job card from the team chat. The card is taken first (so a double press
+ * cannot run the job twice), then the job runs as the person who pressed Approve, with the same
+ * checks as doing it by hand. If the job cannot finish, the card goes back to waiting.
+ */
+export async function decideChatJob(businessId: string, messageId: string, decision: "approve" | "dismiss" | "force"): Promise<JobResult> {
+  const { supabase, role, business } = await requireMembership(businessId);
+  const { data: m } = await supabase.from("ai_chat_messages")
+    .select("id, action, action_data, action_status")
+    .eq("id", messageId).eq("business_id", business.id).maybeSingle();
+  if (!m?.action) return { ok: false, error: "This job is no longer here." };
+  const done = () => revalidatePath(`/b/${business.id}`, "layout");
+  const set = (status: string, result?: string) =>
+    supabase.rpc("ai_chat_set_action", { p_id: m.id, p_status: status, p_result: result ?? null });
+
+  if (decision === "dismiss") {
+    const { data: changed, error } = await set("dismissed", "Dismissed");
+    done();
+    if (error) return { ok: false, error: "You cannot decide this one." };
+    return changed ? { ok: true, message: "Dismissed." } : { ok: false, error: "Someone already handled this." };
+  }
+
+  const { data: taken, error: takeError } = await set("done");
+  if (takeError) return { ok: false, error: "You cannot approve this one." };
+  if (!taken) return { ok: false, error: "Someone already handled this." };
+
+  const data = (m.action_data ?? {}) as Record<string, unknown>;
+  let result: JobResult;
+  try {
+    result = await runJob(m.action as JobKind, data, decision === "force");
+  } catch {
+    result = { ok: false, error: "Could not finish the job. Please try again." };
+  }
+  if (result.ok) await set("result", result.message);
+  else await set("pending", result.error);
+  done();
+  return result;
+
+  async function runJob(kind: JobKind, d: Record<string, unknown>, force: boolean): Promise<JobResult> {
+    if (kind === "save_order") {
+      if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can view orders but not add them." };
+      const r = await saveEncodedOrder(business.id, d.draft as Draft, force);
+      if (r.ok) {
+        const risk = r.risk && r.risk.level !== "low" ? " COD Risk Check flagged it: confirm with the buyer before shipping (see the AI feed)." : "";
+        return { ok: true, message: `Saved as order ${r.ref}.${risk}` };
+      }
+      if (r.duplicates?.length) {
+        return { ok: false, error: `DUPLICATE: This buyer already has order ${r.duplicates[0].ref} this week. Press Save anyway if this is a new order.` };
+      }
+      return { ok: false, error: r.error };
+    }
+    if (kind === "mark_confirmed") {
+      if (!CAN_WRITE.includes(role)) return { ok: false, error: "Your role can view orders but not change them." };
+      const { data: moved, error } = await supabase.from("orders").update({ status: "confirmed" })
+        .eq("id", String(d.order_id)).eq("business_id", business.id).eq("status", "pending").select("id");
+      if (error) return { ok: false, error: "Could not save. Try again." };
+      if (!moved?.length) return { ok: true, message: `Order ${d.ref} was not Pending anymore, so nothing changed.` };
+      // Close the matching "confirm with the buyer" item in the AI feed, when this person may decide it.
+      if (MANAGES.includes(role)) {
+        const { data: open } = await supabase.from("ai_actions").select("id")
+          .eq("business_id", business.id).eq("kind", "cod_confirm").eq("ref_id", String(d.order_id)).eq("status", "needs_ok");
+        for (const a of open ?? []) await supabase.rpc("decide_ai_action", { p_id: a.id, p_decision: "approved", p_note: "Buyer said YES (team chat)" });
+      }
+      return { ok: true, message: `Order ${d.ref} is now Confirmed and ready to pack.` };
+    }
+    // file_claim
+    if (!SETS_COSTS.includes(role)) return { ok: false, error: "Only the owner, an admin or finance can update claims." };
+    const { error } = await supabase.rpc("set_recovery_claim", {
+      p_business_id: business.id, p_order_id: String(d.order_id), p_kind: String(d.kind),
+      p_status: "filed", p_amount_centavos: null, p_note: "Filed from the team chat",
+    });
+    if (error) return { ok: false, error: "Could not save. Try again." };
+    return { ok: true, message: `Marked as filed${d.ref ? ` (order ${d.ref})` : ""}. Mark it Won on Money recovery when the money arrives.` };
+  }
 }

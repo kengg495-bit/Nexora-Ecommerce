@@ -51,7 +51,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
     // The team chat: the latest 30 messages this person may see (fails quietly before its SQL is run).
     supabase
       .from("ai_chat_messages")
-      .select("id, author, user_id, audience, body, link_label, link_path, created_at")
+      .select("id, author, user_id, audience, body, link_label, link_path, created_at, action, action_status, action_result, decided_by")
       .eq("business_id", business.id)
       .order("created_at", { ascending: false })
       .limit(30),

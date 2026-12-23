@@ -80,11 +80,21 @@ async function signup(p, name, email, url = U + "/signup") {
   ok((await k.textContent(".chat-list")).includes("Anong ganap today?"), "the team chat shows the question and a helper's answer");
   await k.fill("#team-chat", "@Encoder Hi po! Order ko po 2 Glow Serum\nLia Cruz 0917 123 4567\n12 Mabini St, Quezon City");
   await k.click(".chat-form button[type=submit]");
-  await k.waitForSelector(".chat-msg.helper a:has-text('Open in Encode an order')", { timeout: 30000 });
+  await k.waitForSelector(".chat-msg.helper >> text=I read the order", { timeout: 30000 });
+  ok((await k.textContent(".chat-list")).includes("Lia Cruz"), "Order Encoder reads the pasted chat and shows the order");
   await shot(k, "04d-team-chat.png");
-  await k.click(".chat-msg.helper a:has-text('Open in Encode an order')"); await k.waitForURL(/\/orders\/new\?chat=/);
-  ok((await k.inputValue("#chat")).includes("Lia Cruz 0917 123 4567") && !(await k.inputValue("#chat")).includes("@Encoder"), "Order Encoder puts the pasted chat in Encode an order");
+  // Approve runs the job as this person, with the same checks as saving by hand: this shop has no
+  // Glow Serum price yet, so the save is refused and the card waits again with the reason.
+  await k.click(".job button:has-text('Approve: save the order')");
+  await k.waitForSelector(".job >> text=Enter the price of Glow Serum", { timeout: 30000 });
+  ok(await k.isVisible(".job button:has-text('Approve: save the order')"), "a job that cannot finish goes back to waiting, with the reason");
+  await k.click(".chat-msg.helper a:has-text('Edit in Encode an order')"); await k.waitForURL(/\/orders\/new\?chat=/);
+  ok((await k.inputValue("#chat")).includes("Lia Cruz 0917 123 4567") && !(await k.inputValue("#chat")).includes("@Encoder"), "Edit opens the pasted chat in Encode an order");
   await k.goto(U + base);
+  if (!(await k.isVisible(".rail.open"))) await k.click(".rail-fab");
+  await k.click(".job button:has-text('Dismiss')");
+  await k.waitForSelector(".chat-msg.helper >> text=Dismissed by you");
+  ok(true, "a job can be dismissed");
   if (await k.isVisible(".rail.open")) await k.click(".rail-hide");
 
   // Invite Maria
