@@ -393,6 +393,9 @@ tr:target { background: #fff6d6; }
 .chat-msg.person .chat-bubble { background: var(--tint-blue); border-color: transparent; max-width: 92%; }
 .chat-msg.person.mine .chat-bubble { background: var(--brand); color: #fff; }
 .chat-typing { margin: 0; font-style: italic; }
+.job { margin-top: 6px; padding: 8px 10px; border: 1px dashed #cfd3fb; border-radius: 8px; background: #f7f6ff; display: flex; flex-direction: column; gap: 6px; }
+.job-done { margin: 6px 0 0; color: #087532; }
+.warn-text { color: #945307; }
 .chat-form { display: flex; flex-direction: column; gap: 6px; }
 .chat-form textarea { width: 100%; resize: vertical; min-height: 56px; font: inherit; font-size: 14px; }
 .chat-form button[type="submit"] { align-self: flex-end; }

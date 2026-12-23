@@ -3,14 +3,62 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { sendChatMessage } from "./ai/chatActions";
+import { decideChatJob, sendChatMessage } from "./ai/chatActions";
 import { NavIcon } from "@/components/NavIcon";
 import { CHAT_NAME, MENTIONS, type ChatAgent } from "@/lib/ai/teamChat";
 
 export type ChatMessage = {
   id: string; author: string; user_id: string | null; audience: "team" | "money"; body: string;
   link_label: string | null; link_path: string | null; created_at: string;
+  action?: string | null; action_status?: "pending" | "done" | "dismissed" | null; action_result?: string | null; decided_by?: string | null;
 };
+
+const APPROVE_LABEL: Record<string, string> = {
+  save_order: "Approve: save the order",
+  mark_confirmed: "Approve: buyer said YES",
+  file_claim: "Approve: I sent the claim",
+};
+
+/** Approve / Dismiss under a helper's job. The job runs on the server as the person who presses it. */
+function JobCard({ businessId, m, canDecide, names, me }: {
+  businessId: string; m: ChatMessage; canDecide: boolean; names: Record<string, string>; me: string;
+}) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [note, setNote] = useState("");
+  const decide = (d: "approve" | "dismiss" | "force") =>
+    start(async () => {
+      const r = await decideChatJob(businessId, m.id, d);
+      setNote(r.ok ? "" : r.error.replace(/^DUPLICATE: /, ""));
+      router.refresh();
+    });
+  const who = m.decided_by ? (m.decided_by === me ? "you" : names[m.decided_by] ?? "a teammate") : null;
+  if (m.action_status === "done") {
+    return <p className="job-done small">✓ {m.action_result ?? "Done"}{who ? ` · approved by ${who}` : ""}</p>;
+  }
+  if (m.action_status === "dismissed") return <p className="small muted" style={{ margin: "6px 0 0" }}>Dismissed{who ? ` by ${who}` : ""}.</p>;
+  const duplicate = m.action_result?.startsWith("DUPLICATE: ");
+  return (
+    <div className="job">
+      {m.action_result && <p className="small warn-text" role="status" style={{ margin: 0 }}>{m.action_result.replace(/^DUPLICATE: /, "")}</p>}
+      {note && note !== m.action_result?.replace(/^DUPLICATE: /, "") && <p className="bad small" role="alert" style={{ margin: 0 }}>{note}</p>}
+      {canDecide ? (
+        <div className="row" style={{ gap: 6 }}>
+          {duplicate ? (
+            <button type="button" className="btn pri small" disabled={busy} onClick={() => decide("force")}>Save anyway</button>
+          ) : (
+            <button type="button" className="btn pri small" disabled={busy} onClick={() => decide("approve")}>
+              {busy ? "Working…" : APPROVE_LABEL[m.action ?? ""] ?? "Approve"}
+            </button>
+          )}
+          <button type="button" className="btn small" disabled={busy} onClick={() => decide("dismiss")}>Dismiss</button>
+        </div>
+      ) : (
+        <p className="small muted" style={{ margin: 0 }}>Waiting for someone who can approve this.</p>
+      )}
+    </div>
+  );
+}
 export type ChatHelper = { key: string; color: string; icon: string };
 
 const time = (iso: string) =>
@@ -88,7 +136,10 @@ export function TeamChat({ businessId, base, me, names, helpers, messages, canPo
               <div style={{ minWidth: 0 }}>
                 <div className="chat-who small"><b>{CHAT_NAME[m.author as ChatAgent] ?? m.author}</b> · {time(m.created_at)}</div>
                 <div className="chat-bubble">{m.body}</div>
-                {m.link_path && m.link_label && (
+                {m.action && m.action_status && (
+                  <JobCard businessId={businessId} m={m} canDecide={canPost} names={names} me={me} />
+                )}
+                {m.link_path && m.link_label && m.action_status !== "done" && (
                   <Link className="btn small" style={{ marginTop: 6 }} href={`${base}${m.link_path}`}>{m.link_label}</Link>
                 )}
               </div>
