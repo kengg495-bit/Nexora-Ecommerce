@@ -18,6 +18,15 @@ export type JtBooking = {
   text: string;
 };
 
+export const JT_CATEGORIES = ["PARCEL", "ELECTRONIC", "DOCUMENT"] as const;
+
+/** What the person types in Verity before J&T opens. The sender is remembered on this device, per business. */
+export type JtSender = { name: string; phone: string; street: string; city: string; province: string };
+export type JtParcel = { weight: string; goodsValue: string; category: string };
+export const EMPTY_SENDER: JtSender = { name: "", phone: "", street: "", city: "", province: "" };
+
+export type JtReady = JtBooking & JtParcel & { sender: { name: string; phone: string; address: string; city: string; province: string; text: string } };
+
 type Order = {
   id: string; payment_method: string; province: string | null; external_ref: string | null; customer_name: string | null; customer_phone: string | null;
   address: string | null; city: string | null; collect_amount_centavos: number;
@@ -59,4 +68,34 @@ export function jtBooking(o: Order, businessId: string): JtBooking | null {
 /** Offer J&T only without a tracking number, not for another courier, and not for marketplace orders (Shopee, Lazada and TikTok book their own). */
 export function canBookJt(o: { payment_method: string; courier: string | null; tracking_number: string | null }): boolean {
   return o.payment_method !== "marketplace" && !o.tracking_number && (!o.courier || /j\s*&\s*t|\bjnt\b/i.test(o.courier));
+}
+
+/** The full booking for the extension, or what is still missing. */
+export function jtReady(b: JtBooking, sender: JtSender, parcel: JtParcel): JtReady | string {
+  const name = oneLine(sender.name).replace(/,/g, "");
+  const [street, city, province] = [sender.street, sender.city, sender.province].map(oneLine);
+  const phone = mobile10(sender.phone);
+  if (!name || !street || !city || !province) return "Fill in all your sender details.";
+  if (!phone) return "Your mobile number should look like 09171234567.";
+  const weight = Number(parcel.weight);
+  if (!(weight > 0 && weight <= 100)) return "Type the weight in kilos, like 0.5.";
+  const goodsValue = Number(parcel.goodsValue);
+  if (!(goodsValue > 0)) return "Type the value of the goods in pesos.";
+  if (!(JT_CATEGORIES as readonly string[]).includes(parcel.category)) return "Pick the category.";
+  const address = `${street}, ${city}`;
+  return {
+    ...b,
+    weight: String(weight), goodsValue: String(goodsValue), category: parcel.category,
+    sender: { name, phone, address, city, province, text: [name, `0${phone}`, address, province].join(", ").slice(0, 500) },
+  };
+}
+
+/** A saved sender from this device, or an empty one when nothing usable was saved. */
+export function readSender(saved: string | null): JtSender {
+  try {
+    const v = JSON.parse(saved ?? "") as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(EMPTY_SENDER).map((k) => [k, typeof v[k] === "string" ? v[k] : ""])) as JtSender;
+  } catch {
+    return EMPTY_SENDER;
+  }
 }

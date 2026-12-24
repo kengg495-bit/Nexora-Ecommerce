@@ -154,6 +154,9 @@ code { font-family: var(--font-geist-mono), monospace; font-size: .9em; }
 .queue-step.done .queue-num { background: #ebf7f1; color: var(--good); }
 .queue-lines { margin: 8px 0 0; padding-left: 18px; }
 .queue-lines li.late { color: var(--cod); }
+.jt-form { gap: 6px; margin-top: 6px; }
+.jt-form label { font-size: 12px; }
+.jt-form input, .jt-form select { width: 100%; min-width: 0; font-size: 13px; padding: 6px 8px; }
 .board-photo-pick { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .board-photo-pick label { position: relative; cursor: pointer; }
 .board-photo-pick label:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }

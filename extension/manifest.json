@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Verity Courier Helper",
-  "version": "0.1.1",
-  "description": "Fills the J&T Express booking form from a Verity order. You check it and you press submit.",
+  "version": "0.2.0",
+  "description": "Opens J&T Express with a Verity order already filled in. You check it and you submit it.",
   "permissions": ["storage"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [

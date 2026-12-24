@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookJt, CardActions, CourierList, PackingPhoto } from "./BoardForms";
+import { CardActions, CourierList, PackingPhoto } from "./BoardForms";
+import { BookJt } from "./BookJt";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
 import { canBookJt, jtBooking } from "@/lib/jtBooking";
