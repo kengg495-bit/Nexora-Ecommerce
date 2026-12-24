@@ -19,7 +19,11 @@ async function handle(msg, sender) {
 
   if (origin !== JT) return { ok: false };
   const saved = (await chrome.storage.session.get(key(tabId)))[key(tabId)];
-  if (msg.type === "get") return { order: saved?.order ?? null };
+  if (msg.type === "get") return { order: saved?.order ?? null, done: Boolean(saved?.done) };
+  if (msg.type === "done" && saved) {
+    await chrome.storage.session.set({ [key(tabId)]: { ...saved, done: true } });
+    return { ok: true };
+  }
   if (msg.type === "tracking" && saved) {
     try {
       const reply = await chrome.tabs.sendMessage(saved.verityTab, { type: "tracking", orderId: saved.order.orderId, tracking: msg.tracking });

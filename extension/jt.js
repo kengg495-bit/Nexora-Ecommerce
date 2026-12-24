@@ -1,7 +1,7 @@
 // On jtexpress.ph: fills the booking form by itself and stops at step 3 (package). It never submits: the last button is for a person.
 
 (async () => {
-  const { order } = await chrome.runtime.sendMessage({ type: "get" });
+  const { order, done } = await chrome.runtime.sendMessage({ type: "get" });
   if (!order) return;
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -19,7 +19,7 @@
   const boxLabelled = (root, label) =>
     [...(root?.querySelectorAll(".el-form-item") ?? [])]
       .find((i) => i.querySelector(".el-form-item__label")?.textContent.trim().startsWith(label))
-      ?.querySelector("input:not([readonly])");
+      ?.querySelector("input:not([readonly]):not([disabled])");
 
   /** "Metro Manila", "METRO-MANILA" and "NCR" are the same place. */
   const plain = (s) => s.toLowerCase().replace(/[^a-zñ]/g, "").replace(/^(ncr|nationalcapitalregion)$/, "metromanila");
@@ -46,6 +46,7 @@
     put(byHint(form, "Please fill in the Phone Number"), p.phone);
     put(byHint(form, "Please enter the detailed address"), p.address);
     if (!answered || !places().every(Boolean)) return "place";
+    if (!p.city) return "nocity"; // nothing to compare J&T's pick with
     const [province, city] = places().map(plain);
     const wantCity = plain(p.city ?? "").replace(/^cityof|city$/g, "");
     // J&T can pick a wrong town with a similar name (San Fernando, La Union became Santo Tomas).
@@ -53,11 +54,12 @@
   }
 
   /** Moves on from step 1 or 2 only. Step 3's own "Next step" books the parcel, so it is never pressed here. */
-  async function leave(n) {
+  async function leave(n) { // true when the page moved on
     const form = formWith("Please fill in the Name", n);
-    if (!form?.offsetParent) return;
+    if (!form?.offsetParent || byHint(form, "Please enter the Item Name")) return false;
     [...form.querySelectorAll("button")].find((b) => b.textContent.trim().startsWith("Next step"))?.click();
     for (let i = 0; i < 25 && form.offsetParent; i++) await wait(200);
+    return !form.offsetParent;
   }
 
   async function pickCategory(pack, name) {
@@ -106,6 +108,7 @@
     for (const [text, warn] of lines) add(notes, "p", text, warn ? "warn" : "");
   };
 
+  let step1 = [], step2 = []; // kept, because step 3 can be filled again without touching steps 1 and 2
   let run = 0; // a newer run stops an older one that is still waiting
 
   async function fillAll() {
@@ -120,30 +123,36 @@
       }
       say([["Filling it for you…"]]);
       await wait(1000); // the page loads its list of places
-      const from = order.sender ? await fillPerson(0, order.sender) : "missing";
-      const buyer = await fillPerson(1, order);
+      // Steps already passed are left alone: a person may have corrected them.
+      const onSender = Boolean(formWith("Please fill in the Name", 0)?.offsetParent);
+      const onBuyer = Boolean(formWith("Please fill in the Name", 1)?.offsetParent);
+      const from = !onSender ? "skip" : order.sender ? await fillPerson(0, order.sender) : "missing";
+      const buyer = onSender || onBuyer ? await fillPerson(1, order) : "skip";
       if (buyer === "missing") return say([["J&T changed its form. Type this order by hand and tell Verity.", true]]);
 
       const places = (n) => ["Area", "City", "Province"].map((h) => byHint(formWith("Please fill in the Name", n), h)?.value).filter(Boolean).join(", ");
-      const step1 = from === "ok"
+      if (from !== "skip") step1 = from === "ok"
         ? [[`✓ Step 1, you: ${places(0)}`]]
         : [["Step 1, you: check your details, and your province, city and barangay. Then press Next step.", true]];
       const good = buyer === "ok" && !order.noStreet && order.phone;
-      const step2 = [[`${good ? "✓ " : ""}Step 2, buyer: ${order.name}${places(1) ? `, ${places(1)}` : ""}`, !good]];
+      if (buyer !== "skip") step2 = [[`${good ? "✓ " : ""}Step 2, buyer: ${order.name}${places(1) ? `, ${places(1)}` : ""}`, !good]];
+      if (buyer === "nocity") step2.push(["This order has no city. Check the place J&T picked.", true]);
       if (buyer === "place") step2.push(["Pick the buyer's province, city and barangay yourself.", true]);
       if (buyer === "differs") step2.push([`Wrong place? The order says ${[order.city, order.province].filter(Boolean).join(", ")}.`, true]);
-      if (order.noStreet) step2.push(["This order has no street address. Type it yourself.", true]);
-      if (!order.phone) step2.push(["This order has no valid mobile number. Type it yourself.", true]);
+      if (buyer !== "skip" && order.noStreet) step2.push(["This order has no street address. Type it yourself.", true]);
+      if (buyer !== "skip" && !order.phone) step2.push(["This order has no valid mobile number. Type it yourself.", true]);
       say([...step1, ...step2]);
 
       // Stops at the first step that needs a person, and goes on when that person presses Next step.
-      if (from === "ok") await leave(0);
-      if (from === "ok" && good) await leave(1);
+      const passed = from === "skip" || (from === "ok" && await leave(0));
+      const moved = buyer === "skip" || (passed && good && await leave(1));
+      if (!moved) say([...step1, ...step2, ["Check the step on the page, then press Next step. The package is filled after that."]]);
       fill.disabled = false;
       const pack = formWith("Please enter the Item Name");
       while (!pack.offsetParent) {
         await wait(300);
-        if (mine !== run || !pack.isConnected) return;
+        if (mine !== run) return;
+        if (!pack.isConnected) return fillAll(); // J&T rebuilt its form
       }
       await wait(800); // J&T puts its own weight in first
       const missed = [
@@ -159,6 +168,9 @@
       if (codMissed) {
         step3.push([`COD of ₱${order.cod} was NOT set. Your J&T account needs "Apply for COD" first. Without it, the rider will not collect.`, true]);
       }
+      try {
+        await chrome.runtime.sendMessage({ type: "done" });
+      } catch { /* the extension was updated meanwhile; the warnings below matter more */ }
       say([...step1, ...step2, ...step3, ["Left for you: check the barangays, choose pick-up or drop-off, tick the terms, then press Next step to book."]]);
     } catch {
       say([["Something went wrong. Reload Verity, then book this order again.", true]]);
@@ -168,7 +180,9 @@
   }
 
   fill.onclick = fillAll;
-  fillAll();
+  // After a reload the parcel may already be booked, so a second filling needs a person.
+  if (done) say([["This order was filled once already. Press Fill again only if you have not booked it yet, or you will pay for two parcels.", true]]);
+  else fillAll();
 
   send.onclick = async () => {
     const value = tracking.value.replace(/\s+/g, "");
