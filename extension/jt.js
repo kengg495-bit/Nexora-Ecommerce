@@ -100,32 +100,45 @@
   const senderKey = `sender:${order.businessId}`; // one sender for each business
   const lost = () => say([["Something went wrong. Reload Verity, then press Book in J&T again.", true]]);
 
+  let filled = []; // steps 2 and 3 of the last fill, so their warnings stay after Remember
+
   fill.onclick = async () => {
     fill.disabled = true;
     try {
       const pack = formWith("Please enter the Item Name");
       if (!pack) return say([["Open Send Package, then Send a Package. Log in first if J&T asks.", true]]);
       say([["Filling…"]]);
-      const out = [];
+      // One heading for each J&T step, because steps 2 and 3 are filled while the page still shows step 1.
       const sender = (await chrome.storage.local.get(senderKey))[senderKey];
-      if (sender && !byHint(formWith("Please fill in the Name", 0), "Please fill in the Name")?.value
-        && (await fillPerson(0, sender)) !== "ok") out.push(["Check your own details in step 1, and pick your province, city and barangay.", true]);
+      let me = "ok";
+      if (sender && !byHint(formWith("Please fill in the Name", 0), "Please fill in the Name")?.value) me = await fillPerson(0, sender);
+      const step1 = me !== "ok"
+        ? [["Step 1, you: J&T did not take all your details. Check them, and pick your province, city and barangay.", true]]
+        : readSender()
+          ? [["✓ Step 1, you: filled. Check it."]]
+          : [["Step 1, you: type your own name, phone, province, city, barangay and address on the page. Then press Remember my sender details, so it is filled next time.", true]];
+
       const buyer = await fillPerson(1, order);
       if (buyer === "missing") return say([["J&T changed its form. Type this order by hand and tell Verity.", true]]);
-      if (buyer === "place") out.push(["Pick the buyer's province, city and barangay yourself.", true]);
       const picked = ["Area", "City", "Province"].map((h) => byHint(formWith("Please fill in the Name", 1), h)?.value).filter(Boolean).join(", ");
-      if (buyer === "differs") out.push([`Wrong place? The order says ${[order.city, order.province].filter(Boolean).join(", ")}. Fix it in step 2.`, true]);
-      if (picked) out.push([`J&T picked: ${picked}. Make sure this is the buyer's barangay.`]);
-      if (order.noStreet) out.push(["This order has no street address. Type it yourself in step 2.", true]);
-      if (!order.phone) out.push(["This order has no valid mobile number. Type it yourself.", true]);
-      put(byHint(pack, "Please enter the Item Name"), order.itemName);
-      put(byHint(pack, "Please enter the quantity"), String(order.quantity));
+      const good = buyer === "ok" && !order.noStreet && order.phone;
+      const step2 = [[`${good ? "✓ " : ""}Step 2, buyer: ${order.name} ${good ? "is filled" : "needs fixing"}.${picked ? ` J&T picked ${picked}. Make sure this is the buyer's barangay.` : ""}`]];
+      if (buyer === "place") step2.push(["Pick the buyer's province, city and barangay yourself.", true]);
+      if (buyer === "differs") step2.push([`Wrong place? The order says ${[order.city, order.province].filter(Boolean).join(", ")}.`, true]);
+      if (order.noStreet) step2.push(["This order has no street address. Type it yourself.", true]);
+      if (!order.phone) step2.push(["This order has no valid mobile number. Type it yourself.", true]);
+
+      const named = put(byHint(pack, "Please enter the Item Name"), order.itemName);
+      const counted = put(byHint(pack, "Please enter the quantity"), String(order.quantity));
       put(byHint(pack, "Please enter the remarks"), order.ref);
+      const step3 = [named && counted ? ["✓ Step 3, package: item and quantity are filled."] : ["Step 3, package: type the item and quantity yourself.", true],
+        ["You add the pick-up time, category and goods value, then submit it yourself."],
+        ["Change the weight: J&T starts it at 0.01 kg.", true]];
       if (order.cod && !put(boxLabelled(pack, "COD Amount"), order.cod)) {
-        out.push([`COD of ₱${order.cod} was NOT set. Your J&T account needs "Apply for COD" first. Without it, the rider will not collect.`, true]);
+        step3.push([`COD of ₱${order.cod} was NOT set. Your J&T account needs "Apply for COD" first. Without it, the rider will not collect.`, true]);
       }
-      out.push(["Filled. Check every step, then add the pick-up time, category and goods value, and submit it yourself."], ["Change the weight: J&T starts it at 0.01 kg.", true]);
-      say(out);
+      filled = [...step2, ...step3];
+      say([...step1, ...filled, ["Press Next step on the page to see each one."]]);
     } catch {
       lost();
     } finally {
@@ -141,7 +154,7 @@
     } catch {
       return lost();
     }
-    say([["Saved on this computer only, for this business. Next time it is filled for you."]]);
+    say([["Saved on this computer only, for this business. Next time step 1 is filled for you. Now press Next step on the page."], ...filled]);
   };
 
   send.onclick = async () => {
