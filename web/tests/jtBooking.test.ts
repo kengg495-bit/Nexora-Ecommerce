@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canBookJt, jtBooking, mobile10 } from "../src/lib/jtBooking.ts";
+import { canBookJt, jtBooking, jtReady, mobile10, readSender } from "../src/lib/jtBooking.ts";
 import { planStep } from "../src/lib/orderFlow.ts";
 
 const order = {
@@ -63,4 +63,28 @@ test("the extension only runs on Verity and J&T, and only asks for storage", () 
   assert.equal(m.host_permissions, undefined);
   assert.deepEqual(m.content_scripts.flatMap((c: { matches: string[] }) => c.matches),
     ["https://verity-web-seven.vercel.app/*", "http://localhost:3000/*", "https://www.jtexpress.ph/*"]);
+});
+
+const sender = { name: "Testing Shop", phone: "0918 000 0000", street: "1 Test Rd, Brgy. Poblacion", city: "Makati City", province: "Metro Manila" };
+const parcel = { weight: "0.5", goodsValue: "599", category: "PARCEL" };
+
+test("everything typed in Verity goes to J&T in one booking", () => {
+  const r = jtReady(jtBooking(order, "b1")!, sender, parcel);
+  assert.ok(typeof r !== "string");
+  assert.equal(r.sender.text, "Testing Shop, 09180000000, 1 Test Rd, Brgy. Poblacion, Makati City, Metro Manila");
+  assert.equal(r.sender.phone, "9180000000");
+  assert.deepEqual([r.weight, r.goodsValue, r.category, r.orderId], ["0.5", "599", "PARCEL", "o1"]);
+});
+
+test("a booking with something missing does not go out", () => {
+  const b = jtBooking(order, "b1")!;
+  for (const s of [{ ...sender, city: " " }, { ...sender, phone: "0992667797" }]) assert.equal(typeof jtReady(b, s, parcel), "string");
+  for (const p of [{ ...parcel, weight: "" }, { ...parcel, weight: "0" }, { ...parcel, weight: "abc" }, { ...parcel, goodsValue: "" }, { ...parcel, category: "X" }]) {
+    assert.equal(typeof jtReady(b, sender, p), "string");
+  }
+});
+
+test("a broken saved sender is ignored", () => {
+  assert.deepEqual(readSender(JSON.stringify(sender)), sender);
+  for (const bad of [null, "", "{", "null", '{"name":5}']) assert.equal(readSender(bad).name, "");
 });
