@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { moveOrderAction } from "./actions";
 import { savePackingPhotoAction } from "./photoActions";
 import { FormMessage } from "@/components/FormMessage";
@@ -37,8 +37,9 @@ export function CardActions({ businessId, orderId, lane, courier, tracking }: {
           <input name="courier" list="couriers" defaultValue={courier ?? ""} placeholder="Courier" aria-label="Courier" required />
           <input name="tracking" defaultValue={tracking ?? ""} placeholder="Tracking number (optional)" aria-label="Tracking number" />
           <div className="row">
-            <button className="btn small pri" name="step" value="ship" disabled={pending}>Shipped</button>
+            {/* First, so Enter in the tracking box saves it and does not ship. */}
             <button className="btn small" name="step" value="book" disabled={pending}>Save tracking</button>
+            <button className="btn small pri" name="step" value="ship" disabled={pending}>Shipped</button>
             <button className="btn small" name="step" value="cancel" disabled={pending} formNoValidate onClick={askCancel}>Cancel order</button>
           </div>
         </form>
@@ -77,21 +78,24 @@ export function CardActions({ businessId, orderId, lane, courier, tracking }: {
  */
 export function BookJt({ booking }: { booking: JtBooking }) {
   const [note, setNote] = useState("");
+  const button = useRef<HTMLButtonElement>(null);
+  const cod = booking.cod ? ` Set the COD amount to ₱${booking.cod} yourself.` : "";
   async function open() {
-    if (document.documentElement.dataset.verityCourier) return; // the extension does it
+    // The extension answers on the button itself; no answer (missing, removed or updated) means copy instead.
+    if (button.current?.dataset.taken) return;
     const copied = navigator.clipboard?.writeText(booking.text);
     window.open(JT_PLACE_ORDER, "_blank", "noopener");
     try {
       if (!copied) throw new Error("no clipboard");
       await copied;
-      setNote("Copied. On J&T, step 2 (Recipient): paste it in the box and press Paste & Auto-fill.");
+      setNote(`Copied. On J&T, step 2 (Recipient): paste it in the box and press Paste & Auto-fill.${cod}`);
     } catch {
-      setNote("Could not copy. Type the buyer's details on J&T.");
+      setNote(`Could not copy. Type the buyer's details on J&T.${cod}`);
     }
   }
   return (
     <div>
-      <button type="button" className="btn small" data-jt-booking={JSON.stringify(booking)} onClick={open}>Book in J&amp;T</button>
+      <button ref={button} type="button" className="btn small" data-jt-booking={JSON.stringify(booking)} onClick={open}>Book in J&amp;T</button>
       {note && <p className="small muted" role="status">{note}</p>}
     </div>
   );

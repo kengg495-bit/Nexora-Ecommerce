@@ -21,6 +21,9 @@
       .find((i) => i.querySelector(".el-form-item__label")?.textContent.trim().startsWith(label))
       ?.querySelector("input:not([readonly])");
 
+  /** "Metro Manila", "METRO-MANILA" and "NCR" are the same place. */
+  const plain = (s) => s.toLowerCase().replace(/[^a-zñ]/g, "").replace(/^(ncr|nationalcapitalregion)$/, "metromanila");
+
   /** Person n (0 sender, 1 recipient). J&T's own "Paste & Auto-fill" picks the province, city and barangay. */
   async function fillPerson(n, p) {
     const form = formWith("Please fill in the Name", n);
@@ -28,16 +31,25 @@
     const paste = parse?.parentElement.querySelector("textarea");
     if (!form || !paste) return "missing";
     const places = () => ["Province", "City", "Area"].map((h) => byHint(form, h)?.value ?? "");
+    const nameBox = byHint(form, "Please fill in the Name");
+    // Emptied first: J&T fills it again when its auto-fill has really finished, even on a second try.
+    nameBox.value = "";
+    nameBox.dispatchEvent(new Event("input", { bubbles: true }));
     put(paste, p.text);
     await wait(200);
     parse.click();
-    for (let i = 0; i < 30 && !places().every(Boolean); i++) await wait(200);
+    for (let i = 0; i < 40 && !(nameBox.value && places().every(Boolean)); i++) await wait(200);
+    const answered = Boolean(nameBox.value);
     await wait(300);
     // Then our exact values, because the auto-fill can shorten the address.
-    put(byHint(form, "Please fill in the Name"), p.name);
+    put(nameBox, p.name);
     put(byHint(form, "Please fill in the Phone Number"), p.phone);
     put(byHint(form, "Please enter the detailed address"), p.address);
-    return places().every(Boolean) ? "ok" : "place";
+    if (!answered || !places().every(Boolean)) return "place";
+    const [province, city] = places().map(plain);
+    const wantCity = plain(p.city ?? "").replace(/^cityof|city$/g, "");
+    // J&T can pick a wrong town with a similar name (San Fernando, La Union became Santo Tomas).
+    return (p.province && plain(p.province) !== province) || !city.includes(wantCity) ? "differs" : "ok";
   }
 
   function readSender() {
@@ -85,6 +97,9 @@
     for (const [text, warn] of lines) add(notes, "p", text, warn ? "warn" : "");
   };
 
+  const senderKey = `sender:${order.businessId}`; // one sender for each business
+  const lost = () => say([["Something went wrong. Reload Verity, then press Book in J&T again.", true]]);
+
   fill.onclick = async () => {
     fill.disabled = true;
     try {
@@ -92,11 +107,16 @@
       if (!pack) return say([["Open Send Package, then Send a Package. Log in first if J&T asks.", true]]);
       say([["Filling…"]]);
       const out = [];
-      const { sender } = await chrome.storage.local.get("sender");
-      if (sender && !byHint(formWith("Please fill in the Name", 0), "Please fill in the Name")?.value) await fillPerson(0, sender);
+      const sender = (await chrome.storage.local.get(senderKey))[senderKey];
+      if (sender && !byHint(formWith("Please fill in the Name", 0), "Please fill in the Name")?.value
+        && (await fillPerson(0, sender)) !== "ok") out.push(["Check your own details in step 1, and pick your province, city and barangay.", true]);
       const buyer = await fillPerson(1, order);
       if (buyer === "missing") return say([["J&T changed its form. Type this order by hand and tell Verity.", true]]);
       if (buyer === "place") out.push(["Pick the buyer's province, city and barangay yourself.", true]);
+      const picked = ["Area", "City", "Province"].map((h) => byHint(formWith("Please fill in the Name", 1), h)?.value).filter(Boolean).join(", ");
+      if (buyer === "differs") out.push([`Wrong place? The order says ${[order.city, order.province].filter(Boolean).join(", ")}. Fix it in step 2.`, true]);
+      if (picked) out.push([`J&T picked: ${picked}. Make sure this is the buyer's barangay.`]);
+      if (order.noStreet) out.push(["This order has no street address. Type it yourself in step 2.", true]);
       if (!order.phone) out.push(["This order has no valid mobile number. Type it yourself.", true]);
       put(byHint(pack, "Please enter the Item Name"), order.itemName);
       put(byHint(pack, "Please enter the quantity"), String(order.quantity));
@@ -106,6 +126,8 @@
       }
       out.push(["Filled. Check every step, then add the pick-up time, category and goods value, and submit it yourself."], ["Change the weight: J&T starts it at 0.01 kg.", true]);
       say(out);
+    } catch {
+      lost();
     } finally {
       fill.disabled = false;
     }
@@ -114,14 +136,23 @@
   remember.onclick = async () => {
     const sender = readSender();
     if (!sender) return say([["Fill in all of Sender Information first, then press this again.", true]]);
-    await chrome.storage.local.set({ sender });
-    say([["Saved on this computer only. Next time it is filled for you."]]);
+    try {
+      await chrome.storage.local.set({ [senderKey]: sender });
+    } catch {
+      return lost();
+    }
+    say([["Saved on this computer only, for this business. Next time it is filled for you."]]);
   };
 
   send.onclick = async () => {
     const value = tracking.value.replace(/\s+/g, "");
     if (!/^[A-Za-z0-9-]{8,30}$/.test(value)) return say([["Copy the tracking number from J&T into the box first.", true]]);
-    const { ok } = await chrome.runtime.sendMessage({ type: "tracking", tracking: value });
+    let ok = false;
+    try {
+      ({ ok } = await chrome.runtime.sendMessage({ type: "tracking", tracking: value }));
+    } catch {
+      return say([["The extension was updated. Type the tracking number in Verity by hand.", true]]);
+    }
     say(ok
       ? [["Sent. In Verity, press Save tracking."]]
       : [["Could not find this order in your Verity tab. Open its Orders board there and try again.", true]]);

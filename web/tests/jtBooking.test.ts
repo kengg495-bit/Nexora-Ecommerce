@@ -5,7 +5,7 @@ import { canBookJt, jtBooking, mobile10 } from "../src/lib/jtBooking.ts";
 import { planStep } from "../src/lib/orderFlow.ts";
 
 const order = {
-  id: "o1", external_ref: "FB-1", customer_name: "Testing, Buyer", customer_phone: "+63 917 000 0000",
+  id: "o1", payment_method: "cod", province: "Metro Manila", external_ref: "FB-1", customer_name: "Testing, Buyer", customer_phone: "+63 917 000 0000",
   address: "123 Sample St,\n Brgy. Commonwealth", city: "Quezon City", collect_amount_centavos: 125050,
   order_items: [{ product_name: "Mug", quantity: 2 }, { product_name: "Lid", quantity: 1 }],
 };
@@ -16,25 +16,39 @@ test("phone numbers become the 10 digits after +63", () => {
 });
 
 test("an order becomes a J&T booking", () => {
-  const b = jtBooking(order)!;
-  assert.equal(b.text, "Testing Buyer, 09170000000, 123 Sample St, Brgy. Commonwealth, Quezon City");
+  const b = jtBooking(order, "b1")!;
+  assert.equal(b.text, "Testing Buyer, 09170000000, 123 Sample St, Brgy. Commonwealth, Quezon City, Metro Manila");
   assert.equal(b.cod, "1250.50");
   assert.equal(b.quantity, 3);
-  assert.equal(jtBooking({ ...order, collect_amount_centavos: 0 })!.cod, "");
-  assert.equal(jtBooking({ ...order, collect_amount_centavos: 50000 })!.cod, "500");
-  assert.equal(jtBooking({ ...order, address: "1 A St, Quezon City" })!.address, "1 A St, Quezon City");
+  assert.equal(jtBooking({ ...order, collect_amount_centavos: 0 }, "b1")!.cod, "");
+  assert.equal(jtBooking({ ...order, collect_amount_centavos: 50000 }, "b1")!.cod, "500");
+  assert.equal(jtBooking({ ...order, address: "1 A St, Quezon City" }, "b1")!.address, "1 A St, Quezon City");
+});
+
+test("only COD orders ask the rider to collect", () => {
+  for (const payment_method of ["marketplace", "credit_terms", "prepaid", "cop", "other"]) {
+    assert.equal(jtBooking({ ...order, payment_method }, "b1")!.cod, "");
+  }
+  assert.ok(!canBookJt({ payment_method: "marketplace", courier: null, tracking_number: null }));
+});
+
+test("the province is sent once, and a missing street is flagged", () => {
+  assert.match(jtBooking({ ...order, city: "San Fernando", province: "La Union" }, "b1")!.text, /San Fernando, La Union$/);
+  assert.doesNotMatch(jtBooking({ ...order, city: "Cebu City", province: "Cebu" }, "b1")!.text, /Cebu City, Cebu/);
+  assert.equal(jtBooking({ ...order, address: null }, "b1")!.noStreet, true);
+  assert.equal(jtBooking(order, "b1")!.noStreet, false);
 });
 
 test("no name or no address: nothing to book", () => {
-  assert.equal(jtBooking({ ...order, customer_name: null }), null);
-  assert.equal(jtBooking({ ...order, address: " ", city: null }), null);
+  assert.equal(jtBooking({ ...order, customer_name: null }, "b1"), null);
+  assert.equal(jtBooking({ ...order, address: " ", city: null }, "b1"), null);
 });
 
 test("only orders without tracking, and not for another courier", () => {
-  assert.ok(canBookJt({ courier: null, tracking_number: null }));
-  assert.ok(canBookJt({ courier: "J&T Express", tracking_number: null }));
-  assert.ok(!canBookJt({ courier: "LBC", tracking_number: null }));
-  assert.ok(!canBookJt({ courier: "J&T Express", tracking_number: "123" }));
+  assert.ok(canBookJt({ payment_method: "cod", courier: null, tracking_number: null }));
+  assert.ok(canBookJt({ payment_method: "cod", courier: "J&T Express", tracking_number: null }));
+  assert.ok(!canBookJt({ payment_method: "cod", courier: "LBC", tracking_number: null }));
+  assert.ok(!canBookJt({ payment_method: "cod", courier: "J&T Express", tracking_number: "123" }));
 });
 
 test("saving the tracking number does not ship the order", () => {

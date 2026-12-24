@@ -1,11 +1,18 @@
 // On Verity: "Book in J&T" hands the order to the extension; the tracking number comes back into the same card.
 
-document.documentElement.dataset.verityCourier = "1"; // tells the page the extension is here
-
 document.addEventListener("click", (e) => {
   const button = e.target instanceof Element && e.target.closest("[data-jt-booking]");
   if (!button || !e.isTrusted) return;
-  chrome.runtime.sendMessage({ type: "book", order: JSON.parse(button.dataset.jtBooking) });
+  // This runs before the page's own click handler. Marking the button tells the page not to use its copy-and-paste way.
+  delete button.dataset.taken;
+  if (!chrome.runtime?.id) return; // the extension was updated or removed after this page opened
+  button.dataset.taken = "1";
+  const failed = () => {
+    delete button.dataset.taken;
+    alert("The Verity extension could not open J&T. Reload this page and try again.");
+  };
+  chrome.runtime.sendMessage({ type: "book", order: JSON.parse(button.dataset.jtBooking) })
+    .then((r) => { if (!r?.ok) failed(); }, failed);
 }, true);
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {

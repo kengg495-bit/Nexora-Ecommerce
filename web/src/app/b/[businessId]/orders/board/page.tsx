@@ -12,14 +12,14 @@ export const metadata: Metadata = { title: "Orders board" };
 
 type Row = {
   id: string; external_ref: string | null; order_date: string; channel: string; status: string;
-  customer_name: string | null; customer_phone: string | null; address: string | null; city: string | null;
+  customer_name: string | null; customer_phone: string | null; address: string | null; city: string | null; province: string | null;
   payment_method: string; collect_amount_centavos: number; courier: string | null; tracking_number: string | null;
   returned_at: string | null; return_condition: string | null; notes: string | null; packing_photo_path: string | null;
   order_items: { product_name: string; quantity: number }[];
 };
 
 const COLS =
-  "id, external_ref, order_date, channel, status, customer_name, customer_phone, address, city, payment_method, " +
+  "id, external_ref, order_date, channel, status, customer_name, customer_phone, address, city, province, payment_method, " +
   "collect_amount_centavos, courier, tracking_number, returned_at, return_condition, notes, packing_photo_path, order_items(product_name, quantity)";
 const PAY: Record<string, string> = { cod: "COD", cop: "Pay on pickup", prepaid: "Paid", marketplace: "Marketplace", credit_terms: "Pay later", other: "Other" };
 
@@ -107,7 +107,7 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
               {list.length === 0 && <p className="small muted board-empty">Nothing here.</p>}
               {list.map((o) => {
                 const age = ageDays(o.order_date, today);
-                const booking = canMove && lane.key === "ship" && canBookJt(o) ? jtBooking(o) : null;
+                const booking = canMove && lane.key === "ship" && canBookJt(o) ? jtBooking(o, business.id) : null;
                 const late = (lane.key === "confirm" || lane.key === "ship") && age > SHIP_DAYS;
                 return (
                   <article key={o.id} data-order-id={o.id} className={`board-card${late ? " late" : ""}`}>
