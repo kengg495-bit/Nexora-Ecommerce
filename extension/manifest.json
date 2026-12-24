@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Verity Courier Helper",
+  "version": "0.1.0",
+  "description": "Fills the J&T Express booking form from a Verity order. You check it and you press submit.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://verity-web-seven.vercel.app/*", "http://localhost:3000/*"], "js": ["verity.js"], "run_at": "document_start" },
+    { "matches": ["https://www.jtexpress.ph/*"], "js": ["jt.js"], "run_at": "document_idle" }
+  ]
+}

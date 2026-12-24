@@ -1,0 +1,129 @@
+// On jtexpress.ph: a small panel that fills the booking form. It never presses "Next step" and never submits.
+
+(async () => {
+  const { order } = await chrome.runtime.sendMessage({ type: "get" });
+  if (!order) return;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  /** The page keeps its own copy of each box, so it must be told about the change. */
+  const put = (el, value) => {
+    if (!el || !value) return false;
+    el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  };
+  const byHint = (root, hint) => root?.querySelector(`[placeholder="${hint}"]`);
+  const formWith = (hint, n = 0) => all("form").filter((f) => byHint(f, hint))[n];
+  const boxLabelled = (root, label) =>
+    [...(root?.querySelectorAll(".el-form-item") ?? [])]
+      .find((i) => i.querySelector(".el-form-item__label")?.textContent.trim().startsWith(label))
+      ?.querySelector("input:not([readonly])");
+
+  /** Person n (0 sender, 1 recipient). J&T's own "Paste & Auto-fill" picks the province, city and barangay. */
+  async function fillPerson(n, p) {
+    const form = formWith("Please fill in the Name", n);
+    const parse = all(".parse-btn")[n];
+    const paste = parse?.parentElement.querySelector("textarea");
+    if (!form || !paste) return "missing";
+    const places = () => ["Province", "City", "Area"].map((h) => byHint(form, h)?.value ?? "");
+    put(paste, p.text);
+    await wait(200);
+    parse.click();
+    for (let i = 0; i < 30 && !places().every(Boolean); i++) await wait(200);
+    await wait(300);
+    // Then our exact values, because the auto-fill can shorten the address.
+    put(byHint(form, "Please fill in the Name"), p.name);
+    put(byHint(form, "Please fill in the Phone Number"), p.phone);
+    put(byHint(form, "Please enter the detailed address"), p.address);
+    return places().every(Boolean) ? "ok" : "place";
+  }
+
+  function readSender() {
+    const form = formWith("Please fill in the Name", 0);
+    const v = (hint) => byHint(form, hint)?.value.trim() ?? "";
+    const p = { name: v("Please fill in the Name"), phone: v("Please fill in the Phone Number"), address: v("Please enter the detailed address") };
+    const places = ["Area", "City", "Province"].map(v);
+    if (!p.name || !p.phone || !p.address || !places.every(Boolean)) return null;
+    return { ...p, text: [p.name, `0${p.phone.replace(/^0/, "")}`, p.address, ...places].join(", ") };
+  }
+
+  // The panel. Text is only ever set as text, never as HTML.
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:2147483647";
+  const root = host.attachShadow({ mode: "closed" });
+  const add = (parent, tag, text = "", cls = "") => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = cls;
+    parent.append(el);
+    return el;
+  };
+  add(root, "style", `
+    .box{width:300px;max-height:80vh;overflow:auto;box-sizing:border-box;padding:14px;border-radius:12px;background:#fff;color:#1b1f3b;
+      font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 28px #0004;border:1px solid #dcdff0}
+    b.t{display:block;color:#3f45d9;margin-bottom:4px} p{margin:4px 0} .warn{color:#a32200;font-weight:600}
+    button{width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #c6caea;background:#fff;color:inherit;font:inherit;cursor:pointer}
+    button.pri{background:#3f45d9;border-color:#3f45d9;color:#fff} button:disabled{opacity:.6}
+    label{display:block;margin-top:12px} input{width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid #c6caea;border-radius:8px;font:inherit}`);
+  const box = add(root, "div", "", "box");
+  add(box, "b", `Verity order ${order.ref}`.trim(), "t");
+  add(box, "p", `${order.name} · ${order.items}`);
+  if (order.cod) add(box, "p", `Collect from the buyer: ₱${order.cod}`);
+  const fill = add(box, "button", "Fill the form", "pri");
+  const remember = add(box, "button", "Remember my sender details");
+  const notes = add(box, "div");
+  notes.setAttribute("role", "status");
+  const label = add(box, "label", "Tracking number, after J&T gives it");
+  const tracking = add(label, "input");
+  const send = add(box, "button", "Send to Verity");
+  document.body.append(host);
+
+  const say = (lines) => {
+    notes.replaceChildren();
+    for (const [text, warn] of lines) add(notes, "p", text, warn ? "warn" : "");
+  };
+
+  fill.onclick = async () => {
+    fill.disabled = true;
+    try {
+      const pack = formWith("Please enter the Item Name");
+      if (!pack) return say([["Open Send Package, then Send a Package. Log in first if J&T asks.", true]]);
+      say([["Filling…"]]);
+      const out = [];
+      const { sender } = await chrome.storage.local.get("sender");
+      if (sender && !byHint(formWith("Please fill in the Name", 0), "Please fill in the Name")?.value) await fillPerson(0, sender);
+      const buyer = await fillPerson(1, order);
+      if (buyer === "missing") return say([["J&T changed its form. Type this order by hand and tell Verity.", true]]);
+      if (buyer === "place") out.push(["Pick the buyer's province, city and barangay yourself.", true]);
+      if (!order.phone) out.push(["This order has no valid mobile number. Type it yourself.", true]);
+      put(byHint(pack, "Please enter the Item Name"), order.itemName);
+      put(byHint(pack, "Please enter the quantity"), String(order.quantity));
+      put(byHint(pack, "Please enter the remarks"), order.ref);
+      if (order.cod && !put(boxLabelled(pack, "COD Amount"), order.cod)) {
+        out.push([`COD of ₱${order.cod} was NOT set. Your J&T account needs "Apply for COD" first. Without it, the rider will not collect.`, true]);
+      }
+      out.push(["Filled. Check every step, then add the pick-up time, category and goods value, and submit it yourself."], ["Change the weight: J&T starts it at 0.01 kg.", true]);
+      say(out);
+    } finally {
+      fill.disabled = false;
+    }
+  };
+
+  remember.onclick = async () => {
+    const sender = readSender();
+    if (!sender) return say([["Fill in all of Sender Information first, then press this again.", true]]);
+    await chrome.storage.local.set({ sender });
+    say([["Saved on this computer only. Next time it is filled for you."]]);
+  };
+
+  send.onclick = async () => {
+    const value = tracking.value.replace(/\s+/g, "");
+    if (!/^[A-Za-z0-9-]{8,30}$/.test(value)) return say([["Copy the tracking number from J&T into the box first.", true]]);
+    const { ok } = await chrome.runtime.sendMessage({ type: "tracking", tracking: value });
+    say(ok
+      ? [["Sent. In Verity, press Save tracking."]]
+      : [["Could not find this order in your Verity tab. Open its Orders board there and try again.", true]]);
+  };
+})();

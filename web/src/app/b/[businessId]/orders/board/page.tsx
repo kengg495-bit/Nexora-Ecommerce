@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CardActions, CourierList, PackingPhoto } from "./BoardForms";
+import { BookJt, CardActions, CourierList, PackingPhoto } from "./BoardForms";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
+import { canBookJt, jtBooking } from "@/lib/jtBooking";
 import { formatPeso } from "@/lib/money";
 import { PHOTO_BUCKET } from "@/lib/packingPhoto";
 import { ageDays, laneOf, LANES, RTS_LABEL, RTS_STATUSES, type Lane, type RtsStatus } from "@/lib/orderFlow";
@@ -37,6 +38,7 @@ function dates() {
 const DONE: Record<string, { text: string; ok: boolean }> = {
   confirm: { text: "Confirmed. It is in To pack and ship.", ok: true },
   cancel: { text: "Order cancelled.", ok: true },
+  book: { text: "Saved the courier and tracking number. Press Shipped when the courier has the parcel.", ok: true },
   ship: { text: "Shipped. It is in On the way.", ok: true },
   deliver: { text: "Delivered. 🎉", ok: true },
   rts: { text: "Marked as returning. It is in Coming back.", ok: true },
@@ -105,9 +107,10 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
               {list.length === 0 && <p className="small muted board-empty">Nothing here.</p>}
               {list.map((o) => {
                 const age = ageDays(o.order_date, today);
+                const booking = canMove && lane.key === "ship" && canBookJt(o) ? jtBooking(o) : null;
                 const late = (lane.key === "confirm" || lane.key === "ship") && age > SHIP_DAYS;
                 return (
-                  <article key={o.id} className={`board-card${late ? " late" : ""}`}>
+                  <article key={o.id} data-order-id={o.id} className={`board-card${late ? " late" : ""}`}>
                     <div className="row between" style={{ gap: 6 }}>
                       <b>{o.external_ref ?? "No order no."}</b>
                       <span className={`pill${late ? " warn" : ""}`}>{age === 0 ? "today" : `${age}d`}{late ? " · late" : ""}</span>
@@ -133,6 +136,7 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
                     {canMove && lane.key === "ship" && (
                       <PackingPhoto businessId={business.id} orderId={o.id} hasPhoto={Boolean(o.packing_photo_path)} />
                     )}
+                    {booking && <BookJt booking={booking} />}
                     {canMove && lane.key !== "delivered" && (
                       <CardActions businessId={business.id} orderId={o.id} lane={lane.key} courier={o.courier} tracking={o.tracking_number} />
                     )}
