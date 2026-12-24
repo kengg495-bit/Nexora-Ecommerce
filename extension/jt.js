@@ -32,14 +32,18 @@
     if (!form || !paste) return "missing";
     const places = () => ["Province", "City", "Area"].map((h) => byHint(form, h)?.value ?? "");
     const nameBox = byHint(form, "Please fill in the Name");
-    // Emptied first: J&T fills it again when its auto-fill has really finished, even on a second try.
-    nameBox.value = "";
-    nameBox.dispatchEvent(new Event("input", { bubbles: true }));
+    // Emptied first: J&T fills at least one of them when its auto-fill has really finished, even on a second try.
+    // Not only the name, because J&T does not recognise every shop name.
+    const typed = [nameBox, byHint(form, "Please fill in the Phone Number"), byHint(form, "Please enter the detailed address")];
+    for (const box of typed) {
+      box.value = "";
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
     put(paste, p.text);
     await wait(200);
     parse.click();
-    for (let i = 0; i < 40 && !(nameBox.value && places().every(Boolean)); i++) await wait(200);
-    const answered = Boolean(nameBox.value);
+    for (let i = 0; i < 40 && !(typed.some((b) => b.value) && places().every(Boolean)); i++) await wait(200);
+    const answered = typed.some((b) => b.value);
     await wait(300);
     // Then our exact values, because the auto-fill can shorten the address.
     put(nameBox, p.name);
