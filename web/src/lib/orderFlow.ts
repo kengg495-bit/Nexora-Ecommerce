@@ -2,7 +2,7 @@
 // Pure, so it can be tested. The page applies the change only if the order is still where it was.
 
 export type Lane = "confirm" | "ship" | "on_the_way" | "returning" | "delivered";
-export type Step = "confirm" | "cancel" | "ship" | "deliver" | "rts" | "got_back";
+export type Step = "confirm" | "cancel" | "book" | "ship" | "deliver" | "rts" | "got_back";
 export const RTS_STATUSES = ["refused", "failed_delivery", "unclaimed", "returned_to_seller"] as const;
 export type RtsStatus = (typeof RTS_STATUSES)[number];
 export const RETURN_CONDITIONS = ["resellable", "damaged", "lost"] as const;
@@ -60,6 +60,13 @@ export function planStep(step: Step, input: StepInput, now: string): StepPlan | 
       return { from: ["pending"], patch: { status: "confirmed" } };
     case "cancel":
       return { from: ["pending", "confirmed"], patch: { status: "cancelled" } };
+    case "book": {
+      // The courier is booked but the parcel is still here: keep the tracking number, do not ship yet.
+      const courier = (input.courier ?? "").trim().slice(0, 60);
+      const tracking = (input.tracking ?? "").trim().replace(/\s+/g, "").slice(0, 60);
+      if (!courier || !tracking) return "Add the courier and the tracking number first.";
+      return { from: ["confirmed"], patch: { courier, tracking_number: tracking } };
+    }
     case "ship": {
       const courier = (input.courier ?? "").trim().slice(0, 60);
       if (!courier) return "Pick the courier first.";

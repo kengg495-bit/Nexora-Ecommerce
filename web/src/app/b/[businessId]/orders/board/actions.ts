@@ -6,7 +6,7 @@ import type { FormState } from "@/components/FormMessage";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { planStep, type Step } from "@/lib/orderFlow";
 
-const STEPS: Step[] = ["confirm", "cancel", "ship", "deliver", "rts", "got_back"];
+const STEPS: Step[] = ["confirm", "cancel", "book", "ship", "deliver", "rts", "got_back"];
 /** Moves one order to its next step. Only if it is still where the person saw it (someone else may have moved it). */
 export async function moveOrderAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));

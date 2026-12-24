@@ -1,10 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { moveOrderAction } from "./actions";
 import { savePackingPhotoAction } from "./photoActions";
 import { FormMessage } from "@/components/FormMessage";
 import { CONDITION_LABEL, COURIERS, RETURN_CONDITIONS, RTS_LABEL, RTS_STATUSES, type Lane } from "@/lib/orderFlow";
+import { JT_PLACE_ORDER, type JtBooking } from "@/lib/jtBooking";
 import { fitSize } from "@/lib/packingPhoto";
 
 /** The buttons on one card of the Orders board, for the lane it is in. */
@@ -36,6 +37,8 @@ export function CardActions({ businessId, orderId, lane, courier, tracking }: {
           <input name="courier" list="couriers" defaultValue={courier ?? ""} placeholder="Courier" aria-label="Courier" required />
           <input name="tracking" defaultValue={tracking ?? ""} placeholder="Tracking number (optional)" aria-label="Tracking number" />
           <div className="row">
+            {/* First, so Enter in the tracking box saves it and does not ship. */}
+            <button className="btn small" name="step" value="book" disabled={pending}>Save tracking</button>
             <button className="btn small pri" name="step" value="ship" disabled={pending}>Shipped</button>
             <button className="btn small" name="step" value="cancel" disabled={pending} formNoValidate onClick={askCancel}>Cancel order</button>
           </div>
@@ -65,6 +68,35 @@ export function CardActions({ businessId, orderId, lane, courier, tracking }: {
         </form>
       )}
       <FormMessage state={state} />
+    </div>
+  );
+}
+
+/**
+ * "Book in J&T". With the Verity Chrome extension, the extension opens J&T and fills the form (see extension/).
+ * Without it, the buyer's details are copied for J&T's own "Paste & Auto-fill" box.
+ */
+export function BookJt({ booking }: { booking: JtBooking }) {
+  const [note, setNote] = useState("");
+  const button = useRef<HTMLButtonElement>(null);
+  const cod = booking.cod ? ` Set the COD amount to ₱${booking.cod} yourself.` : "";
+  async function open() {
+    // The extension answers on the button itself; no answer (missing, removed or updated) means copy instead.
+    if (button.current?.dataset.taken) return;
+    const copied = navigator.clipboard?.writeText(booking.text);
+    window.open(JT_PLACE_ORDER, "_blank", "noopener");
+    try {
+      if (!copied) throw new Error("no clipboard");
+      await copied;
+      setNote(`Copied. On J&T, step 2 (Recipient): paste it in the box and press Paste & Auto-fill.${cod}`);
+    } catch {
+      setNote(`Could not copy. Type the buyer's details on J&T.${cod}`);
+    }
+  }
+  return (
+    <div>
+      <button ref={button} type="button" className="btn small" data-jt-booking={JSON.stringify(booking)} onClick={open}>Book in J&amp;T</button>
+      {note && <p className="small muted" role="status">{note}</p>}
     </div>
   );
 }
