@@ -15,7 +15,7 @@ import {
 import { confirmMessage } from "@/lib/orders/codRisk";
 import { todayManila } from "@/lib/encode";
 import { formatPeso } from "@/lib/money";
-import { claimMessage, recoveryTotals, type RecoveryCase } from "@/lib/recovery";
+import { claimMessage, recoveryTotals, type RecoveryCase } from "@/lib/profit/recovery";
 import { SEES_MONEY } from "@/lib/roles";
 import { stockLevel } from "@/lib/stock";
 import type { Draft } from "@/lib/encode";

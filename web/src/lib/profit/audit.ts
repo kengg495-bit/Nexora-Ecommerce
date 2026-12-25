@@ -2,7 +2,7 @@
 // The numbers come from the same SQL as Home (profit_breakdown, profit_summary, profit_by_product) and
 // Money recovery (recovery_cases). Nothing here is new math: it ranks what Verity already knows.
 
-import { formatBps, formatPeso } from "./money.ts";
+import { formatBps, formatPeso } from "../money.ts";
 
 export type AuditInput = {
   salesCentavos: number; // delivered sales

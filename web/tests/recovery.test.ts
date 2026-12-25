@@ -1,7 +1,7 @@
 // Unit tests for Money recovery: who to claim from, the claim message and the totals. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { claimMessage, claimTo, recoveryTotals, type RecoveryCase } from "../src/lib/recovery.ts";
+import { claimMessage, claimTo, recoveryTotals, type RecoveryCase } from "../src/lib/profit/recovery.ts";
 
 const base: RecoveryCase = {
   order_id: "o1",

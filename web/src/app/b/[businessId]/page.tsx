@@ -5,7 +5,7 @@ import { formatBps, formatPeso } from "@/lib/money";
 import { RANGES, resolveRange } from "@/lib/period";
 import { buildAttention, SHIP_DAYS, UNPAID_DAYS, type AttentionItem } from "@/lib/attention";
 import { stockSummary, type StockProduct } from "@/lib/stock";
-import { averageShipping, buildSavedYou, type SavedYou } from "@/lib/savedYou";
+import { averageShipping, buildSavedYou, type SavedYou } from "@/lib/profit/savedYou";
 import { TrySampleButton } from "./SampleShop";
 import { GettingStarted } from "./GettingStarted";
 import { HelpTip } from "./HelpTip";

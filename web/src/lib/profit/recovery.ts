@@ -1,7 +1,7 @@
 // Money recovery: labels, the claim message, and the totals. Pure, so it can be tested.
 // The cases come from the database (recovery_cases); a person files each claim and records the result.
 
-import { formatPeso } from "./money.ts";
+import { formatPeso } from "../money.ts";
 
 export type RecoveryKind = "unpaid" | "underpaid" | "lost_return" | "damaged_return" | "return_late" | "fee_overcharged" | "double_fee";
 export const RECOVERY_KINDS: RecoveryKind[] = ["unpaid", "underpaid", "lost_return", "damaged_return", "return_late", "fee_overcharged", "double_fee"];

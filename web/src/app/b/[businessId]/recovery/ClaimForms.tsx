@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { setClaimAction } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { centavosToInput } from "@/lib/money";
-import type { ClaimStatus, RecoveryKind } from "@/lib/recovery";
+import type { ClaimStatus, RecoveryKind } from "@/lib/profit/recovery";
 
 type Props = {
   businessId: string;

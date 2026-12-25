@@ -8,7 +8,7 @@ import { shortDate } from "@/lib/period";
 import {
   AD_PACE_DAYS, addDays, buildCashFlow, CREDIT_TERMS_DAYS, HORIZON_DAYS, parseCash, PAYOUT_DAYS, SHIP_WITHIN_DAYS,
   TRANSIT_DAYS, weeks, type CashOrder,
-} from "@/lib/cashFlow";
+} from "@/lib/profit/cashFlow";
 
 export const metadata: Metadata = { title: "Cash flow" };
 

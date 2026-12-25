@@ -1,7 +1,7 @@
 // Unit tests for the Profit Leak Audit. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildAudit, type AuditInput } from "../src/lib/audit.ts";
+import { buildAudit, type AuditInput } from "../src/lib/profit/audit.ts";
 
 const base: AuditInput = {
   salesCentavos: 10_000_00,

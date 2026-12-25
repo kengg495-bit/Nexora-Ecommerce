@@ -8,7 +8,7 @@ import { RANGES, resolveRange } from "@/lib/period";
 import {
   DEFAULT_MARGIN_BPS, guardRows, MARGIN_CHOICES, MIN_FINISHED_FOR_OWN_RTS, shopCosts,
   type GuardProductIn, type GuardRow, type GuardStatus,
-} from "@/lib/profitGuard";
+} from "@/lib/profit/profitGuard";
 
 export const metadata: Metadata = { title: "Profit Guard" };
 

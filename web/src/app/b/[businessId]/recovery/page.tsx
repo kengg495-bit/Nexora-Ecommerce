@@ -8,7 +8,7 @@ import { requireMembership, SEES_MONEY, SETS_COSTS } from "@/lib/auth";
 import { formatPeso } from "@/lib/money";
 import {
   claimMessage, claimTo, KIND_HELP, KIND_LABEL, recoveryTotals, STATUS_LABEL, type RecoveryCase,
-} from "@/lib/recovery";
+} from "@/lib/profit/recovery";
 
 export const metadata: Metadata = { title: "Money recovery" };
 

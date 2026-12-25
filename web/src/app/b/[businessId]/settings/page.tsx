@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DailyBriefForm, DeleteBusinessForm, EstimateRulesForm, PlatformFeesForm, SettingsForm } from "./SettingsForms";
 import { requireMembership, SEES_MONEY } from "@/lib/auth";
 import { bandLabel, channelLabel } from "@/lib/options";
-import type { PlatformFees } from "@/lib/platformFees";
+import type { PlatformFees } from "@/lib/profit/platformFees";
 
 export const metadata: Metadata = { title: "Settings" };
 

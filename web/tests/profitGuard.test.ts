@@ -1,7 +1,7 @@
 // Unit tests for Profit Guard. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { friendlyPrice, guardRows, priceForMargin, priceFromResults, shopCosts, type GuardProductIn, type ShopCosts } from "../src/lib/profitGuard.ts";
+import { friendlyPrice, guardRows, priceForMargin, priceFromResults, shopCosts, type GuardProductIn, type ShopCosts } from "../src/lib/profit/profitGuard.ts";
 
 const shop: ShopCosts = { shippingPerOrderCentavos: 8000, feeBps: 200, shopRtsBps: 2000, rtsFeeBps: 10000 };
 const product = (over: Partial<GuardProductIn> = {}): GuardProductIn => ({

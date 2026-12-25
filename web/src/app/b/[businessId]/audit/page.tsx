@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PrintButton } from "./PrintButton";
 import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
-import { buildAudit } from "@/lib/audit";
+import { buildAudit } from "@/lib/profit/audit";
 import { formatPeso } from "@/lib/money";
 import { RANGES, resolveRange, shortDate } from "@/lib/period";
-import { recoveryTotals, type RecoveryCase } from "@/lib/recovery";
+import { recoveryTotals, type RecoveryCase } from "@/lib/profit/recovery";
 
 export const metadata: Metadata = { title: "Profit Leak Audit" };
 

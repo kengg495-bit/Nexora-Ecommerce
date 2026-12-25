@@ -1,7 +1,7 @@
 // Unit tests for the "Verity saved you" box. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { averageShipping, buildSavedYou, refusedParcelLoss } from "../src/lib/savedYou.ts";
+import { averageShipping, buildSavedYou, refusedParcelLoss } from "../src/lib/profit/savedYou.ts";
 
 const none = { wonClaims: [], codStopped: 0, avgShippingCentavos: null, rtsFeeBps: 10000 };
 

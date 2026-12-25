@@ -5,7 +5,7 @@ import { deleteBusiness, saveDailyBrief, saveEstimateRules, savePlatformFees, sa
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CATEGORIES, CHANNELS, ORDER_BANDS } from "@/lib/options";
-import { DEFAULT_FEES, FEES_CHECKED, PLATFORMS, type PlatformFees } from "@/lib/platformFees";
+import { DEFAULT_FEES, FEES_CHECKED, PLATFORMS, type PlatformFees } from "@/lib/profit/platformFees";
 
 type B = { id: string; name: string; category: string | null; channels: string[]; monthly_orders_band: string | null };
 

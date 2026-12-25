@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
 import { requireMembership, SETS_COSTS } from "@/lib/auth";
 import { parseMoney } from "@/lib/money";
-import { RECOVERY_KINDS } from "@/lib/recovery";
+import { RECOVERY_KINDS } from "@/lib/profit/recovery";
 
 const KINDS: string[] = RECOVERY_KINDS;
 const STATUSES = ["filed", "won", "lost", "dismissed", "todo"];

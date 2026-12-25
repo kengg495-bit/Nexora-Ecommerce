@@ -6,7 +6,7 @@ import type { FormState } from "@/components/FormMessage";
 import { requireMembership } from "@/lib/auth";
 import { pickBand, pickCategory, pickChannels } from "@/lib/options";
 import { PHOTO_BUCKET } from "@/lib/orders/packingPhoto";
-import { parseFeePercent, parseOrderFee } from "@/lib/platformFees";
+import { parseFeePercent, parseOrderFee } from "@/lib/profit/platformFees";
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));

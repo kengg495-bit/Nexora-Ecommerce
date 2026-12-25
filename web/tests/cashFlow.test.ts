@@ -1,7 +1,7 @@
 // Unit tests for the cash flow calendar. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCashFlow, expectedPayout, nextMonth, parseCash, weeks, type CashOrder } from "../src/lib/cashFlow.ts";
+import { buildCashFlow, expectedPayout, nextMonth, parseCash, weeks, type CashOrder } from "../src/lib/profit/cashFlow.ts";
 
 const today = "2026-12-22";
 const order = (over: Partial<CashOrder> = {}): CashOrder => ({

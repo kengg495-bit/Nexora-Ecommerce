@@ -1,7 +1,7 @@
 // Unit tests for platform fee defaults and form parsing. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_FEES, estimateFee, isDefault, parseFeePercent, parseOrderFee } from "../src/lib/platformFees.ts";
+import { DEFAULT_FEES, estimateFee, isDefault, parseFeePercent, parseOrderFee } from "../src/lib/profit/platformFees.ts";
 
 test("percent input becomes basis points", () => {
   assert.equal(parseFeePercent("12.74"), 1274);
