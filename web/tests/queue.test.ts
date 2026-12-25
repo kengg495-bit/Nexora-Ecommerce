@@ -1,7 +1,7 @@
 // Unit tests for My queue. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildQueue, leftToDo, type QueueOrder } from "../src/lib/queue.ts";
+import { buildQueue, leftToDo, type QueueOrder } from "../src/lib/orders/queue.ts";
 
 const order = (id: string, status: string, date: string, photo: string | null = null): QueueOrder => ({
   id, external_ref: `R-${id}`, customer_name: "Ana", order_date: date, status, packing_photo_path: photo,

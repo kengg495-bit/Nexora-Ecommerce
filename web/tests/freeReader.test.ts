@@ -1,7 +1,7 @@
 // Unit tests for the free (no-AI) order reader. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { freeReadOrder } from "../src/lib/freeReader.ts";
+import { freeReadOrder } from "../src/lib/orders/freeReader.ts";
 
 const products = [
   { id: "p1", name: "Glow Serum 30ml", sku: "SER-01", price: 59900 },

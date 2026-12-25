@@ -6,7 +6,7 @@ import { requireMembership, CAN_WRITE } from "@/lib/auth";
 import { assessCodRisk, type CodRisk } from "@/lib/ai/codRiskCheck";
 import { aiEnabled, readOrder, type ReadImage } from "@/lib/ai/readOrder";
 import { AgentBlocked, runAgent } from "@/lib/ai/runner";
-import { RISK_LABEL } from "@/lib/codRisk";
+import { RISK_LABEL } from "@/lib/orders/codRisk";
 import { makeRef, matchProduct, normalizePhone, todayManila, type Draft, type ProductOption } from "@/lib/encode";
 import { centavosToInput, parseMoney } from "@/lib/money";
 

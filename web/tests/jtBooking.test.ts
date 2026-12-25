@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canBookJt, jtBooking, jtReady, mobile10, readSender } from "../src/lib/jtBooking.ts";
-import { planStep } from "../src/lib/orderFlow.ts";
+import { canBookJt, jtBooking, jtReady, mobile10, readSender } from "../src/lib/orders/jtBooking.ts";
+import { planStep } from "../src/lib/orders/orderFlow.ts";
 
 const order = {
   id: "o1", payment_method: "cod", province: "Metro Manila", external_ref: "FB-1", customer_name: "Testing, Buyer", customer_phone: "+63 917 000 0000",

@@ -1,7 +1,7 @@
 // The free order reader: plain rules, no AI and no server. Runs in the browser on text from a
 // pasted chat and from screenshots (read by tesseract.js). It knows the usual shapes of Filipino
 // order messages and GCash / Maya / bank receipts. A person always checks the result.
-import { emptyDraft, emptyItem, normalizePhone, type Draft, type ProductOption } from "./encode.ts";
+import { emptyDraft, emptyItem, normalizePhone, type Draft, type ProductOption } from "../encode.ts";
 
 export type FreeReadResult = { draft: Draft; warnings: string[]; paid: string; reference: string };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { EMPTY_SENDER, JT_CATEGORIES, JT_PLACE_ORDER, jtReady, readSender, type JtBooking, type JtSender } from "@/lib/jtBooking";
+import { EMPTY_SENDER, JT_CATEGORIES, JT_PLACE_ORDER, jtReady, readSender, type JtBooking, type JtSender } from "@/lib/orders/jtBooking";
 
 const SENDER_BOXES: { key: keyof JtSender; label: string; hint: string; autoComplete: string }[] = [
   { key: "name", label: "Your name or shop", hint: "Shop name", autoComplete: "name" },

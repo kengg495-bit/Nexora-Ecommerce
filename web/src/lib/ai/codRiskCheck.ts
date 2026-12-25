@@ -2,12 +2,12 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgentMode } from "@/lib/ai/agents";
 import { agentMode } from "@/lib/ai/runner";
-import { confirmMessage, isCollectOnDelivery, median, scoreCodRisk, type RiskResult } from "@/lib/codRisk";
+import { confirmMessage, isCollectOnDelivery, median, scoreCodRisk, type RiskResult } from "@/lib/orders/codRisk";
 import { normalizePhone, type Draft } from "@/lib/encode";
 import { formatPeso, parseMoney } from "@/lib/money";
 
 // COD Risk Check, server side: reads the facts from the database (as the signed-in user, so row
-// security still applies) and scores the order with the rules in lib/codRisk.ts. No paid AI is used.
+// security still applies) and scores the order with the rules in lib/orders/codRisk.ts. No paid AI is used.
 
 const RTS = ["refused", "failed_delivery", "unclaimed", "returned_to_seller"];
 const OPEN = ["pending", "confirmed", "shipped"];

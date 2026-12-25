@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/components/FormMessage";
 import { requireMembership } from "@/lib/auth";
 import { pickBand, pickCategory, pickChannels } from "@/lib/options";
-import { PHOTO_BUCKET } from "@/lib/packingPhoto";
+import { PHOTO_BUCKET } from "@/lib/orders/packingPhoto";
 import { parseFeePercent, parseOrderFee } from "@/lib/platformFees";
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {

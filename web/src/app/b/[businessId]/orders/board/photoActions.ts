@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import type { FormState } from "@/components/FormMessage";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
-import { checkPhoto, photoCutoff, photoPath, PHOTO_BUCKET, PHOTO_STATUSES } from "@/lib/packingPhoto";
+import { checkPhoto, photoCutoff, photoPath, PHOTO_BUCKET, PHOTO_STATUSES } from "@/lib/orders/packingPhoto";
 
 /** Saves the packing photo of one order (replacing an older one), then deletes this shop's photos past their keep time. */
 export async function savePackingPhotoAction(_prev: FormState, formData: FormData): Promise<FormState> {

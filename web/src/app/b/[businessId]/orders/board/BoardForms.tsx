@@ -4,8 +4,8 @@ import { startTransition, useActionState, useState } from "react";
 import { moveOrderAction } from "./actions";
 import { savePackingPhotoAction } from "./photoActions";
 import { FormMessage } from "@/components/FormMessage";
-import { CONDITION_LABEL, COURIERS, RETURN_CONDITIONS, RTS_LABEL, RTS_STATUSES, type Lane } from "@/lib/orderFlow";
-import { fitSize } from "@/lib/packingPhoto";
+import { CONDITION_LABEL, COURIERS, RETURN_CONDITIONS, RTS_LABEL, RTS_STATUSES, type Lane } from "@/lib/orders/orderFlow";
+import { fitSize } from "@/lib/orders/packingPhoto";
 
 /** The buttons on one card of the Orders board, for the lane it is in. */
 export function CardActions({ businessId, orderId, lane, courier, tracking }: {

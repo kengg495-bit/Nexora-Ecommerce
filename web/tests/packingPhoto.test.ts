@@ -1,7 +1,7 @@
 // Unit tests for the packing proof photo helpers. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkPhoto, fitSize, photoCutoff, photoPath, PHOTO_MAX_BYTES } from "../src/lib/packingPhoto.ts";
+import { checkPhoto, fitSize, photoCutoff, photoPath, PHOTO_MAX_BYTES } from "../src/lib/orders/packingPhoto.ts";
 
 test("only small JPEG or WebP photos are saved", () => {
   assert.equal(checkPhoto({ type: "image/jpeg", size: 150_000 }), null);

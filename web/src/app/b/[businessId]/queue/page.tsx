@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
-import { RTS_STATUSES } from "@/lib/orderFlow";
-import { buildQueue, leftToDo, type QueueOrder } from "@/lib/queue";
+import { RTS_STATUSES } from "@/lib/orders/orderFlow";
+import { buildQueue, leftToDo, type QueueOrder } from "@/lib/orders/queue";
 import { stockSummary, type StockProduct } from "@/lib/stock";
 
 export const metadata: Metadata = { title: "My queue" };

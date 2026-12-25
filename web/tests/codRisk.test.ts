@@ -1,7 +1,7 @@
 // Unit tests for the COD Risk Check rules. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { confirmMessage, median, scoreCodRisk, type RiskInput } from "../src/lib/codRisk.ts";
+import { confirmMessage, median, scoreCodRisk, type RiskInput } from "../src/lib/orders/codRisk.ts";
 
 const base: RiskInput = {
   payment: "cod",

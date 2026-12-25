@@ -12,7 +12,7 @@ import {
   CHAT_LINK, CHAT_NAME, CHAT_SYSTEM, courierIn, factsReply, factsText, looksLikeOrderChat, moneyBlockedReply,
   orderRefIn, routeMessage, sameCourier, type ChatAgent, type ChatFacts, type ChatIntent,
 } from "@/lib/ai/teamChat";
-import { confirmMessage } from "@/lib/codRisk";
+import { confirmMessage } from "@/lib/orders/codRisk";
 import { todayManila } from "@/lib/encode";
 import { formatPeso } from "@/lib/money";
 import { claimMessage, recoveryTotals, type RecoveryCase } from "@/lib/recovery";

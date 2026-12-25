@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/FormMessage";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
-import { planStep, type Step } from "@/lib/orderFlow";
+import { planStep, type Step } from "@/lib/orders/orderFlow";
 
 const STEPS: Step[] = ["confirm", "cancel", "book", "ship", "deliver", "rts", "got_back"];
 /** Moves one order to its next step. Only if it is still where the person saw it (someone else may have moved it). */

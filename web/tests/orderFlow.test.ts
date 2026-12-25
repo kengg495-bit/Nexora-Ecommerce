@@ -1,7 +1,7 @@
 // Unit tests for the Orders board steps. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageDays, laneOf, planStep } from "../src/lib/orderFlow.ts";
+import { ageDays, laneOf, planStep } from "../src/lib/orders/orderFlow.ts";
 
 const NOW = "2026-12-20T03:00:00.000Z";
 

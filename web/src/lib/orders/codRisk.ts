@@ -3,7 +3,7 @@
 // No paid AI, no network: safe in client and server code, unit-tested. It only flags and drafts a
 // confirmation message; a person decides whether to call or message the buyer.
 
-import { normalizePhone } from "./encode.ts";
+import { normalizePhone } from "../encode.ts";
 
 export type RiskLevel = "low" | "medium" | "high";
 

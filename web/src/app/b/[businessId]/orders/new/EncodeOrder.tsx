@@ -5,11 +5,11 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { checkCodRiskAction, readOrderAction, saveEncodedOrder, type Duplicate } from "./actions";
 import { CopyText } from "../../ai/AiForms";
 import type { CodRisk } from "@/lib/ai/codRiskCheck";
-import { RISK_LABEL } from "@/lib/codRisk";
+import { RISK_LABEL } from "@/lib/orders/codRisk";
 import { CHANNELS, PAYMENTS, emptyDraft, emptyItem, matchProduct, type Draft, type DraftItem, type ProductOption } from "@/lib/encode";
 import { centavosToInput, formatPeso, parseMoney } from "@/lib/money";
 import type { ReadImage } from "@/lib/ai/readOrder";
-import { freeReadOrder } from "@/lib/freeReader";
+import { freeReadOrder } from "@/lib/orders/freeReader";
 
 type Pic = ReadImage & { name: string; url: string };
 
@@ -122,7 +122,7 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
     setSaved("");
     setFreeReading(0);
     try {
-      const { readPictures } = await import("@/lib/ocr");
+      const { readPictures } = await import("@/lib/orders/ocr");
       const seen = await readPictures(pics.map((p) => p.url), setFreeReading);
       const r = freeReadOrder([text, seen].filter((t) => t.trim()).join("\n"), products);
       setDraft(r.draft);

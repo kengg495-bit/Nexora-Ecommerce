@@ -4,10 +4,10 @@ import { CardActions, CourierList, PackingPhoto } from "./BoardForms";
 import { BookJt } from "./BookJt";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
-import { canBookJt, jtBooking } from "@/lib/jtBooking";
+import { canBookJt, jtBooking } from "@/lib/orders/jtBooking";
 import { formatPeso } from "@/lib/money";
-import { PHOTO_BUCKET } from "@/lib/packingPhoto";
-import { ageDays, laneOf, LANES, RTS_LABEL, RTS_STATUSES, type Lane, type RtsStatus } from "@/lib/orderFlow";
+import { PHOTO_BUCKET } from "@/lib/orders/packingPhoto";
+import { ageDays, laneOf, LANES, RTS_LABEL, RTS_STATUSES, type Lane, type RtsStatus } from "@/lib/orders/orderFlow";
 
 export const metadata: Metadata = { title: "Orders board" };
 
