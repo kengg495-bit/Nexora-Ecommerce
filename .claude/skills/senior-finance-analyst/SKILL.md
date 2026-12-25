@@ -31,8 +31,8 @@ On the way: delivered result x expected delivery rate + returned result x the re
 ```
 
 Ads and overhead are taken off for a period, not per order, unless a real link to the order exists. The source of truth is the
-newest migration that defines `order_profit`; read it before quoting a rule. Prices are solved in `web/src/lib/profitGuard.ts`,
-payout timing is in `web/src/lib/cashFlow.ts`, and default platform fees are in `web/src/lib/platformFees.ts`.
+newest migration that defines `order_profit`; read it before quoting a rule. In `web/src/lib/profit/`, prices are solved in
+`profitGuard.ts`, payout timing is in `cashFlow.ts`, and default platform fees are in `platformFees.ts`.
 
 ## What experts check first
 

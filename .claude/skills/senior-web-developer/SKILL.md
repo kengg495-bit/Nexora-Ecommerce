@@ -24,7 +24,7 @@ and a wrong role or a failed query never shows a wrong number. `CLAUDE.md` alway
 | A page inside a business | Async server component. `const { businessId } = await params`, then `requireMembership(businessId)` | `web/src/app/b/[businessId]/costs/page.tsx` |
 | A form | Client component with `useActionState`, `FormMessage`, `SubmitButton`; server action returns `FormState` | `costs/CostForms.tsx` and `costs/actions.ts` |
 | Who may do what | Lists in `web/src/lib/roles.ts` (`SEES_MONEY`, `CAN_WRITE`, `MANAGES`, `SETS_COSTS`) | Any `actions.ts` |
-| Business rules and math | Pure functions in `web/src/lib/`, no database and no React, with a unit test | `web/src/lib/profitGuard.ts` |
+| Business rules and math | Pure functions in `web/src/lib/`, no database and no React, with a unit test | `web/src/lib/profit/profitGuard.ts` |
 | Money | Whole centavos everywhere. Parse with `parseMoney`, show with `formatPeso` | `web/src/lib/money.ts` |
 | Dates | "Today" is a Manila calendar day (`timeZone: "Asia/Manila"`), never the server's day | `todayManila` in `web/src/lib/encode.ts` |
 | Menu entry | `buildNav` in `web/src/lib/nav.ts`, filtered by role and job | same file |

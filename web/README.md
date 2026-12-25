@@ -71,6 +71,10 @@ End-to-end (real Supabase Auth and PostgREST in Docker, real browser): see `e2e/
 
 - Next.js 16: route protection lives in `src/proxy.ts` (formerly `middleware`). `cookies()` and `params` are async.
   Read `node_modules/next/dist/docs/` before using an API you have not used in this version.
+- Where code goes in `src/lib/`: `orders/` (encoding, the Orders board, COD risk, booking, packing), `imports/` (file
+  uploads and the sample shop), `profit/` (profit rules, fees, cash flow, recovery), `ai/`, `meta/` and `supabase/`.
+  A file that belongs to one of these areas goes in its folder. A file shared by the whole app (`money.ts`, `roles.ts`),
+  or the only one of its kind (`stock.ts`), stays directly in `src/lib/`.
 - Always create a new Supabase client per request (`src/lib/supabase/server.ts`). Trust `getUser()` /
   `getClaims()`, never `getSession()`, on the server.
 - Invites have no email sending yet: the owner copies the link and sends it on Messenger or Viber.

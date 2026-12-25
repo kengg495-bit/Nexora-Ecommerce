@@ -24,8 +24,8 @@ assumes all of that and still never loses or doubles a seller's order. `CLAUDE.m
 |---|---|
 | Meta login, webhook, sending, token encryption | `web/src/app/api/meta/`, `web/src/lib/meta/` |
 | Inbox plan and the agreed next steps | `docs/META_INBOX_PLAN.md` |
-| File imports and column matching | `web/src/lib/imports.ts`, `web/src/lib/moveIn.ts`, `web/src/lib/importSave.ts` |
-| Courier helper | `extension/`, `web/src/lib/jtBooking.ts` |
+| File imports and column matching | `web/src/lib/imports/imports.ts`, `web/src/lib/imports/moveIn.ts`, `web/src/lib/imports/importSave.ts` |
+| Courier helper | `extension/`, `web/src/lib/orders/jtBooking.ts` |
 | Daily email | `web/src/app/api/cron/daily-brief/route.ts` |
 
 Copy the Meta code's shape for a new platform: pure parsing and signature functions with unit tests, one small file that talks to
