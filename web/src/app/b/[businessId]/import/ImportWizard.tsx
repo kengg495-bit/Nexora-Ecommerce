@@ -17,9 +17,9 @@ import {
   type ImportKind,
   type Mapping,
   type OrderStatus,
-} from "@/lib/imports.ts";
-import { assistMapping, type MoveInResult } from "@/lib/moveIn.ts";
-import { exportGuides, KIND_NOUN, suggestKind } from "@/lib/exportGuides.ts";
+} from "@/lib/imports/imports";
+import { assistMapping, type MoveInResult } from "@/lib/imports/moveIn";
+import { exportGuides, KIND_NOUN, suggestKind } from "@/lib/imports/exportGuides";
 
 type Parsed = { fileName: string; headers: string[]; rows: unknown[][] };
 

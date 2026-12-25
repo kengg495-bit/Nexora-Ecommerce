@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { HideChecklistButton } from "./GettingStartedHide";
 import type { requireMembership } from "@/lib/auth";
 import { buildChecklist } from "@/lib/checklist";
-import { SAMPLE_SKUS } from "@/lib/sampleShop";
+import { SAMPLE_SKUS } from "@/lib/imports/sampleShop";
 
 type Db = Awaited<ReturnType<typeof requireMembership>>["supabase"];
 

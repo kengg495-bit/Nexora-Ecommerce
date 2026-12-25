@@ -2,7 +2,7 @@
 // Shared by the upload wizard and the sample shop. Server only. Callers check the person's role first.
 
 import type { requireMembership } from "@/lib/auth";
-import { buildRows, type ImportKind, type ImportOptions, type Mapping, type RowError } from "@/lib/imports.ts";
+import { buildRows, type ImportKind, type ImportOptions, type Mapping, type RowError } from "@/lib/imports/imports";
 
 type Db = Awaited<ReturnType<typeof requireMembership>>["supabase"];
 const CHUNK = 1_000;

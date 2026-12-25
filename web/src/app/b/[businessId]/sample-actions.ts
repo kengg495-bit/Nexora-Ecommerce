@@ -3,10 +3,10 @@
 import Papa from "papaparse";
 import { revalidatePath } from "next/cache";
 import { requireMembership } from "@/lib/auth";
-import { headerKey } from "@/lib/imports.ts";
-import { saveImport } from "@/lib/importSave";
+import { headerKey } from "@/lib/imports/imports";
+import { saveImport } from "@/lib/imports/importSave";
 import { siteOrigin } from "@/lib/site";
-import { latestDate, SAMPLE_FILES, sampleMapping, sampleSkus, shiftDays, shiftRows } from "@/lib/sampleShop";
+import { latestDate, SAMPLE_FILES, sampleMapping, sampleSkus, shiftDays, shiftRows } from "@/lib/imports/sampleShop";
 
 type Result = { ok: true; message: string } | { ok: false; error: string };
 

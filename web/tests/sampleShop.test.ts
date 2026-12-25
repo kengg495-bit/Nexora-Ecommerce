@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Papa from "papaparse";
-import { buildRows } from "../src/lib/imports.ts";
-import { addDays, latestDate, SAMPLE_FILES, SAMPLE_SKUS, sampleMapping, sampleSkus, shiftDays, shiftRows } from "../src/lib/sampleShop.ts";
+import { buildRows } from "../src/lib/imports/imports.ts";
+import { addDays, latestDate, SAMPLE_FILES, SAMPLE_SKUS, sampleMapping, sampleSkus, shiftDays, shiftRows } from "../src/lib/imports/sampleShop.ts";
 
 function read(file: string) {
   const text = readFileSync(fileURLToPath(new URL(`../public/samples/${file}`, import.meta.url)), "utf8");

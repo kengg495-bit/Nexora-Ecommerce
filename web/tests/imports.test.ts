@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatPeso, parseMoney } from "../src/lib/money.ts";
-import { buildRows, guessMapping, guessStatus, normalizePayment, parseDate } from "../src/lib/imports.ts";
+import { buildRows, guessMapping, guessStatus, normalizePayment, parseDate } from "../src/lib/imports/imports.ts";
 
 test("money text becomes centavos without float errors", () => {
   assert.equal(parseMoney("₱1,299.50"), 129950);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
-import { STATUS_LABEL, type OrderStatus } from "@/lib/imports.ts";
+import { STATUS_LABEL, type OrderStatus } from "@/lib/imports/imports";
 import { formatPeso } from "@/lib/money";
 import { HelpTip } from "../HelpTip";
 

@@ -1,7 +1,7 @@
 // Unit tests for the Move-in Assistant (column matching). Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assistMapping } from "../src/lib/moveIn.ts";
+import { assistMapping } from "../src/lib/imports/moveIn.ts";
 
 test("known column names are matched by name", () => {
   const r = assistMapping("orders", ["Order ID", "Order Date", "Product Name", "Deal Price", "Phone Number"], []);

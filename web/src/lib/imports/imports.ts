@@ -2,7 +2,7 @@
 // Used by the browser (guessing, preview) and the server (the real conversion before saving).
 // Pure functions only: no database, no React.
 
-import { parseMoney } from "./money.ts";
+import { parseMoney } from "../money.ts";
 
 export type ImportKind = "orders" | "settlement" | "products" | "ad_spend";
 

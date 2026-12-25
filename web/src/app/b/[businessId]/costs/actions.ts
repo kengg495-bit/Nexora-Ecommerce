@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
 import { requireMembership, SETS_COSTS } from "@/lib/auth";
-import { parseDate } from "@/lib/imports.ts";
+import { parseDate } from "@/lib/imports/imports";
 import { pesoInputToCentavos } from "@/lib/money";
 
 const EXPENSE_CATEGORIES = ["packaging", "salaries", "rent", "software", "utilities", "transport", "other"];

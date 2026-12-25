@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { addAdSpend, addExpense, deleteCost } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
-import { AD_PLATFORMS } from "@/lib/imports.ts";
+import { AD_PLATFORMS } from "@/lib/imports/imports";
 
 const CATEGORIES = [
   ["packaging", "Packaging"], ["salaries", "Salaries"], ["rent", "Rent"], ["software", "Apps and software"],

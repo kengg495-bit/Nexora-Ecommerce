@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireMembership } from "@/lib/auth";
-import { KINDS, type ImportKind, type ImportOptions, type Mapping } from "@/lib/imports.ts";
-import { saveImport, type SaveResult } from "@/lib/importSave";
+import { KINDS, type ImportKind, type ImportOptions, type Mapping } from "@/lib/imports/imports";
+import { saveImport, type SaveResult } from "@/lib/imports/importSave";
 
 const MAX_ROWS = 20_000;
 

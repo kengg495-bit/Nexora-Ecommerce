@@ -3,7 +3,7 @@
 // words, then what the cells look like (phone numbers, dates, status words, payment words).
 // Runs in the browser, instantly, with no paid AI and nothing sent anywhere. A person confirms.
 
-import { normalizePhone } from "./encode.ts";
+import { normalizePhone } from "../encode.ts";
 import { guessMapping, guessStatus, KINDS, normHeader, parseDate, type ImportKind } from "./imports.ts";
 
 export type FoundBy = "name" | "similar" | "content";
