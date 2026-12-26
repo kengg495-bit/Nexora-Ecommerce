@@ -6,7 +6,7 @@ import { splitAddress } from "./freeReader.ts";
 
 export type ChatProduct = { id: string; name: string; price: number };
 
-export function draftFromChat(order: SellerOrder, products: ChatProduct[], shippingFee: string): { draft: Draft; total: number } | { error: string } {
+export function draftFromChat(order: SellerOrder, products: ChatProduct[], checked: { fee: string; city: string; province: string }): { draft: Draft; total: number } | { error: string } {
   if (missingFrom(order).length) return { error: "This order is not complete yet." };
   const items = order.items.map((i) => ({ i, p: products.find((x) => x.name === i.product) }));
   const gone = items.find((x) => !x.p || x.p.price <= 0);
@@ -16,12 +16,14 @@ export function draftFromChat(order: SellerOrder, products: ChatProduct[], shipp
     total: items.reduce((n, { i, p }) => n + i.qty * (p?.price ?? 0), 0),
     draft: {
       ...emptyDraft(),
-      ...splitAddress(order.address),
+      address: splitAddress(order.address).address,
+      city: checked.city,
+      province: checked.province,
       // Not "prepaid": they said how they will pay, nobody has seen the money yet.
       payment: cod ? "cod" : "other",
       customer_name: order.name,
       customer_phone: order.phone,
-      shipping_fee: shippingFee,
+      shipping_fee: checked.fee,
       notes: ["From the Verity Bot chat", cod ? "" : `Will pay by ${order.payment}, not yet paid`].filter(Boolean).join(" · "),
       items: items.map(({ i, p }) => ({ product_id: p?.id ?? "", product: i.product, qty: String(i.qty), price: ((p?.price ?? 0) / 100).toFixed(2) })),
     },

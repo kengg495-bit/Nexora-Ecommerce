@@ -88,7 +88,9 @@ function quantities(buyerSaid: string, address: string, products: BotProduct[]) 
     let t = split(line);
     if (home && t.includes(home)) t = t.split(home).join(" ");
     else if (home && home.split(" ").filter((w) => w.length > 2 && !/\d/.test(w) && t.split(" ").includes(w)).length >= 2) {
-      for (const n of home.match(/\d+/g) ?? []) t = t.replace(new RegExp(`\\b${n}\\b`), " "); // the same address in other words
+      // The same address in other words: its numbers, where they stand beside its own words.
+      const near = home.split(" ").filter((w) => w.length > 2 && !/\d/.test(w)).join("|");
+      for (const n of home.match(/\d+/g) ?? []) t = t.replace(new RegExp(`\\b${n} (?=(${near})\\b)`), " ");
     }
     for (const s of sizes) t = t.split(s).join(" ");
     t = t.replace(/\b(blk|block|lot|unit|phase|purok|zone|room|rm|floor|bldg|km|brgy|barangay|no|number) \d+\b/g, " ")
@@ -231,7 +233,7 @@ export function withoutDetails(reply: string, order: SellerOrder) {
 }
 
 // A result, a cure or an approval is said only when the shop's own answers say it, in the same words.
-const CLAIM = /\b(\w*garanti\w*|guarant\w*|cure[sd]?|gumagaling|gagaling|nakakagaling|\w*pagaling|\w*gamot\w*|\w*payat\w*|pumayat\w*|\w*papayatin|(nakaka ?)?slim|\w*sexy|tiyan|tyan|puson|liliit|lumiit|\w*paliit|\w*sakit\w*|results?|resulta|kahit (kanino|sino)|nakakaputi|pampaputi|kumikinis|bewang|gana kumain|best ?sell(er|ing)|\w*patok|sikat|mabenta|trusted|subok|reviews?|ratings?|popular|\w*gustuhan|\w*magugustuhan|favorite|paborito|(marami|maraming|many|lots of)( po| na| pong| kaming| kami| aming| ng| our)* (customers?|buyers?|bumibili|umoorder|umorder|satisfied|gumagamit)|weight|slimming|timbang|\w*taba|bilbil|fats?|tummy|blood|side effects?|safe|ligtas|effective|\w*epekt\w*|mabisa|bisa|fda|clinical\w*|proven|doctors?|doktor|\d+ ?(kg|kgs|kilos?|lbs?|pounds?)|kilos?|kilong)\b/;
+const CLAIM = /\b(\w*garanti\w*|guarant\w*|cure[sd]?|gumagaling|gagaling|nakakagaling|\w*pagaling|\w*gamot\w*|\w*payat\w*|pumayat\w*|\w*papayatin|(nakaka ?)?slim|\w*sexy|tiyan|tyan|puson|liliit|lumiit|\w*paliit|\w*sakit\w*|results?|resulta|kahit (kanino|sino)|nakakaputi|pampaputi|kumikinis|bewang|gana kumain|best ?sell(er|ing)|\w*patok|sikat|mabenta|trusted|subok|reviews?|ratings?|popular|\w*gustuhan( po| na)* (ng|nila|karamihan)|favorite|paborito|(marami|maraming|madami|madaming|many|lots of)( po| na| pong| kaming| kami| aming| ng| our)* (customers?|buyers?|bumili|bumibili|nakabili|umoorder|umorder|satisfied|gumagamit)|weight|slimming|timbang|\w*taba|bilbil|fats?|tummy|blood|side effects?|safe|ligtas|effective|\w*epekt\w*|mabisa|bisa|fda|clinical\w*|proven|doctors?|doktor|\d+ ?(kg|kgs|kilos?|lbs?|pounds?)|kilos?|kilong)\b/;
 const NO = /\b(not|no|never|hindi|di|wala|walang|bawal|avoid)\b/;
 const CANNOT_SAY = /\b(hindi|di)\b.*\b(masasabi|masabi|maipapangako|mapapangako|sigurado)\b|\b(cannot|cant) (say|promise)\b/;
 /** Saying what it is not is no claim. */
@@ -254,6 +256,9 @@ export function claimsAreOurs(reply: string, info: BotInfo, products: BotProduct
     return own.some((x) => { const has = new Set(x.split(" ")); return NO.test(x) === NO.test(c) && words.every((t) => has.has(t)); });
   });
 }
+
+/** The AI must not say an order is complete, or ask for the final yes: only Verity does. */
+export const speaksForVerity = (reply: string) => VERITYS.test(reply);
 
 /** What one reply costs at paid Gemini 3.5 Flash-Lite prices (US$0.30 in, US$2.50 out per 1M tokens, ₱64 a dollar; checked 2026-12-26). */
 export const replyCostPesos = (u: { input_tokens: number; output_tokens: number }) => ((u.input_tokens * 0.3 + u.output_tokens * 2.5) / 1_000_000) * 64;

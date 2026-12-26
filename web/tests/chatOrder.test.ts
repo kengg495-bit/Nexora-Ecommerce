@@ -8,7 +8,7 @@ const order: SellerOrder = { name: "Ana Reyes", phone: "09171234567", address: "
 const products = [{ id: "p1", name: "Slim Tea", price: 59900 }];
 
 test("a chat order becomes the same draft a person would type", () => {
-  const r = draftFromChat(order, products, "80");
+  const r = draftFromChat(order, products, { fee: "80", city: "Pasig", province: "Metro Manila" });
   assert.ok("draft" in r);
   assert.equal(r.total, 119800);
   assert.equal(r.draft.payment, "cod");
@@ -17,16 +17,16 @@ test("a chat order becomes the same draft a person would type", () => {
 });
 
 test("GCash in a chat is not yet paid", () => {
-  const r = draftFromChat({ ...order, payment: "GCash" }, products, "0");
+  const r = draftFromChat({ ...order, payment: "GCash" }, products, { fee: "0", city: "Pasig", province: "Metro Manila" });
   assert.ok("draft" in r);
   assert.equal(r.draft.payment, "other");
   assert.match(r.draft.notes, /Will pay by GCash, not yet paid/);
 });
 
 test("an unfinished order or a missing product is refused", () => {
-  assert.ok("error" in draftFromChat({ ...order, phone: "" }, products, "0"));
-  assert.ok("error" in draftFromChat(order, [], "0"));
-  assert.ok("error" in draftFromChat(order, [{ ...products[0], price: 0 }], "0"));
+  assert.ok("error" in draftFromChat({ ...order, phone: "" }, products, { fee: "0", city: "Pasig", province: "Metro Manila" }));
+  assert.ok("error" in draftFromChat(order, [], { fee: "0", city: "Pasig", province: "Metro Manila" }));
+  assert.ok("error" in draftFromChat(order, [{ ...products[0], price: 0 }], { fee: "0", city: "Pasig", province: "Metro Manila" }));
 });
 
 test("finds the city with or without commas", () => {
@@ -34,4 +34,16 @@ test("finds the city with or without commas", () => {
   assert.deepEqual(splitAddress("Blk 5 Lot 2, Brgy Sto Nino, Quezon City"), { address: "Blk 5 Lot 2, Brgy Sto Nino", city: "Quezon City", province: "Metro Manila" });
   assert.deepEqual(splitAddress("Purok 3, Brgy Uno, Lipa, Batangas"), { address: "Purok 3, Brgy Uno", city: "Lipa", province: "Batangas" });
   assert.deepEqual(splitAddress("somewhere far"), { address: "somewhere far", city: "", province: "" });
+});
+
+test("reads the city from the end of the address", () => {
+  const at = (a: string) => { const r = splitAddress(a); return [r.address, r.city, r.province]; };
+  assert.deepEqual(at("12 Rosas St Pasig City, Metro Manila"), ["12 Rosas St", "Pasig", "Metro Manila"]);
+  assert.deepEqual(at("Blk 5 Lot 2 Brgy Pinagsama Taguig, Metro Manila"), ["Blk 5 Lot 2 Brgy Pinagsama", "Taguig", "Metro Manila"]);
+  assert.deepEqual(at("45 Mabini St, San Pedro, Angeles City, Pampanga"), ["45 Mabini St, San Pedro", "Angeles", "Pampanga"]);
+  assert.deepEqual(at("123 Rizal St, San Juan, Taytay, Rizal"), ["123 Rizal St, San Juan", "Taytay", "Rizal"]);
+  assert.deepEqual(at("Blk 1 Lot 2, Rizal, Makati City"), ["Blk 1 Lot 2, Rizal", "Makati", "Metro Manila"]);
+  assert.deepEqual(at("8 Luna St, Quezon City 1100"), ["8 Luna St 1100", "Quezon City", "Metro Manila"]);
+  assert.deepEqual(at("5 Luna St, Brgy San Juan"), ["5 Luna St, Brgy San Juan", "", ""]);
+  assert.deepEqual(at("5 Luna St, Sta Maria, Bulacan"), ["5 Luna St, Sta Maria", "", "Bulacan"]);
 });
