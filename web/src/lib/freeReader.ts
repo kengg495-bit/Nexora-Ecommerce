@@ -57,6 +57,47 @@ function findPlace(parts: string[], list: string[]) {
   return null;
 }
 
+/** The place a text ends with: "Brgy Uno Pasig City" -> "Pasig". Never the name right after "Brgy" or "Purok". */
+function placeAtEnd(text: string, list: string[]) {
+  const t = lower(text).replace(/ city$/, "");
+  for (const name of [...list].sort((a, b) => b.length - a.length)) {
+    const n = lower(name).replace(/ city$/, "");
+    if (t === n) return { name, rest: "" };
+    if (!t.endsWith(` ${n}`)) continue;
+    const rest = clean(text.slice(0, t.length - n.length)).replace(/(^|\s)city of$/i, "").trim();
+    if (!/(^|\s)(brgy|barangay|bgy|purok|sitio|zone|subd|village|sto|sta|santo|santa|san)\.?$/i.test(rest)) return { name, rest };
+  }
+  return null;
+}
+
+/**
+ * "12 Rosas St, Brgy Uno, Pasig City" -> the street part, the city and the province, read from the end:
+ * a barangay may share its name with a city or a province. "" for what it does not know; a person checks it.
+ */
+export function splitAddress(full: string) {
+  let parts = full.replace(/[\s,]+(philippines|ph)[\s,.]*$/i, "").replace(/\bq\.?c\b\.?/i, "Quezon City").split(",").map(clean).filter(Boolean);
+  let zip = "";
+  const takeZip = () => {
+    const m = (parts.at(-1) ?? "").match(/^(.*?)\s*\b(\d{4})$/);
+    if (!m || zip || (parts.length === 1 && !m[1])) return;
+    zip = m[2];
+    parts = [...parts.slice(0, -1), m[1]].filter(Boolean);
+  };
+  takeZip();
+  const take = (list: string[]) => {
+    const hit = placeAtEnd(parts.at(-1) ?? "", list);
+    if (hit) parts = [...parts.slice(0, -1), hit.rest].filter(Boolean);
+    return hit?.name ?? "";
+  };
+  let province = / city$/i.test(parts.at(-1) ?? "") ? "" : take(PROVINCES);
+  takeZip();
+  let city = take(CITIES);
+  if (!city && parts.length > 1 && / city$/i.test(parts.at(-1) ?? "")) city = parts.pop() ?? "";
+  if (province === "NCR" || (!province && NCR.some((n) => lower(n) === lower(city)))) province = "Metro Manila";
+  const street = parts.join(", ");
+  return { address: [street || clean(full), street && zip].filter(Boolean).join(" "), city, province };
+}
+
 /** Reads one order from chat text (and OCR text of screenshots). Never guesses a value it cannot see. */
 export function freeReadOrder(text: string, products: ProductOption[]): FreeReadResult {
   const draft = emptyDraft();

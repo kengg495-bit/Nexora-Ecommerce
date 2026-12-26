@@ -66,11 +66,18 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   ok((await ask("Order po ako ng 2 glow serum, COD")).includes("(fake AI)"), "the AI seller does the talking");
   let order = await p.textContent("#bot-order");
   ok(order.includes("2 x Glow Serum 30ml") && !order.includes("Ana Reyes") && order.includes("full name"), "only what the buyer typed is kept: " + order);
-  r = await ask("Ana Reyes 0917 123 4567 12 Rosas St, Brgy Uno, Pasig");
+  r = await ask("Ana Reyes 0917 555 0142 12 Rosas St, Brgy Uno, Pasig");
   ok(r.includes("Total: ₱1,198") && r.includes("Tama po ba lahat?"), "Verity writes the summary and total: " + r);
   ok((await ask("opo tama po")).includes("Kumpleto na ang order"), "the buyer's yes completes the order");
   order = await p.textContent("#bot-order");
-  ok(order.includes("Order complete") && order.includes("09171234567"), "the order is complete: " + order);
+  ok(order.includes("Order complete") && order.includes("09175550142"), "the order is complete: " + order);
+  ok((await p.inputValue("#bot-city")) === "Pasig" && (await p.inputValue("#bot-province")) === "Metro Manila", "the city and province are filled in to check");
+  await p.fill("#bot-fee", "80");
+  await p.click("button:has-text('Save to Orders')");
+  await p.waitForSelector("#bot-order .notice.ok:has-text('Saved as')");
+  const ref = (await p.textContent("#bot-order .notice.ok b")).trim();
+  const saved = sql(`select o.customer_phone || '|' || o.city || '|' || o.payment_method || '|' || o.collect_amount_centavos || '|' || i.quantity from public.orders o join public.order_items i on i.order_id = o.id where o.business_id = '${bid}' and o.external_ref = '${ref}'`);
+  ok(saved === "09175550142|Pasig|cod|127800|2", "the chat order is in Orders with the right COD amount: " + saved);
   if (S) await p.screenshot({ path: S + "bot-seller.png", fullPage: true });
 
   await p.setViewportSize({ width: 375, height: 800 });

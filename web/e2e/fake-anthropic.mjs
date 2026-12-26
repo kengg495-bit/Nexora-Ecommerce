@@ -43,7 +43,7 @@ http.createServer((req, res) => {
     if (String(j.system ?? "").includes("You are the Verity Seller") || JSON.stringify(j.messages ?? []).includes("You are the Verity Seller")) {
       const sale = JSON.stringify({
         reply: "Sige po! Pahingi po ng details ninyo. (fake AI)", handoff: false,
-        order: { name: "Ana Reyes", phone: "0917 123 4567", address: "12 Rosas St, Brgy Uno, Pasig", payment: "COD", items: [{ product: "Glow Serum 30ml", qty: 2 }] },
+        order: { name: "Ana Reyes", phone: "0917 555 0142", address: "12 Rosas St, Brgy Uno, Pasig", payment: "COD", items: [{ product: "Glow Serum 30ml", qty: 2 }] },
       });
       res.writeHead(200, { "content-type": "application/json" });
       if (req.url === "/api/chat") return res.end(JSON.stringify({ model: j.model, message: { role: "assistant", content: sale }, done: true, prompt_eval_count: 2000, eval_count: 150 }));

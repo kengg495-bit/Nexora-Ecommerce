@@ -36,7 +36,7 @@ export default async function BotPage({ params }: PageProps<"/b/[businessId]/bot
           {manager ? <BotInfoForm businessId={business.id} saved={readBotInfo(data.bot_info)} /> : (
             <div className="card"><p className="muted">The owner or an admin writes the shop&apos;s answers. You can test them here.</p></div>
           )}
-          <BotTestChat businessId={business.id} />
+          <BotTestChat businessId={business.id} shipping={readBotInfo(data.bot_info).shipping} />
         </div>
       )}
       <p className="muted small">
