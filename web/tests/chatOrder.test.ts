@@ -62,3 +62,8 @@ test("City of, QC and a zip code before the province", () => {
   assert.deepEqual(at("12 Rosas St, Pasig City 1600, Metro Manila"), ["12 Rosas St 1600", "Pasig", "Metro Manila"]);
   assert.deepEqual(at("12 Rosas St QC"), ["12 Rosas St", "Quezon City", "Metro Manila"]);
 });
+
+test("QC is the city only at the end of the address", () => {
+  assert.equal(splitAddress("Unit 5 QC Tower, Makati City").address, "Unit 5 QC Tower");
+  assert.deepEqual(splitAddress("12 Rosas St, QC 1100, Metro Manila"), { address: "12 Rosas St 1100", city: "Quezon City", province: "Metro Manila" });
+});

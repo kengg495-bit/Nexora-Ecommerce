@@ -34,7 +34,7 @@ async function ask(system: string, user: string, schema?: Record<string, unknown
     };
   }
   if (PROVIDER === "gemini") {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+    const call = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
       signal: AbortSignal.timeout(30_000),
@@ -44,6 +44,12 @@ async function ask(system: string, user: string, schema?: Record<string, unknown
         generationConfig: { temperature: 0.3, maxOutputTokens: schema ? 1200 : 500, ...(schema ? { responseMimeType: "application/json", responseJsonSchema: schema } : {}) },
       }),
     });
+    let res = await call();
+    // Gemini is sometimes briefly busy: wait a moment and try once more.
+    if (res.status === 503 || res.status === 500) {
+      await new Promise((r) => setTimeout(r, 1200));
+      res = await call();
+    }
     if (!res.ok) throw new Error(`gemini ${res.status}`);
     const b = (await res.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];

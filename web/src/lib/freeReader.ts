@@ -75,7 +75,7 @@ function placeAtEnd(text: string, list: string[]) {
  * a barangay may share its name with a city or a province. "" for what it does not know; a person checks it.
  */
 export function splitAddress(full: string) {
-  let parts = full.replace(/[\s,]+(philippines|ph)[\s,.]*$/i, "").replace(/\bq\.?c\b\.?/i, "Quezon City").split(",").map(clean).filter(Boolean);
+  let parts = full.replace(/[\s,]+(philippines|ph)[\s,.]*$/i, "").replace(/\bq\.?c\b\.?(?=[\s,]*(\d{4})?[\s,]*((metro manila|ncr)[\s,]*(\d{4})?)?[\s,.]*$)/i, "Quezon City").split(",").map(clean).filter(Boolean);
   let zip = "";
   const takeZip = () => {
     const m = (parts.at(-1) ?? "").match(/^(.*?)\s*\b(\d{4})$/);

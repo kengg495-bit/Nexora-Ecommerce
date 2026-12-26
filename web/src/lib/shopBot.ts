@@ -306,6 +306,14 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   return { by: "rules", text: [...new Set(lines)].join("\n") };
 }
 
+/** The questions in a longer message that the shop's own answers cover ("nakakapayat ba? ilang araw delivery?" -> the delivery time), or "". */
+export function answerParts(o: Parameters<typeof answerBuyer>[0]) {
+  const parts = o.message.split(/[?!\n]+|\.(?!\d)/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return "";
+  const found = parts.map((message) => answerBuyer({ ...o, message })).flatMap((r) => (r.by === "rules" && !r.fixed ? [r.text] : []));
+  return [...new Set(found)].join("\n");
+}
+
 const personText = (tl: boolean) =>
   tl ? "Sandali lang po, ipapasa ko kayo sa team namin. Sasagot po sila agad." : "One moment please, I am passing you to our team. They will reply shortly.";
 export const askPerson = (message: string) => personText(isTagalog(message));

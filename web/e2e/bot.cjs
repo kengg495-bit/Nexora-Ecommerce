@@ -51,10 +51,12 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   ok(r.includes("Sunblock SPF50: ₱399") && r.includes("no AI cost"), "the whole list is shown, without AI: " + r);
   ok((await ask("nasaan na po order ko")).includes("Passed to your team"), "a buyer's own order goes to a person");
   ok((await ask("pwede po ba sa buntis ang glow serum?")).includes("a health question"), "a health question goes to a person, never to the AI");
+  r = await ask("pwede po ba sa buntis? may COD po ba?");
+  ok(r.includes("COD at GCash po.") && r.includes("a health question"), "the part the shop has answered is still answered: " + r);
   ok(runs() === before, "none of these used the AI");
   r = await ask("maganda po ba ang glow serum sa oily skin?");
   ok(r.includes("(fake AI)") && r.includes("AI seller"), "a question it does not know goes to the AI");
-  ok((await p.textContent("#bot-score")).includes("7 of 8"), "the score counts the replies without AI");
+  ok((await p.textContent("#bot-score")).includes("8 of 9"), "the score counts the replies without AI");
   if (S) await p.screenshot({ path: S + "bot.png", fullPage: true });
 
   // The AI seller takes a whole order; the fake AI claims every detail from the first message on.
