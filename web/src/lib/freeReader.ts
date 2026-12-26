@@ -64,7 +64,7 @@ function placeAtEnd(text: string, list: string[]) {
     const n = lower(name).replace(/ city$/, "");
     if (t === n) return { name, rest: "" };
     if (!t.endsWith(` ${n}`)) continue;
-    const rest = clean(text.slice(0, t.length - n.length));
+    const rest = clean(text.slice(0, t.length - n.length)).replace(/(^|\s)city of$/i, "").trim();
     if (!/(^|\s)(brgy|barangay|bgy|purok|sitio|zone|subd|village|sto|sta|santo|santa|san)\.?$/i.test(rest)) return { name, rest };
   }
   return null;
@@ -75,14 +75,22 @@ function placeAtEnd(text: string, list: string[]) {
  * a barangay may share its name with a city or a province. "" for what it does not know; a person checks it.
  */
 export function splitAddress(full: string) {
-  const zip = full.match(/[\s,]+(\d{4})(?:[\s,.]*(?:philippines|ph))?[\s,.]*$/i)?.[1] ?? "";
-  let parts = full.replace(/[\s,]+(philippines|ph)[\s,.]*$/i, "").replace(zip ? new RegExp(`[\\s,]+${zip}[\\s,.]*$`) : /$^/, "").split(",").map(clean).filter(Boolean);
+  let parts = full.replace(/[\s,]+(philippines|ph)[\s,.]*$/i, "").replace(/\bq\.?c\b\.?/i, "Quezon City").split(",").map(clean).filter(Boolean);
+  let zip = "";
+  const takeZip = () => {
+    const m = (parts.at(-1) ?? "").match(/^(.*?)\s*\b(\d{4})$/);
+    if (!m || zip || (parts.length === 1 && !m[1])) return;
+    zip = m[2];
+    parts = [...parts.slice(0, -1), m[1]].filter(Boolean);
+  };
+  takeZip();
   const take = (list: string[]) => {
     const hit = placeAtEnd(parts.at(-1) ?? "", list);
     if (hit) parts = [...parts.slice(0, -1), hit.rest].filter(Boolean);
     return hit?.name ?? "";
   };
   let province = / city$/i.test(parts.at(-1) ?? "") ? "" : take(PROVINCES);
+  takeZip();
   let city = take(CITIES);
   if (!city && parts.length > 1 && / city$/i.test(parts.at(-1) ?? "")) city = parts.pop() ?? "";
   if (province === "NCR" || (!province && NCR.some((n) => lower(n) === lower(city)))) province = "Metro Manila";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type TransitionStartFunction } from "react";
 import { FormMessage, type FormState } from "@/components/FormMessage";
 import { MAX_FAQS, type BotInfo } from "@/lib/shopBot";
 import { EMPTY_ORDER, type SellerOrder, type SellerStage } from "@/lib/ai/seller";
@@ -77,11 +77,10 @@ const NO_SALE: Sale = { order: EMPTY_ORDER, missing: Object.keys(NEED), total: 0
 
 type Saved = Extract<SaveResult, { ok: true }>;
 /** A finished chat order goes to Orders only when a person presses Save. */
-function SaveOrder({ businessId, sale, shipping, onSaved }: { businessId: string; sale: Sale; shipping: string; onSaved: (r: Saved) => void }) {
+function SaveOrder({ businessId, sale, shipping, onSaved, saving, start }: { businessId: string; sale: Sale; shipping: string; onSaved: (r: Saved) => void; saving: boolean; start: TransitionStartFunction }) {
   const place = splitAddress(sale.order.address);
   const [form, setForm] = useState({ fee: "", city: place.city, province: place.province });
   const [failed, setFailed] = useState<Extract<SaveResult, { ok: false }> | null>(null);
-  const [saving, start] = useTransition();
   const save = (anyway: boolean) => start(async () => {
     try {
       const r = await saveChatOrder(businessId, sale.order, form, sale.total, anyway);
@@ -123,6 +122,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [asking, start] = useTransition();
+  const [saving, startSave] = useTransition(); // kept here: the chat must not move on while its order is being saved
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines, asking]);
 
@@ -133,7 +133,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
   const started = o.items.length > 0 || Boolean(o.name || o.phone || o.address);
   const send = () => {
     const message = text.trim();
-    if (!message || asking) return;
+    if (!message || asking || saving) return;
     const before = lines;
     setError(null);
     setText("");
@@ -159,7 +159,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
     <section className="card stack" aria-label="Test chat">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h2>Test chat</h2>
-        {lines.length > 0 && <button type="button" className="btn small" disabled={asking} onClick={() => { setLines([]); setSale(NO_SALE); setSaved(null); setError(null); }}>Start over</button>}
+        {lines.length > 0 && <button type="button" className="btn small" disabled={asking || saving} onClick={() => { setLines([]); setSale(NO_SALE); setSaved(null); setError(null); }}>Start over</button>}
       </div>
       <p className="muted small">Write like a buyer. Nothing is sent to anyone.</p>
       <div className="inbox-msgs" ref={box} role="log" style={{ minHeight: 240 }}>
@@ -176,7 +176,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
       <form className="row" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <label htmlFor="bot-message" className="sr-only">Message as a buyer</label>
         <input id="bot-message" type="text" maxLength={500} value={text} autoComplete="off" placeholder="Type as a buyer" style={{ flex: "1 1 180px" }} onChange={(e) => setText(e.target.value)} />
-        <button type="submit" className="btn pri" disabled={asking || !text.trim()}>Send</button>
+        <button type="submit" className="btn pri" disabled={asking || saving || !text.trim()}>Send</button>
       </form>
       {started && (
         <div className="notice" id="bot-order">
@@ -188,7 +188,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
           </ul>
           {sale.missing.length > 0 && <p className="small" style={{ margin: "6px 0 0" }}>Still needed: {sale.missing.map((m) => NEED[m]).join(", ")}</p>}
           {sale.stage === "done" && !saved && lines.at(-1)?.by === "person" && <p className="small" style={{ margin: "6px 0 0" }}><b>The last message went to your team. Read it before you save.</b></p>}
-          {sale.stage === "done" && !saved && <SaveOrder key={JSON.stringify(o)} businessId={businessId} sale={sale} shipping={shipping} onSaved={setSaved} />}
+          {sale.stage === "done" && !saved && <SaveOrder key={JSON.stringify(o)} businessId={businessId} sale={sale} shipping={shipping} onSaved={setSaved} saving={saving} start={startSave} />}
           {/* One order per chat: later changes are made in Orders. */}
           {saved && (
             <p className="notice ok small" role="status" style={{ marginTop: 10 }}>

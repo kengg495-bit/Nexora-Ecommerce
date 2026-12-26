@@ -47,3 +47,18 @@ test("reads the city from the end of the address", () => {
   assert.deepEqual(at("5 Luna St, Brgy San Juan"), ["5 Luna St, Brgy San Juan", "", ""]);
   assert.deepEqual(at("5 Luna St, Sta Maria, Bulacan"), ["5 Luna St, Sta Maria", "", "Bulacan"]);
 });
+
+test("correcting the city or province never loses words of the address", () => {
+  const save = (address: string, city: string, province: string) => { const r = draftFromChat({ ...order, address }, products, { fee: "0", city, province }); assert.ok("draft" in r); return r.draft.address; };
+  assert.equal(save("Blk 5 Lot 2, Villa San Pedro", "Bacoor", "Cavite"), "Blk 5 Lot 2, Villa San Pedro");
+  assert.equal(save("45 J. Rizal", "Makati", "Metro Manila"), "45 J. Rizal");
+  assert.equal(save("12 Rosas St, Pasig City", "pasig", "Metro Manila"), "12 Rosas St");
+});
+
+test("City of, QC and a zip code before the province", () => {
+  const at = (a: string) => { const r = splitAddress(a); return [r.address, r.city, r.province]; };
+  assert.deepEqual(at("12 Rosas St, City of Manila"), ["12 Rosas St", "Manila", "Metro Manila"]);
+  assert.deepEqual(at("8 Luna St, City of San Fernando, Pampanga"), ["8 Luna St", "San Fernando", "Pampanga"]);
+  assert.deepEqual(at("12 Rosas St, Pasig City 1600, Metro Manila"), ["12 Rosas St 1600", "Pasig", "Metro Manila"]);
+  assert.deepEqual(at("12 Rosas St QC"), ["12 Rosas St", "Quezon City", "Metro Manila"]);
+});
