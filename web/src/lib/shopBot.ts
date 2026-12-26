@@ -313,7 +313,9 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
 export function answerParts(o: Parameters<typeof answerBuyer>[0]) {
   const parts = o.message.split(/[?!\n]+|\.(?!\d)/).map((p) => p.trim()).filter(Boolean);
   if (parts.length < 2) return "";
-  const found = parts.map((message) => answerBuyer({ ...o, message, info: { ...o.info, faqs: [] }, products: [] })).flatMap((r) => (r.by === "rules" && !r.fixed ? [r.text] : []));
+  // "Ilang araw po?" alone may be about how long to take it, not the delivery.
+  const clear = (p: string) => !/\b(ilang|araw|days?|katagal|long|kailan|kelan|when)\b/i.test(p) || /deliver|ship|dating|padala/i.test(p);
+  const found = parts.filter(clear).map((message) => answerBuyer({ ...o, message, info: { ...o.info, faqs: [] }, products: [] })).flatMap((r) => (r.by === "rules" && !r.fixed ? [r.text] : []));
   return [...new Set(found)].join("\n");
 }
 

@@ -197,7 +197,7 @@ test("the part of a message the shop has answered is answered", () => {
   assert.equal(ask("nakakapayat po ba? salamat po"), "");
   // Never a "safe" answer, a price or an order form beside a health question.
   const faq = { ...info, faqs: [{ ask: "safe, ligtas", answer: "Opo, safe po." }] };
-  for (const m of ["Buntis po ako. safe po ba?", "nag chemo po ako. safe po ba?", "buntis po ako. pabili po ng slim tea", "buntis po ako. magkano po?"]) {
+  for (const m of ["Buntis po ako. safe po ba?", "nag chemo po ako. safe po ba?", "buntis po ako. pabili po ng slim tea", "buntis po ako. magkano po?", "buntis po ako. ilang araw po?"]) {
     const o = { message: m, history: [], info: faq, products, handoff: [], selling: "talk" as const };
     assert.equal(answerParts(o), "", m);
     assert.equal(answerBuyer(o).by, "person", m);
