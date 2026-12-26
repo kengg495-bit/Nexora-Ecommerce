@@ -114,7 +114,8 @@ const TOPICS: Record<string, [string, RegExp]> = {
 };
 
 /** Health questions go to a person, unless the shop wrote its own answer to them. */
-const HEALTH = /\b(buntis|pregnant|pregnancy|nagpapadede|nagpapasuso|breast ?feed\w*|lactating|diabet\w*|high ?blood|hypertension|altapresyon|maintenance|kidney|thyroid|side effects?|overdose|menor de edad|(may|have) (sakit|ulcer|asthma|hika))\b/;
+const HEALTH = /\b(buntis|pregnant|pregnancy|nagpapadede|nagpapasuso|breast ?feed\w*|lactating|diabet\w*|high ?blood|hypertension|altapresyon|maintenance|kidney|thyroid|side effects?|overdose|menor de edad|(may|have) (sakit|ulcer|asthma|hika)|pcos|gerd|acid reflux|acidic|cancer|stroke|cholesterol|heart (problem|disease|condition)|sakit sa puso|(mataas|high)( po)?( ang| ung| yung)?( blood)? sugar|(iniinom|umiinom)( \w+){0,3} gamot|para sa bata|([1-9]|1[0-7]) (years? old|yrs? old|taong gulang|yo))\b/;
+export const isHealth = (s: string) => HEALTH.test(normal(s));
 
 const ENGLISH = words("how much is are the do does you your what when where price available have can deliver ship shipping order buy pay");
 const TAGALOG = words("po ba ang yung ung magkano presyo meron paano umorder oorder paorder pabili sa kayo ko ako pa lang naman nyo niyo salamat saan kailan may magandang bayad hm sis ate kuya");
@@ -141,7 +142,8 @@ export const isTagalog = (message: string) => {
   return said.some((t) => TAGALOG.has(t)) || !said.some((t) => ENGLISH.has(t));
 };
 
-export function answerBuyer(o: { message: string; history: BotMessage[]; info: BotInfo; products: BotProduct[]; handoff: string[] }): BotReply {
+/** `selling`: the AI seller is there to read what the rules cannot ("talk"), or is already taking an order ("order"), where "mali po ang address" is a correction, not a complaint. */
+export function answerBuyer(o: { message: string; history: BotMessage[]; info: BotInfo; products: BotProduct[]; handoff: string[]; selling?: "talk" | "order" }): BotReply {
   const { info, products } = o;
   const plain = normal(o.message);
   let msg = fold(o.message).split(" ").filter(Boolean);
@@ -154,7 +156,8 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   const productNames = products.map((p) => ` ${normal(p.name)} `);
   const said = plain.split(" ");
   const inName = said.map((_, i) => [i - 1, i].some((k) => k >= 0 && k + 1 < said.length && productNames.some((n) => n.includes(` ${said[k]} ${said[k + 1]} `))));
-  const topicText = said.map((t, i) => (inName[i] ? "x" : t)).join(" ");
+  const fixing = o.selling === "order" ? /^(mali|maling|wrong|kulang|palitan|papalitan|orders?)$/ : null;
+  const topicText = said.map((t, i) => (inName[i] || fixing?.test(t) ? "x" : t)).join(" ");
   for (const [why, re] of [...ALWAYS, ...o.handoff.flatMap((k) => (TOPICS[k] ? [TOPICS[k]] : []))]) if (re.test(topicText)) return person(why);
   if (!msg.length) return { by: "ai" };
 
@@ -203,9 +206,12 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   if (said.some((t, i) => /^\d+$/.test(t) && named.has(t) && !inName[i])) return { by: "ai" };
 
   // "Bayad na po ako", "saan na po", "nagship na ba": about something they already ordered or paid.
+  // "COD na lang po" and "Order na po ako" look the same to the rules, so while selling the AI reads them.
+  const paid = /\b(bayad|nagbayad|nakapagbayad|paid|nagship|nagpadala)( ko)? na\b/.test(plain);
+  const theirs = (): BotReply => (o.selling && !paid ? { by: "ai" } : person("asking about their order"));
   const service = has("payment") || has("shipping") || has("delivery") || has("location");
-  if (service && any("na", "ko", "ako", "kami", "my", "have")) return person("asking about their order");
-  if (has("order") && (has("delivery") || has("location") || any("na", "my", "have"))) return person("asking about their order");
+  if (service && any("na", "ko", "ako", "kami", "my", "have")) return theirs();
+  if (has("order") && (has("delivery") || has("location") || any("na", "my", "have"))) return theirs();
 
   // "Thank you sa order" is only thanks. "Pa order po ng serum, thank you" is an order.
   const thanksFor = /^((ok|okay|sige|hi|hello|po) )*(salamat|thanks|thank you|ty)( po)*( sa| for) /.test(plain);
@@ -326,7 +332,7 @@ export function botFacts(o: { message: string; history: BotMessage[]; info: BotI
 
 const NUMBER = /(₱|\bphp\.?|\bp)?\s*(\d[\d,]*(?:\.\d+)?)(k\b)?(\s*(?:pesos?|piso|php)\b)?(\s*(?:ml|g|kg|l|pcs?|pieces?|piraso|days?|araw|hours?|hrs?|oras|am|pm|mins?|minutes?)\b)?/gi;
 const cents = (n: string) => Math.round(Number(n.replace(/,/g, "")) * 100);
-const PROMISE = /%|\bfree\b|\blibre\b|\boff\b|\bdiscount\w*|\bsale\b|\bpromo\w*|\bbuy \d+/gi;
+const PROMISE = /%|\bfree\b|\blibre\w*|\bfreebies?\b|\bregalo\b|\bgifts?\b|\bbawas\b|\bvouchers?\b|\btake (?:1|one)\b|\bbuy (?:one|two)\b|\boff\b|\bdiscount\w*|\bsale\b|\bpromo\w*|\bbuy \d+/gi;
 
 /**
  * False when a reply promises an amount or a deal the shop never gave: the AI made it up, so a person answers instead.
@@ -336,7 +342,7 @@ const PROMISE = /%|\bfree\b|\blibre\b|\boff\b|\bdiscount\w*|\bsale\b|\bpromo\w*|
 export function amountsAreReal(reply: string, chat: string, info: BotInfo, products: BotProduct[]) {
   const own = [info.about, info.payment, info.shipping, info.delivery, info.location, ...info.faqs.map((f) => f.answer)].join(" \n ");
   const ownLower = own.toLowerCase();
-  if ((reply.replace(/feel free/gi, "").match(PROMISE) ?? []).some((w) => !ownLower.includes(w.toLowerCase()))) return false;
+  if ((reply.replace(/feel free/gi, "").match(PROMISE) ?? []).some((w) => !ownLower.includes(w.toLowerCase().replace(/^libre.*/, "libre")))) return false;
   if (/\b(hundred|thousand|\w*daang?|\w*libo|\w*libong)\b/i.test(reply)) return false;
   const ownAmounts = new Set([...own.matchAll(NUMBER)].filter((m) => !m[5] && (m[1] || m[4] || cents(m[2]) >= 2000)).map((m) => cents(m[2])));
   const ownNumbers = new Set([...own.matchAll(/\d[\d,]*/g)].map((m) => cents(m[0])));

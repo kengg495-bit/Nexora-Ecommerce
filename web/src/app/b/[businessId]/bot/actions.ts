@@ -9,6 +9,7 @@ import { aiEnabled } from "@/lib/ai/readOrder";
 import { AgentBlocked, runAgent, type Usage } from "@/lib/ai/runner";
 import {
   claimsAreOurs, groundOrder, missingFrom, orderTotal, readOrder, readSellerOut, replyCostPesos, SELLER_SCHEMA, sellerPrompt, sellerSystem, sellerTurn,
+  stageOf, withoutDetails, yesTurn,
   type SellerOrder, type SellerStage,
 } from "@/lib/ai/seller";
 import { amountsAreReal, answerBuyer, askPerson, botFacts, readBotInfo, type BotInfo, type BotMessage, type BotReply } from "@/lib/shopBot";
@@ -49,20 +50,24 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
     name: p.name as string, price_centavos: Number(p.selling_price_centavos) || null, in_stock: p.stock_tracked ? Number(p.stock_on_hand) > 0 : null,
   }));
 
-  const before = groundOrder(readOrder(orderSoFar), [...all.filter((m) => m.from === "buyer").map((m) => m.text), message].join("\n"), info, products);
+  const before = groundOrder(readOrder(orderSoFar), [...all, { from: "buyer", text: message }], info, products);
   let usage: Usage | null = null;
   let usedAi = false;
-  const done = (by: "rules" | "ai" | "person", text: string, note?: string, order = before, stage: SellerStage = "talking"): BotAnswer => ({
+  const done = (by: "rules" | "ai" | "person", text: string, note?: string, order = before, stage = stageOf(order, all)): BotAnswer => ({
     ok: true, by, text, note, usedAi, cost: usage ? replyCostPesos(usage) : 0, order, missing: missingFrom(order), total: orderTotal(order, products), stage,
   });
 
-  const rules: BotReply = answerBuyer({ message, history, info, products, handoff });
+  const yes = yesTurn({ order: before, message, history: all, info, products });
+  if (yes) return done("rules", yes.text, undefined, yes.order, yes.stage);
+
+  const started = before.items.length > 0 && stageOf(before, all) !== "done";
+  const rules: BotReply = answerBuyer({ message, history, info, products, handoff, selling: started ? "order" : info.style === "ai" ? "talk" : undefined });
   if (rules.by === "person" && !rules.missing) return done("person", rules.text, `Reason: ${rules.why}.`);
   if (rules.by === "rules" && (rules.fixed || info.style === "saver")) return done("rules", rules.text);
   /** The AI could not be used: the shop's own answer when there is one, else a person. */
-  const without = (why: string) =>
-    rules.by === "rules" ? done("rules", rules.text, why)
-      : done("person", askPerson(message), rules.by === "person" && rules.missing ? `Add ${rules.missing.join(" and ")}, and the bot can answer this by itself.` : why);
+  const without = (why: string, order = before) =>
+    rules.by === "rules" ? done("rules", rules.text, why, order)
+      : done("person", askPerson(message), rules.by === "person" && rules.missing ? `Add ${rules.missing.join(" and ")}, and the bot can answer this by itself.` : why, order);
   if (rules.by === "person") return without("");
   if (!aiEnabled()) return without("The AI is not switched on for this site.");
 
@@ -80,9 +85,9 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
     if (out.handoff) return done("person", askPerson(message), "The AI passed this to your team.");
     const turn = sellerTurn({ out, before, message, history: all, info, products });
     if (turn.written === "ai") {
-      if (!turn.text) return without("The AI's answer was empty.");
-      if (!amountsAreReal(turn.text, talk, info, products)) return without("The AI gave an amount or promo that is not in your shop, so it was not sent.");
-      if (!claimsAreOurs(turn.text, info, products)) return without("The AI made a health or result claim you did not write, so it was not sent.");
+      if (!turn.text) return without("The AI's answer was empty.", turn.order);
+      if (!amountsAreReal(withoutDetails(turn.text, turn.order), talk, info, products)) return without("The AI gave an amount or promo that is not in your shop, so it was not sent.", turn.order);
+      if (!claimsAreOurs(turn.text, info, products)) return without("The AI made a health or result claim you did not write, so it was not sent.", turn.order);
     }
     return done("ai", turn.text, undefined, turn.order, turn.stage);
   } catch (e) {

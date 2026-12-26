@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  claimsAreOurs, EMPTY_ORDER, groundOrder, missingFrom, orderSummary, orderTotal, readSellerOut, replyCostPesos, sellerTurn, type SellerOrder, type SellerOut,
+  yesTurn, stageOf, isYes, withoutDetails, claimsAreOurs, EMPTY_ORDER, groundOrder, missingFrom, orderSummary, orderTotal, readSellerOut, replyCostPesos, sellerTurn, type SellerOrder, type SellerOut,
 } from "../src/lib/ai/seller.ts";
-import { answerBuyer, EMPTY_INFO, readBotInfo, type BotInfo, type BotMessage } from "../src/lib/shopBot.ts";
+import { amountsAreReal, answerBuyer, EMPTY_INFO, readBotInfo, type BotInfo, type BotMessage } from "../src/lib/shopBot.ts";
 
 const info: BotInfo = { ...EMPTY_INFO, about: "Slim Tea is a herbal drink, one sachet a day.", payment: "COD at GCash po", shipping: "₱80 po Metro Manila" };
 const products = [
@@ -13,25 +13,25 @@ const products = [
 ];
 const full: SellerOrder = { name: "Ana Reyes", phone: "0917 123 4567", address: "12 Rosas St, Brgy Uno, Pasig", payment: "COD", items: [{ product: "Slim Tea", qty: 2 }] };
 const typed = "Order po ako ng 2 slim tea, COD\nAna Reyes 0917 123 4567 12 Rosas St, Brgy Uno, Pasig";
-const out = (order: SellerOrder, more: Partial<SellerOut> = {}): SellerOut => ({ reply: "Sige po!", handoff: false, confirmed: false, order, ...more });
+const out = (order: SellerOrder, more: Partial<SellerOut> = {}): SellerOut => ({ reply: "Sige po!", handoff: false, order, ...more });
 const buyer = (text: string): BotMessage => ({ from: "buyer", text });
 const shop = (text: string): BotMessage => ({ from: "shop", text });
 
 test("keeps an order the buyer really typed", () => {
-  const o = groundOrder(full, typed, info, products);
+  const o = groundOrder(full, [buyer(typed)], info, products);
   assert.deepEqual(o, { ...full, phone: "09171234567" });
   assert.deepEqual(missingFrom(o), []);
   assert.equal(orderTotal(o, products), 119800);
 });
 
 test("drops every detail the AI made up", () => {
-  const o = groundOrder({ name: "Maria Santos", phone: "09998887777", address: "99 Mabini Ave, Cebu City", payment: "GCash", items: [{ product: "Slim Tea", qty: 5 }, { product: "Magic Pill", qty: 1 }, { product: "Old Capsule", qty: 1 }] }, "Order po ng slim tea at old capsule, COD", info, products);
+  const o = groundOrder({ name: "Maria Santos", phone: "09998887777", address: "99 Mabini Ave, Cebu City", payment: "GCash", items: [{ product: "Slim Tea", qty: 5 }, { product: "Magic Pill", qty: 1 }, { product: "Old Capsule", qty: 1 }] }, [buyer("Order po ng slim tea at old capsule, COD")], info, products);
   assert.deepEqual(o, EMPTY_ORDER);
 });
 
 test("a payment the shop does not take is not accepted", () => {
-  assert.equal(groundOrder({ ...EMPTY_ORDER, payment: "Maya" }, "Maya po bayad ko", info, products).payment, "");
-  assert.equal(groundOrder({ ...EMPTY_ORDER, payment: "gcash" }, "gcash na lang po", info, products).payment, "GCash");
+  assert.equal(groundOrder({ ...EMPTY_ORDER, payment: "Maya" }, [buyer("Maya po bayad ko")], info, products).payment, "");
+  assert.equal(groundOrder({ ...EMPTY_ORDER, payment: "gcash" }, [buyer("gcash na lang po")], info, products).payment, "GCash");
 });
 
 test("a full sale: talk, summary, then yes", () => {
@@ -41,30 +41,37 @@ test("a full sale: talk, summary, then yes", () => {
 
   const history = [buyer("Order po ako ng 2 slim tea, COD"), shop("Ano po ang name, number at address?")];
   const details = "Ana Reyes 0917 123 4567 12 Rosas St, Brgy Uno, Pasig";
-  const second = sellerTurn({ out: out(full, { confirmed: true }), before: first.order, message: details, history, info, products });
-  assert.equal(second.stage, "confirm", "the AI cannot confirm for the buyer");
+  const second = sellerTurn({ out: out(full), before: first.order, message: details, history, info, products });
+  assert.equal(second.stage, "confirm");
   assert.equal(second.written, "verity");
   assert.match(second.text, /2 x Slim Tea = ₱1,198/);
   assert.match(second.text, /Tama po ba lahat\?$/);
 
   const after = [...history, buyer(details), shop(second.text)];
-  const yes = sellerTurn({ out: out(second.order, { confirmed: true }), before: second.order, message: "opo tama po", history: after, info, products });
-  assert.equal(yes.stage, "done");
-  for (const no of ["hindi po, mali address", "ok po ba yan?", "sige pero 3 na lang"]) {
-    assert.notEqual(sellerTurn({ out: out(second.order, { confirmed: true }), before: second.order, message: no, history: after, info, products }).stage, "done", no);
-  }
+  const say = (message: string, h = after) => yesTurn({ order: second.order, message, history: h, info, products });
+  for (const yes of ["opo tama po", "ok po salamat", "sige po thank you", "👍"]) assert.equal(say(yes)?.stage, "done", yes);
+  for (const no of ["hindi po, mali address", "ok po ba yan?", "sige pero 3 na lang", "ok ayoko na po", "sige saka na lang po", "ok po pag-isipan ko", "ok padagdag ng isa", "sige po bukas na lang"]) assert.equal(say(no), null, no);
+
+  // A question after the summary must not trap the order: the next yes shows the summary again.
+  const asked = [...after, buyer("magkano po shipping?"), shop("₱80 po Metro Manila")];
+  const again = say("opo tama po", asked);
+  assert.equal(again?.stage, "confirm");
+  assert.match(again?.text ?? "", /Tama po ba lahat\?$/);
+  const finished = [...after, buyer("opo"), shop(say("opo")?.text ?? "")];
+  assert.equal(stageOf(second.order, finished), "done", "it stays done");
+  assert.equal(say("ok po", finished), null);
 });
 
 test("a changed quantity gets a new summary", () => {
-  const before = groundOrder(full, typed, info, products);
-  const t = sellerTurn({ out: out({ ...full, items: [{ product: "Slim Tea", qty: 3 }] }, { confirmed: true }), before, message: "gawin nyo pong 3", history: [buyer(typed), shop(orderSummary(before, info, products, true))], info, products });
+  const before = groundOrder(full, [buyer(typed)], info, products);
+  const t = sellerTurn({ out: out({ ...full, items: [{ product: "Slim Tea", qty: 3 }] }), before, message: "gawin nyo pong 3", history: [buyer(typed), shop(orderSummary(before, info, products, true))], info, products });
   assert.equal(t.stage, "confirm");
   assert.match(t.text, /3 x Slim Tea = ₱1,797/);
 });
 
 test("an AI reply that is not usable is not used", () => {
   assert.equal(readSellerOut("sorry"), null);
-  assert.deepEqual(readSellerOut('{"reply":"Hi po","order":{"items":[{"product":"Slim Tea","qty":-1}]}}'), { reply: "Hi po", handoff: false, confirmed: false, order: EMPTY_ORDER });
+  assert.deepEqual(readSellerOut('{"reply":"Hi po","order":{"items":[{"product":"Slim Tea","qty":-1}]}}'), { reply: "Hi po", handoff: false, order: EMPTY_ORDER });
 });
 
 test("no health or result claim the shop did not write", () => {
@@ -86,4 +93,40 @@ test("saved settings and cost", () => {
   assert.equal(readBotInfo({ style: "saver" }).style, "saver");
   assert.equal(readBotInfo({ style: "x" }).style, "ai");
   assert.equal(replyCostPesos({ input_tokens: 1_000_000, output_tokens: 0 }).toFixed(2), "19.20");
+});
+
+test("a detail that is only close to what was typed is dropped", () => {
+  const chat = [buyer(typed)];
+  const g = (o: Partial<SellerOrder>, c = chat) => groundOrder({ ...full, ...o }, c, info, products);
+  for (const address of ["14 Rosas St, Brgy Uno, Pasig", "12 Rosas St, Brgy Uno, Makati", "12 Rosas St, Brgy Uno, Pasig City 1600"]) assert.equal(g({ address }).address, "", address);
+  assert.ok(g({ address: "12 Rosas Street, Brgy Uno, Pasig City" }).address);
+  assert.deepEqual(g({ items: [{ product: "Slim Tea", qty: 2 }, { product: "Fit Coffee", qty: 1 }] }).items, full.items);
+  for (const qty of [12, 123, 1]) assert.deepEqual(g({ items: [{ product: "Slim Tea", qty }] }).items, [], String(qty));
+  assert.equal(g({ items: [{ product: "Slim Tea", qty: 1 }] }, [buyer("pa order po slim tea")]).items.length, 1);
+  assert.equal(g({ items: [{ product: "Slim Tea", qty: 2 }] }, [buyer("isang pares po ng slim tea")]).items.length, 1);
+  assert.equal(g({ items: [{ product: "Slim Tea", qty: 1 }] }, [shop("Slim Tea po, herbal drink."), buyer("sige isa po nyan")]).items.length, 1);
+  assert.equal(groundOrder({ ...full, payment: "GCash" }, [buyer("gcash po")], { ...info, payment: "COD only, walang GCash" }, products).payment, "");
+});
+
+test("more claims that must not pass, and honest replies that must", () => {
+  const i = { ...info, about: "Slim Tea is a herbal drink. Not safe for pregnant women. FDA registered." };
+  for (const bad of ["Nakakabawas po ng timbang", "Pampapayat po talaga ito", "Papayatin kayo nito", "Matatanggal ang bilbil", "Nakakababa po ng blood sugar", "Makakatulong po ito sa diabetes", "Pwede po sa buntis", "Safe po ito sa lahat", "Safe po ito", "FDA approved po"]) assert.equal(claimsAreOurs(bad, i, products), false, bad);
+  for (const good of ["FDA registered po ito.", "Hindi po namin masasabi kung ilang kilo ang mababawas.", "Slim Tea po, ₱599. Ilan po ang gusto ninyo?", "Galing po kami sa Makati."]) assert.equal(claimsAreOurs(good, i, products), true, good);
+});
+
+test("ordering words reach the AI while selling", () => {
+  const ask = (message: string, selling: "talk" | "order") => answerBuyer({ message, history: [], info, products, handoff: ["complaints", "refunds"], selling }).by;
+  for (const m of ["COD na lang po", "gcash na lang po", "COD po ako", "Order na po ako ng slim tea", "pa order po ako slim tea cod"]) assert.equal(ask(m, "talk"), "ai", m);
+  assert.equal(ask("Mali po ang address, 14 Rosas St dapat", "order"), "ai");
+  for (const m of ["bayad na po ako", "nasaan na po order ko", "sira po yung dumating"]) assert.equal(ask(m, "talk"), "person", m);
+  for (const m of ["may PCOS po ako pwede ba", "safe ba sa may acid reflux", "mataas ang sugar ko pwede ba", "safe po ba sa 15 years old?"]) assert.equal(ask(m, "order"), "person", m);
+  assert.equal(isYes("sugar free po ba?"), false);
+});
+
+test("repeating the buyer's own details is fine, a made-up gift is not", () => {
+  const o = { ...full, phone: "09171234567", address: "123 Rizal St, Pasig" };
+  const fine = (t: string) => amountsAreReal(withoutDetails(t, o), "", info, products);
+  assert.ok(fine("Noted po, 123 Rizal St, Pasig, 0917 123 4567 po."));
+  assert.ok(!fine("₱123 po ang isa"));
+  for (const bad of ["May libreng shaker po", "May freebie po kayo", "Buy one take one po", "May bawas po kapag 3"]) assert.ok(!fine(bad), bad);
 });
