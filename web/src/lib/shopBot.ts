@@ -98,6 +98,7 @@ const ALWAYS: [string, RegExp][] = [
     "\\w*cancel\\w*", "tracking", "track", "waybill", "follow up", "ff up", "status", "update",
     "(nasaan|nasan|asan)(?! (po |ba |na )*(kayo|shop|store|tindahan|location))", "where( is|s) my",
     "wala( ko| po| parin| pa rin)* pa", "(hindi|di)( ko| po| parin| rin)* pa",
+    "ayoko na( po)?$", "(wag|huwag) na lang( po)?$",
     "darating", "dating", "dumating", "arrived?", "natanggap", "natatanggap", "nakuha", "nakukuha", "received?",
     "(my|have|yung|ung|yong|may|the)( po)? (orders?|parcel|package)", "(parcel|package|padala)( po)? (ko|namin)",
   ].map((p) => `\\b${p}\\b`).join("|"))],

@@ -14,6 +14,8 @@ import {
 } from "@/lib/ai/seller";
 import { amountsAreReal, answerBuyer, askPerson, botFacts, readBotInfo, type BotInfo, type BotMessage, type BotReply } from "@/lib/shopBot";
 import type { FormState } from "@/components/FormMessage";
+import { draftFromChat } from "@/lib/chatOrder";
+import { saveEncodedOrder, type SaveResult } from "../orders/new/actions";
 
 export async function saveBotInfo(businessId: string, input: BotInfo): Promise<FormState> {
   const { supabase, role, business } = await requireMembership(businessId);
@@ -74,24 +76,51 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
 
   const labels = HANDOFF_TOPICS.filter((h) => handoff.includes(h.key)).map((h) => h.label.toLowerCase());
   const talk = conversationText([...history, { from: "buyer" as const, text: message }].map((m) => ({ direction: m.from === "buyer" ? "in" as const : "out" as const, body: m.text })));
+  const facts = botFacts({ message, history, info, products });
+  /** Why a reply may not be sent; null when it may. */
+  const problem = (reply: string, order: SellerOrder) =>
+    !amountsAreReal(withoutDetails(reply, order), talk, info, products) ? "it gave an amount or promo that is not in your shop"
+      : !claimsAreOurs(reply, info, products) ? "it made a claim you did not write" : null;
   try {
-    const raw = await runAgent({ supabase, businessId: business.id, plan: business.plan, agent: "chat_responder" }, async () => {
-      usedAi = true;
-      const r = await chatJson(sellerSystem({ shop: business.name, handoff: labels }), sellerPrompt({ facts: botFacts({ message, history, info, products }), talk, order: before }), SELLER_SCHEMA);
-      usage = r.usage;
-      return r;
-    });
-    const out = readSellerOut(raw);
-    if (!out) return without("The AI's answer was not complete.");
-    if (out.handoff) return done("person", askPerson(message), "The AI passed this to your team.");
-    const turn = sellerTurn({ out, before, message, history: all, info, products });
-    if (turn.written === "ai") {
-      if (!turn.text) return without("The AI's answer was empty.", turn.order);
-      if (!amountsAreReal(withoutDetails(turn.text, turn.order), talk, info, products)) return without("The AI gave an amount or promo that is not in your shop, so it was not sent.", turn.order);
-      if (!claimsAreOurs(turn.text, info, products)) return without("The AI made a health or result claim you did not write, so it was not sent.", turn.order);
+    let bad = "";
+    let order = before;
+    // One more try when a reply cannot be sent: cheaper than losing the buyer to a wait.
+    for (let i = 0; i < 2; i++) {
+      const raw = await runAgent({ supabase, businessId: business.id, plan: business.plan, agent: "chat_responder" }, async () => {
+        usedAi = true;
+        const r = await chatJson(sellerSystem({ shop: business.name, handoff: labels }), sellerPrompt({ facts, talk, order: before, fix: bad ? `${bad}.` : undefined }), SELLER_SCHEMA);
+        usage = { ...r.usage, input_tokens: r.usage.input_tokens + (usage?.input_tokens ?? 0), output_tokens: r.usage.output_tokens + (usage?.output_tokens ?? 0) };
+        return r;
+      });
+      const out = readSellerOut(raw);
+      if (!out) { bad = "it was not complete"; continue; }
+      const turn = sellerTurn({ out, before, message, history: all, info, products });
+      order = turn.order;
+      if (out.handoff) {
+        // The part it can answer goes out now; the rest waits for a person.
+        const part = out.reply && !/\bteam\b|sandali|one moment/i.test(out.reply) && !problem(out.reply, order) ? `${out.reply}\n` : "";
+        return done("person", part + askPerson(message), "The AI passed this to your team.", order);
+      }
+      if (turn.written === "verity") return done("ai", turn.text, undefined, order, turn.stage);
+      bad = turn.text ? problem(turn.text, order) ?? "" : "it was empty";
+      if (!bad) return done("ai", turn.text, undefined, order, turn.stage);
     }
-    return done("ai", turn.text, undefined, turn.order, turn.stage);
+    return without(`The AI's reply was not sent: ${bad}.`, order);
   } catch (e) {
     return without(e instanceof AgentBlocked ? e.message : "The AI is busy right now.");
   }
+}
+
+/** Saves the finished chat order through the same checks as "Encode an order". Only when a person presses Save. */
+export async function saveChatOrder(businessId: string, input: SellerOrder, shippingFee: string, shownTotal: number, confirmDuplicate: boolean): Promise<SaveResult> {
+  const { supabase, role, job, business } = await requireMembership(businessId);
+  if (!CAN_WRITE.includes(role) || job === "creative") return { ok: false, error: "Your role cannot save orders." };
+  const fee = String(shippingFee ?? "").trim();
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(fee)) return { ok: false, error: "Enter the shipping fee, or 0 when it is free." };
+  const { data, error } = await supabase.from("products").select("id, name, selling_price_centavos").eq("business_id", business.id).eq("is_active", true).order("name").limit(1000);
+  if (error) return { ok: false, error: "Could not read your products. Please try again." };
+  const made = draftFromChat(readOrder(input), data.map((p) => ({ id: p.id as string, name: p.name as string, price: Number(p.selling_price_centavos) || 0 })), fee);
+  if ("error" in made) return { ok: false, error: made.error };
+  if (made.total !== shownTotal) return { ok: false, error: "A price changed since this chat. Check with the buyer, then start over." };
+  return saveEncodedOrder(business.id, made.draft, confirmDuplicate === true);
 }

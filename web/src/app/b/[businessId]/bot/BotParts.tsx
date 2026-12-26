@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { FormMessage, type FormState } from "@/components/FormMessage";
 import { MAX_FAQS, type BotInfo } from "@/lib/shopBot";
 import { EMPTY_ORDER, type SellerOrder, type SellerStage } from "@/lib/ai/seller";
 import { formatPeso } from "@/lib/money";
-import { askBot, saveBotInfo, type BotAnswer } from "./actions";
+import type { SaveResult } from "../orders/new/actions";
+import { askBot, saveBotInfo, saveChatOrder, type BotAnswer } from "./actions";
 
 const BOXES = [
   ["payment", "How can buyers pay?", "COD nationwide at GCash po"],
@@ -72,12 +74,45 @@ const NEED: Record<string, string> = { product: "product and quantity", name: "f
 type Sale = { order: SellerOrder; missing: string[]; total: number; stage: SellerStage };
 const NO_SALE: Sale = { order: EMPTY_ORDER, missing: Object.keys(NEED), total: 0, stage: "talking" };
 
+/** A finished chat order goes to Orders only when a person presses Save. */
+function SaveOrder({ businessId, sale, shipping }: { businessId: string; sale: Sale; shipping: string }) {
+  const [fee, setFee] = useState("");
+  const [result, setResult] = useState<SaveResult | null>(null);
+  const [saving, start] = useTransition();
+  const save = (anyway: boolean) => start(async () => {
+    try { setResult(await saveChatOrder(businessId, sale.order, fee, sale.total, anyway)); } catch { setResult({ ok: false, error: "No answer. Look in Orders first, then try again." }); }
+  });
+  if (result?.ok) {
+    return (
+      <p className="notice ok small" role="status" style={{ marginTop: 10 }}>
+        Saved as <b>{result.ref}</b>. <Link href={`/b/${businessId}/orders?q=${result.ref}`}>See it in Orders</Link> or <Link href={`/b/${businessId}/orders/board`}>book it in J&amp;T</Link>.
+        {result.risk && result.risk.level !== "low" && <> Confirm it with the buyer first: it is in the <Link href={`/b/${businessId}/ai`}>AI feed</Link>.</>}
+      </p>
+    );
+  }
+  const total = sale.total + Math.round((Number(fee) || 0) * 100);
+  return (
+    <form className="stack" style={{ gap: 6, marginTop: 10 }} onSubmit={(e) => { e.preventDefault(); save(false); }}>
+      <label htmlFor="bot-fee">Shipping fee for this buyer (₱)</label>
+      <input id="bot-fee" type="text" inputMode="decimal" maxLength={8} required value={fee} placeholder="80" onChange={(e) => { setFee(e.target.value); setResult(null); }} />
+      <p className="muted small">{shipping ? `Your shop's answer: ${shipping}. ` : ""}{sale.order.payment === "COD" ? "The rider will collect" : "The buyer still has to pay"} {formatPeso(total)}.</p>
+      {result && !result.ok && <p className="notice error small" role="alert">{result.error}{result.duplicates?.length ? ` (${result.duplicates.map((d) => d.ref).join(", ")})` : ""}</p>}
+      <div className="row">
+        <button type="submit" className="btn pri" disabled={saving}>{saving ? "Saving…" : "Save to Orders"}</button>
+        {result && !result.ok && result.duplicates?.length ? <button type="button" className="btn" disabled={saving} onClick={() => save(true)}>Save as a new order</button> : null}
+      </div>
+      <p className="muted small">This makes a real order in this shop.</p>
+    </form>
+  );
+}
+
 type Line = { from: "buyer" | "shop"; text: string; by?: "rules" | "ai" | "person"; usedAi?: boolean; cost?: number; note?: string };
 const BY = { rules: "From your shop, no AI cost", ai: "AI seller", person: "Passed to your team" };
 
-export function BotTestChat({ businessId }: { businessId: string }) {
+export function BotTestChat({ businessId, shipping }: { businessId: string; shipping: string }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [sale, setSale] = useState<Sale>(NO_SALE);
+  const [chatNo, setChatNo] = useState(1);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [asking, start] = useTransition();
@@ -117,9 +152,9 @@ export function BotTestChat({ businessId }: { businessId: string }) {
     <section className="card stack" aria-label="Test chat">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h2>Test chat</h2>
-        {lines.length > 0 && <button type="button" className="btn small" disabled={asking} onClick={() => { setLines([]); setSale(NO_SALE); setError(null); }}>Start over</button>}
+        {lines.length > 0 && <button type="button" className="btn small" disabled={asking} onClick={() => { setLines([]); setSale(NO_SALE); setChatNo(chatNo + 1); setError(null); }}>Start over</button>}
       </div>
-      <p className="muted small">Write like a buyer. Nothing is saved or sent to anyone.</p>
+      <p className="muted small">Write like a buyer. Nothing is sent to anyone.</p>
       <div className="inbox-msgs" ref={box} role="log" style={{ minHeight: 240 }}>
         {lines.length === 0 && <p className="muted small">Try: &quot;Hi po, magkano?&quot; or &quot;Order po ako ng 2, COD&quot;</p>}
         {lines.map((l, i) => (
@@ -145,6 +180,8 @@ export function BotTestChat({ businessId }: { businessId: string }) {
             {[o.name, o.phone, o.address, o.payment].filter(Boolean).map((v) => <li key={v}>{v}</li>)}
           </ul>
           {sale.missing.length > 0 && <p className="small" style={{ margin: "6px 0 0" }}>Still needed: {sale.missing.map((m) => NEED[m]).join(", ")}</p>}
+          {/* The key is the chat, not the order: once saved, more messages here do not offer a second save. Start over does. */}
+          {sale.stage === "done" && <SaveOrder key={chatNo} businessId={businessId} sale={sale} shipping={shipping} />}
         </div>
       )}
       {replies.length > 0 && (

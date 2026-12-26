@@ -167,3 +167,15 @@ test("second round: claims, payment, address and yes", () => {
   for (const n of ["👎", "", " "]) assert.ok(!isYes(n), n);
   for (const m of ["ilang araw po bago dumating", "hindi pa po ako nagbabayad", "pa update po ng address 14 Rosas St"]) assert.notEqual(answerBuyer({ message: m, history: [], info, products, handoff: [], selling: "order" }).by, "person", m);
 });
+
+test("made-up popularity is held back, asking for a goal is not", () => {
+  for (const bad of ["Para sa glowing skin, marami po kaming customer na nagugustuhan ang aming Slim Tea.", "Best seller po namin ito", "Subok na po ng marami", "Nakakaputi po", "Patok po ito ngayon"]) assert.equal(claimsAreOurs(bad, info, products), false, bad);
+  assert.ok(claimsAreOurs("Best seller po namin ang Slim Tea", { ...info, about: "Best seller ang Slim Tea" }, products));
+  for (const good of ["Gusto nyo po bang pumayat?", "Alin po ang gusto ninyo?", "Marami pa po kaming stock."]) assert.ok(claimsAreOurs(good, info, products), good);
+});
+
+test("a reworded address does not hide a quantity of one; giving up is not a yes", () => {
+  const chat = [buyer("pa order po slim tea cod Ana Reyes 0917 123 4567 12 Rosas Uno Pasig")];
+  assert.equal(groundOrder({ ...EMPTY_ORDER, address: "12 Rosas, Uno, Pasig City", items: [{ product: "Slim Tea", qty: 1 }] }, chat, info, products).items.length, 1);
+  assert.equal(answerBuyer({ message: "ok ayoko na po", history: [], info, products, handoff: [], selling: "order" }).by, "person");
+});

@@ -71,6 +71,12 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   ok((await ask("opo tama po")).includes("Kumpleto na ang order"), "the buyer's yes completes the order");
   order = await p.textContent("#bot-order");
   ok(order.includes("Order complete") && order.includes("09171234567"), "the order is complete: " + order);
+  await p.fill("#bot-fee", "80");
+  await p.click("button:has-text('Save to Orders')");
+  await p.waitForSelector("#bot-order .notice.ok:has-text('Saved as')");
+  const ref = (await p.textContent("#bot-order .notice.ok b")).trim();
+  const saved = sql(`select o.customer_phone || '|' || o.city || '|' || o.payment_method || '|' || o.collect_amount_centavos || '|' || i.quantity from public.orders o join public.order_items i on i.order_id = o.id where o.business_id = '${bid}' and o.external_ref = '${ref}'`);
+  ok(saved === "09171234567|Pasig|cod|127800|2", "the chat order is in Orders with the right COD amount: " + saved);
   if (S) await p.screenshot({ path: S + "bot-seller.png", fullPage: true });
 
   await p.setViewportSize({ width: 375, height: 800 });

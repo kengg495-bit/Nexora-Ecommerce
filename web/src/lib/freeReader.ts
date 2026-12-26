@@ -57,6 +57,27 @@ function findPlace(parts: string[], list: string[]) {
   return null;
 }
 
+/** "12 Rosas St, Brgy Uno, Pasig City" -> the street part, the city and the province. "" for what it does not know. */
+export function splitAddress(full: string) {
+  let parts = full.split(",").map(clean).filter(Boolean);
+  if (!findPlace(parts, CITIES)) {
+    // No comma before the city: "12 Rosas St Pasig City"
+    const last = parts.at(-1) ?? "";
+    const c = CITIES.filter((x) => lower(last).replace(/ city$/, "").endsWith(` ${lower(x).replace(/ city$/, "")}`)).sort((a, b) => b.length - a.length)[0];
+    if (c) {
+      const at = lower(last).lastIndexOf(` ${lower(c).replace(/ city$/, "")}`);
+      parts = [...parts.slice(0, -1), clean(last.slice(0, at)), clean(last.slice(at))].filter(Boolean);
+    }
+  }
+  const named = parts.find((p) => / city$/i.test(p));
+  const c = findPlace(parts, CITIES) ?? (named ? { part: named, name: named } : null);
+  const city = c?.name ?? "";
+  const p = findPlace(parts.filter((x) => x !== c?.part), PROVINCES);
+  const province = p ? (p.name === "NCR" ? "Metro Manila" : p.name) : NCR.some((n) => lower(n) === lower(city)) ? "Metro Manila" : "";
+  const street = parts.filter((x) => x !== c?.part && x !== p?.part).join(", ");
+  return { address: street || clean(full), city, province };
+}
+
 /** Reads one order from chat text (and OCR text of screenshots). Never guesses a value it cannot see. */
 export function freeReadOrder(text: string, products: ProductOption[]): FreeReadResult {
   const draft = emptyDraft();
