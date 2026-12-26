@@ -20,7 +20,7 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   await p.click("button:has-text('Log in')");
   await p.waitForURL(/\/b\/[0-9a-f-]{36}$/);
   const bid = new URL(p.url()).pathname.split("/").pop();
-  sql(`update public.products set selling_price_centavos = 59900 where business_id = '${bid}' and name = 'Glow Serum'`);
+  sql(`update public.products set selling_price_centavos = 59900 where business_id = '${bid}' and name = 'Glow Serum 30ml'`);
   const runs = () => Number(sql(`select count(*) from public.ai_runs where business_id = '${bid}' and agent = 'chat_responder'`));
   const before = runs();
 
@@ -45,7 +45,7 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   ok(r.includes("COD at GCash po.") && r.includes("no AI cost"), "the saved answer is used at once, without AI");
   ok((await ask("legit po ba kayo?")).includes("legit na legit"), "the shop's own question is answered");
   r = await ask("magkano po glow serum?");
-  ok(r.includes("Glow Serum: ₱599") && r.includes("no AI cost"), "the price comes from Products, without AI");
+  ok(r.includes("Glow Serum 30ml: ₱599") && r.includes("no AI cost"), "the price comes from Products, without AI: " + r);
   ok((await ask("nasaan na po order ko")).includes("Passed to your team"), "a buyer's own order goes to a person");
   ok(runs() === before, "none of these used the AI");
   r = await ask("pwede po ba sa buntis ang glow serum?");
