@@ -46,4 +46,6 @@ out=$(run supabase/tests/17_meta_inbox_check.sql 2>&1) || true
 echo "$out" | grep -q "meta inbox checks passed" || { echo "$out"; echo "FAILED: 17_meta_inbox_check"; exit 1; }
 out=$(run supabase/tests/18_shipping_details_check.sql 2>&1) || true
 echo "$out" | grep -q "shipping details checks passed" || { echo "$out"; echo "FAILED: 18_shipping_details_check"; exit 1; }
+out=$(run supabase/tests/19_verity_bot_check.sql 2>&1) || true
+echo "$out" | grep -q "verity bot checks passed" || { echo "$out"; echo "FAILED: 19_verity_bot_check"; exit 1; }
 echo "All database checks passed"

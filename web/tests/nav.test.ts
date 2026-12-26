@@ -11,9 +11,9 @@ test("new accounts start with the Simple menu", () => {
   assert.equal(readNavMode("all"), "all");
 });
 
-test("the owner's Simple menu has the 9 main pages; All tools has every page", () => {
+test("the owner's Simple menu has the 10 main pages; All tools has every page", () => {
   const items = buildNav({ base, role: "owner", job: null, waiting: 2, unread: 3 });
-  assert.deepEqual(keys(sidebarItems(items, "simple")), ["home", "import", "inbox", "orders", "products", "audit", "recovery", "ai", "settings"]);
+  assert.deepEqual(keys(sidebarItems(items, "simple")), ["home", "import", "inbox", "orders", "products", "audit", "recovery", "ai", "bot", "settings"]);
   assert.equal(sidebarItems(items, "all").length, items.length);
   assert.ok(keys(items).includes("activity") && keys(items).includes("board"));
   assert.equal(items.find((i) => i.key === "ai")?.count, 2);

@@ -47,6 +47,7 @@ export function buildNav({ base, role, job, waiting = 0, unread = 0 }: { base: s
     money && { key: "recovery", href: `${base}/recovery`, label: "Money recovery", icon: "recover", section: "Money", simple: true },
     !creative && { key: "costs", href: `${base}/costs`, label: money ? "Ads and expenses" : "Expenses", icon: "costs", section: "Money" },
     { key: "ai", href: `${base}/ai`, label: "AI feed", icon: "ai", section: "AI helpers", simple: true, count: waiting },
+    writes && !creative && { key: "bot", href: `${base}/bot`, label: "Verity Bot", icon: "inbox", section: "AI helpers", simple: manager },
     manager && { key: "ai-settings", href: `${base}/ai/settings`, label: "AI permissions", icon: "settings", section: "AI helpers" },
     { key: "team", href: `${base}/team`, label: "Team", icon: "team", section: "Business" },
     { key: "settings", href: `${base}/settings`, label: "Settings", icon: "settings", section: "Business", simple: true },
