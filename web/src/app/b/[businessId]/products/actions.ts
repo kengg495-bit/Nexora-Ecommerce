@@ -17,6 +17,10 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     return { error: "Type amounts like 1299.50" };
   }
   if (price < 0 || cost < 0) return { error: "Amounts cannot be negative." };
+  // The box is there only when weights can be read; empty means not set.
+  const typed = formData.get("weight");
+  const grams = String(typed ?? "").trim().replace(/\s*g$/i, "");
+  if (grams && !(/^\d+$/.test(grams) && Number(grams) >= 1 && Number(grams) <= 100_000)) return { error: "Type the weight in grams, like 250." };
   const id = String(formData.get("product_id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   if (!id) {
@@ -32,7 +36,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   } else {
     const { error } = await supabase
       .from("products")
-      .update({ selling_price_centavos: price, unit_cost_centavos: cost })
+      .update({ selling_price_centavos: price, unit_cost_centavos: cost, ...(typed === null ? {} : { weight_grams: grams ? Number(grams) : null }) })
       .eq("id", id)
       .eq("business_id", businessId);
     if (error) return { error: "Could not save." };

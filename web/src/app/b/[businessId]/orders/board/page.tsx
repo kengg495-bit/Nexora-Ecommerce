@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CardActions, CourierList, PackingPhoto } from "./BoardForms";
 import { BookJt } from "./BookJt";
+import { ShipDetailsForm } from "../../settings/ShipDetailsForm";
 import { CAN_WRITE, requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
 import { canBookJt, jtBooking } from "@/lib/jtBooking";
 import { formatPeso } from "@/lib/money";
 import { PHOTO_BUCKET } from "@/lib/packingPhoto";
+import { parcelGrams, readShipDetails, SHIP_COLS, type ShipRow } from "@/lib/shipDetails";
 import { ageDays, laneOf, LANES, RTS_LABEL, RTS_STATUSES, type Lane, type RtsStatus } from "@/lib/orderFlow";
 
 export const metadata: Metadata = { title: "Orders board" };
@@ -16,12 +18,12 @@ type Row = {
   customer_name: string | null; customer_phone: string | null; address: string | null; city: string | null; province: string | null;
   payment_method: string; collect_amount_centavos: number; courier: string | null; tracking_number: string | null;
   returned_at: string | null; return_condition: string | null; notes: string | null; packing_photo_path: string | null;
-  order_items: { product_name: string; quantity: number }[];
+  order_items: { product_id: string | null; product_name: string; quantity: number; unit_price_centavos: number }[];
 };
 
 const COLS =
   "id, external_ref, order_date, channel, status, customer_name, customer_phone, address, city, province, payment_method, " +
-  "collect_amount_centavos, courier, tracking_number, returned_at, return_condition, notes, packing_photo_path, order_items(product_name, quantity)";
+  "collect_amount_centavos, courier, tracking_number, returned_at, return_condition, notes, packing_photo_path, order_items(product_id, product_name, quantity, unit_price_centavos)";
 const PAY: Record<string, string> = { cod: "COD", cop: "Pay on pickup", prepaid: "Paid", marketplace: "Marketplace", credit_terms: "Pay later", other: "Other" };
 
 const RECENT_DAYS = 45;
@@ -56,7 +58,7 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
   const { today, weekAgo, since } = dates();
 
   // Open orders oldest first (they need you first); returns not back yet; delivered in the last 7 days.
-  const [open, onTheWay, back, recent] = await Promise.all([
+  const [open, onTheWay, back, recent, shipRow] = await Promise.all([
     supabase.from("orders").select(COLS).eq("business_id", business.id)
       .in("status", ["pending", "confirmed"]).order("order_date").limit(300),
     supabase.from("orders").select(COLS).eq("business_id", business.id)
@@ -65,12 +67,23 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
       .in("status", [...RTS_STATUSES]).is("returned_at", null).is("return_condition", null).gte("order_date", since).order("order_date").limit(200),
     supabase.from("orders").select(COLS).eq("business_id", business.id)
       .eq("status", "delivered").gte("delivered_at", weekAgo).order("delivered_at", { ascending: false }).limit(100),
+    canMove ? supabase.from("businesses").select(SHIP_COLS).eq("id", business.id).maybeSingle<ShipRow>() : null,
   ]);
   const rows = [...(open.data ?? []), ...(onTheWay.data ?? []), ...(back.data ?? []), ...(recent.data ?? [])] as unknown as Row[];
   const byLane = new Map<Lane, Row[]>(LANES.map((l) => [l.key, []]));
   for (const r of rows) {
     const lane = laneOf(r);
     if (lane) byLane.get(lane)!.push(r);
+  }
+  // What the shop answered once. Verity asks the owner here while it is missing and there is a parcel to book.
+  const ship = readShipDetails(shipRow?.data ?? null);
+  const toBook = canMove ? byLane.get("ship")!.filter(canBookJt) : [];
+  const askShip = !ship && Boolean(shipRow?.data) && toBook.length > 0 && (role === "owner" || role === "admin");
+  const weight = new Map<string, number>();
+  const ids = [...new Set(toBook.flatMap((o) => o.order_items.map((i) => i.product_id)).filter((id): id is string => Boolean(id)))];
+  for (let i = 0; ship && i < ids.length; i += 100) {
+    const { data } = await supabase.from("products").select("id, weight_grams").eq("business_id", business.id).in("id", ids.slice(i, i + 100)).not("weight_grams", "is", null);
+    for (const p of data ?? []) weight.set(p.id, p.weight_grams);
   }
   // Packing photos: links that work for one hour, made in one request. None when storage is not set up.
   const paths = rows.map((r) => r.packing_photo_path).filter((p): p is string => Boolean(p));
@@ -95,6 +108,7 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
         </div>
       </div>
       {done && <p className={`notice${done.ok ? " ok" : ""}`} role="status">{done.text}</p>}
+      {askShip && <ShipDetailsForm businessId={business.id} shopName={business.name} ship={null} asking />}
       <CourierList />
       <div className="board">
         {LANES.map((lane) => {
@@ -137,7 +151,12 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
                     {canMove && lane.key === "ship" && (
                       <PackingPhoto businessId={business.id} orderId={o.id} hasPhoto={Boolean(o.packing_photo_path)} />
                     )}
-                    {booking && <BookJt booking={booking} />}
+                    {booking && (
+                      <BookJt booking={booking} ship={ship && {
+                        sender: ship.sender, category: ship.category,
+                        ...parcelGrams(o.order_items.map((i) => ({ ...i, weight: weight.get(i.product_id ?? "") ?? null })), ship.weightGrams),
+                      }} />
+                    )}
                     {canMove && lane.key !== "delivered" && (
                       <CardActions businessId={business.id} orderId={o.id} lane={lane.key} courier={o.courier} tracking={o.tracking_number} />
                     )}

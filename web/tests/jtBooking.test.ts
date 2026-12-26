@@ -84,6 +84,13 @@ test("a booking with something missing does not go out", () => {
   }
 });
 
+test("the value of the goods is the COD amount, else the prices on the order", () => {
+  const priced = { ...order, payment_method: "prepaid", order_items: [{ product_name: "Mug", quantity: 2, unit_price_centavos: 15050 }] };
+  assert.equal(jtBooking(order, "b1")!.worth, "1250.50");
+  assert.equal(jtBooking(priced, "b1")!.worth, "301");
+  assert.equal(jtBooking({ ...priced, order_items: order.order_items }, "b1")!.worth, "");
+});
+
 test("a broken saved sender is ignored", () => {
   assert.deepEqual(readSender(JSON.stringify(sender)), sender);
   for (const bad of [null, "", "{", "null", '{"name":5}']) assert.equal(readSender(bad).name, "");

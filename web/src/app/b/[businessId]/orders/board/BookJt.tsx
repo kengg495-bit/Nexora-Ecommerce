@@ -11,22 +11,37 @@ const SENDER_BOXES: { key: keyof JtSender; label: string; hint: string; autoComp
   { key: "province", label: "Province", hint: "Metro Manila", autoComplete: "address-level1" },
 ];
 
+type Ship = { sender: JtSender; category: string; grams: number; exact: boolean; ask: string };
+
 /**
- * "Book in J&T": everything is typed here, once. The Verity Chrome extension then opens J&T and fills it up to the
- * last step (see extension/). Without the extension, the buyer's details are copied for J&T's own "Paste & Auto-fill" box.
+ * "Book in J&T": one press when the shop's shipping details are saved; "Change" opens the boxes for this one parcel.
+ * The Verity Chrome extension then opens J&T and fills it up to the last step (see extension/). Without the extension,
+ * the buyer's details are copied for J&T's own "Paste & Auto-fill" box.
  */
-export function BookJt({ booking }: { booking: JtBooking }) {
+export function BookJt({ booking, ship }: { booking: JtBooking; ship: Ship | null }) {
   const [open, setOpen] = useState(false);
   const [sender, setSender] = useState(EMPTY_SENDER);
   const [editSender, setEditSender] = useState(false);
-  const [parcel, setParcel] = useState({ weight: "", goodsValue: booking.cod, category: "PARCEL" });
+  const [parcel, setParcel] = useState({ weight: "", goodsValue: booking.worth, category: "PARCEL" });
   const [note, setNote] = useState("");
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLButtonElement>(null); // the one in the boxes
   const storeKey = `jt-sender:${booking.businessId}`;
   const ready = jtReady(booking, sender, parcel);
   const missing = typeof ready === "string" ? ready : "";
 
+  // The answers Verity already has: enough to book with one press.
+  const known = ship && { weight: ship.ask ? "" : String(ship.grams / 1000), goodsValue: booking.worth, category: ship.category };
+  const oneClick = ship && known ? jtReady(booking, ship.sender, known) : null;
+
   function start() {
+    if (ship && known) {
+      setSender(ship.sender);
+      setParcel(known);
+      setEditSender(false);
+      setNote(ship.ask ? `How heavy is this parcel? Add the weight of ${ship.ask} on the Products page and Verity will know next time.`
+        : typeof oneClick === "string" ? oneClick : "");
+      return setOpen(true);
+    }
     let saved = EMPTY_SENDER;
     try {
       saved = readSender(localStorage.getItem(storeKey));
@@ -43,12 +58,18 @@ export function BookJt({ booking }: { booking: JtBooking }) {
       if (missing.includes("Your") || missing.includes("your")) setEditSender(true);
       return setNote(missing);
     }
-    try {
-      localStorage.setItem(storeKey, JSON.stringify(sender));
-    } catch { /* not remembered, still booked */ }
+    if (!ship) {
+      try {
+        localStorage.setItem(storeKey, JSON.stringify(sender));
+      } catch { /* not remembered, still booked */ }
+    }
     setEditSender(false);
+    await hand(button.current);
+  }
+
+  async function hand(pressed: HTMLButtonElement | null) {
     // The extension marks the button when it takes the order; no mark (missing, removed or updated) means copy instead.
-    if (button.current?.dataset.taken) return setNote("J&T is open in a new tab and fills itself. Check it there and submit.");
+    if (pressed?.dataset.taken) return setNote("J&T is open in a new tab and fills itself. Check it there and submit.");
     const cod = booking.cod ? ` Set the COD amount to ₱${booking.cod} yourself.` : "";
     const copied = navigator.clipboard?.writeText(booking.text);
     window.open(JT_PLACE_ORDER, "_blank", "noopener");
@@ -61,6 +82,16 @@ export function BookJt({ booking }: { booking: JtBooking }) {
     }
   }
 
+  if (!open && known && typeof oneClick === "object") return (
+    <div className="stack jt-form">
+      <div className="row" style={{ gap: 6 }}>
+        <button type="button" className="btn small pri" data-jt-booking={JSON.stringify(oneClick)} onClick={(e) => hand(e.currentTarget)}>Book in J&amp;T</button>
+        <button type="button" className="btn small" onClick={start}>Change</button>
+      </div>
+      <div className="small muted">{known.weight} kg{ship?.exact ? "" : " (estimate)"} · worth ₱{known.goodsValue} · {known.category.toLowerCase()}</div>
+      {note && <p className="small" role="status">{note}</p>}
+    </div>
+  );
   if (!open) return <div><button type="button" className="btn small" onClick={start}>Book in J&amp;T</button></div>;
   return (
     <form onSubmit={submit} noValidate className="stack jt-form" aria-label={`Book ${booking.ref || booking.name} in J&T`}>
@@ -85,7 +116,7 @@ export function BookJt({ booking }: { booking: JtBooking }) {
           <button type="button" className="btn small" onClick={() => setEditSender(true)}>Change</button>
         </div>
       )}
-      {editSender && <p className="small muted">Your details are remembered on this device only.</p>}
+      {editSender && <p className="small muted">{ship ? "Changes here are for this parcel only. Change them for good in Settings." : "Your details are remembered on this device only."}</p>}
       <div className="row">
         <button ref={button} className="btn small pri" data-jt-booking={missing ? undefined : JSON.stringify(ready)}>Open J&amp;T, filled in</button>
         <button type="button" className="btn small" onClick={() => setOpen(false)}>Close</button>

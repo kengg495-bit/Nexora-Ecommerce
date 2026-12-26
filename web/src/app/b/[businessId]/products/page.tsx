@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AddProductForm, ProductCostForm } from "./ProductForms";
 import { requireMembership, SEES_MONEY, SETS_COSTS } from "@/lib/auth";
 import { formatBps, formatPeso } from "@/lib/money";
+import { gramsInName } from "@/lib/shipDetails";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -36,7 +37,12 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
     );
   }
 
-  const { data } = await supabase.rpc("products_with_costs", { p_business_id: business.id });
+  const [{ data }, weights] = await Promise.all([
+    supabase.rpc("products_with_costs", { p_business_id: business.id }),
+    // Weights are not money, so they are read directly, in the same order as the list. A product past the row limit shows no weight box.
+    supabase.from("products").select("id, weight_grams").eq("business_id", business.id).order("name"),
+  ]);
+  const weight = new Map((weights.data ?? []).map((p) => [p.id as string, p.weight_grams as number | null]));
   const rows = (data ?? []) as P[];
   const missing = rows.filter((p) => p.is_active && !p.unit_cost_centavos).length;
   return (
@@ -44,7 +50,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
       <h1>Products</h1>
       <p className="muted">
         Cost is what one piece costs you. Staff never see costs. When you add a cost, past orders of that
-        product that had no cost use it too.
+        product that had no cost use it too. Weight is one packed piece in grams, for courier bookings.
       </p>
       {missing > 0 && <p className="notice warn">⚠ {missing} {missing === 1 ? "product needs" : "products need"} a cost. Fill the orange boxes.</p>}
       {canEdit && <AddProductForm businessId={business.id} />}
@@ -53,7 +59,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
           <thead>
             <tr>
               <th>Product</th><th>Sold (30 days)</th><th style={{ textAlign: "right" }}>Margin</th>
-              <th style={{ textAlign: "right" }}>{canEdit ? "Price · Cost (₱)" : "Price · Cost"}</th>
+              <th style={{ textAlign: "right" }}>{canEdit ? "Price · Cost (₱) · Weight (g)" : "Price · Cost"}</th>
             </tr>
           </thead>
           <tbody>
@@ -67,7 +73,8 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
                   <td style={{ textAlign: "right" }} className="small">{margin === null ? "—" : formatBps(margin)}</td>
                   <td style={{ textAlign: "right" }}>
                     {canEdit ? (
-                      <ProductCostForm businessId={business.id} productId={p.id} price={p.selling_price_centavos} cost={p.unit_cost_centavos} />
+                      <ProductCostForm businessId={business.id} productId={p.id} price={p.selling_price_centavos} cost={p.unit_cost_centavos}
+                        weight={weight.get(p.id)} sizeInName={gramsInName(p.name)} />
                     ) : (
                       <>{formatPeso(p.selling_price_centavos)} · {p.unit_cost_centavos ? formatPeso(p.unit_cost_centavos) : <span className="bad">no cost</span>}</>
                     )}

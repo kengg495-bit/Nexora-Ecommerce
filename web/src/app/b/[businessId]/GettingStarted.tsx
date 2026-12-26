@@ -4,6 +4,7 @@ import { HideChecklistButton } from "./GettingStartedHide";
 import type { requireMembership } from "@/lib/auth";
 import { buildChecklist } from "@/lib/checklist";
 import { SAMPLE_SKUS } from "@/lib/sampleShop";
+import { readShipDetails, SHIP_COLS, type ShipRow } from "@/lib/shipDetails";
 
 type Db = Awaited<ReturnType<typeof requireMembership>>["supabase"];
 
@@ -13,7 +14,7 @@ export const checklistCookie = (businessId: string) => `vchk_${businessId}`;
 export async function GettingStarted({ supabase, businessId }: { supabase: Db; businessId: string }) {
   if ((await cookies()).get(checklistCookie(businessId))?.value === "hidden") return null;
 
-  const [encoded, ownOrderFile, payout, sample, products, members, invites] = await Promise.all([
+  const [encoded, ownOrderFile, payout, sample, products, members, invites, ship] = await Promise.all([
     supabase.from("orders").select("id").eq("business_id", businessId).is("import_id", null).limit(1),
     supabase.from("data_imports").select("id").eq("business_id", businessId).eq("kind", "orders").eq("is_sample", false).limit(1),
     supabase.from("data_imports").select("id").eq("business_id", businessId).eq("kind", "settlement").eq("is_sample", false).limit(1),
@@ -23,6 +24,7 @@ export async function GettingStarted({ supabase, businessId }: { supabase: Db; b
     supabase.from("business_members").select("user_id", { count: "exact", head: true }).eq("business_id", businessId),
     supabase.from("business_invites").select("id", { count: "exact", head: true })
       .eq("business_id", businessId).is("accepted_at", null).gt("expires_at", new Date().toISOString()),
+    supabase.from("businesses").select(SHIP_COLS).eq("id", businessId).maybeSingle<ShipRow>(),
   ]);
 
   const hasSample = (sample.data ?? []).length > 0;
@@ -33,6 +35,7 @@ export async function GettingStarted({ supabase, businessId }: { supabase: Db; b
     products: own.length,
     productsMissingCost: own.filter((p) => Number(p.unit_cost_centavos) === 0).length,
     hasPayoutReport: (payout.data ?? []).length > 0,
+    hasShipDetails: ship.error ? null : readShipDetails(ship.data) !== null,
     teamSize: members.count ?? 1,
     openInvites: invites.count ?? 0,
   });
