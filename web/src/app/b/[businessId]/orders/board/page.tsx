@@ -80,8 +80,9 @@ export default async function OrdersBoard({ params, searchParams }: PageProps<"/
   const toBook = canMove ? byLane.get("ship")!.filter(canBookJt) : [];
   const askShip = !ship && Boolean(shipRow?.data) && toBook.length > 0 && (role === "owner" || role === "admin");
   const weight = new Map<string, number>();
-  if (ship && toBook.length) {
-    const { data } = await supabase.from("products").select("id, weight_grams").eq("business_id", business.id).not("weight_grams", "is", null).limit(1000);
+  const ids = [...new Set(toBook.flatMap((o) => o.order_items.map((i) => i.product_id)).filter((id): id is string => Boolean(id)))];
+  for (let i = 0; ship && i < ids.length; i += 100) {
+    const { data } = await supabase.from("products").select("id, weight_grams").eq("business_id", business.id).in("id", ids.slice(i, i + 100)).not("weight_grams", "is", null);
     for (const p of data ?? []) weight.set(p.id, p.weight_grams);
   }
   // Packing photos: links that work for one hour, made in one request. None when storage is not set up.

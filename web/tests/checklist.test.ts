@@ -13,6 +13,10 @@ test("a new business has nothing done and starts with the orders", () => {
   assert.equal(c.allDone, false);
 });
 
+test("shipping is not asked while it cannot be saved", () => {
+  assert.equal(buildChecklist({ ...fresh, hasShipDetails: null }).total, 4);
+});
+
 test("costs are done only when every product has one", () => {
   assert.equal(buildChecklist({ ...fresh, products: 5, productsMissingCost: 2 }).steps[1].done, false);
   assert.match(buildChecklist({ ...fresh, products: 5, productsMissingCost: 2 }).steps[1].detail, /2 of 5 products/);

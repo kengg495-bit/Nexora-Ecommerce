@@ -39,8 +39,8 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
 
   const [{ data }, weights] = await Promise.all([
     supabase.rpc("products_with_costs", { p_business_id: business.id }),
-    // Weights are not money, so they are read directly.
-    supabase.from("products").select("id, weight_grams").eq("business_id", business.id).limit(5000),
+    // Weights are not money, so they are read directly, in the same order as the list. A product past the row limit shows no weight box.
+    supabase.from("products").select("id, weight_grams").eq("business_id", business.id).order("name"),
   ]);
   const weight = new Map((weights.data ?? []).map((p) => [p.id as string, p.weight_grams as number | null]));
   const rows = (data ?? []) as P[];
@@ -74,7 +74,7 @@ export default async function ProductsPage({ params }: PageProps<"/b/[businessId
                   <td style={{ textAlign: "right" }}>
                     {canEdit ? (
                       <ProductCostForm businessId={business.id} productId={p.id} price={p.selling_price_centavos} cost={p.unit_cost_centavos}
-                        weight={weights.error ? undefined : weight.get(p.id) ?? null} sizeInName={gramsInName(p.name)} />
+                        weight={weight.get(p.id)} sizeInName={gramsInName(p.name)} />
                     ) : (
                       <>{formatPeso(p.selling_price_centavos)} · {p.unit_cost_centavos ? formatPeso(p.unit_cost_centavos) : <span className="bad">no cost</span>}</>
                     )}

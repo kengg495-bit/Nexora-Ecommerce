@@ -35,7 +35,7 @@ export async function GettingStarted({ supabase, businessId }: { supabase: Db; b
     products: own.length,
     productsMissingCost: own.filter((p) => Number(p.unit_cost_centavos) === 0).length,
     hasPayoutReport: (payout.data ?? []).length > 0,
-    hasShipDetails: readShipDetails(ship.data) !== null,
+    hasShipDetails: ship.error ? null : readShipDetails(ship.data) !== null,
     teamSize: members.count ?? 1,
     openInvites: invites.count ?? 0,
   });

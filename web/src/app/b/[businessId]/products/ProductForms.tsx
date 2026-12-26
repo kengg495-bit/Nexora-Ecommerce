@@ -8,7 +8,7 @@ import { centavosToInput } from "@/lib/money";
 export function ProductCostForm({ businessId, productId, price, cost, weight, sizeInName }: {
   businessId: string; productId: string; price: number; cost: number;
   /** Grams; null when not set yet, undefined when weights could not be read (then the box is not shown). */
-  weight?: number | null; sizeInName: number | null;
+  weight?: number | null; sizeInName: number | "unclear" | null;
 }) {
   const [state, action] = useActionState(saveProduct, undefined);
   return (
@@ -20,7 +20,7 @@ export function ProductCostForm({ businessId, productId, price, cost, weight, si
         placeholder="cost" style={{ width: 100, padding: "6px 8px", borderColor: cost ? undefined : "var(--cod)" }} />
       {weight !== undefined && (
         <input name="weight" type="text" inputMode="numeric" defaultValue={weight ?? ""} aria-label="Weight per piece in grams"
-          placeholder={sizeInName ? `${sizeInName}+` : "grams"} style={{ width: 80, padding: "6px 8px" }} />
+          placeholder={typeof sizeInName === "number" ? `${sizeInName}+` : "grams"} style={{ width: 80, padding: "6px 8px" }} />
       )}
       <SubmitButton className="btn small" pendingText="…">Save</SubmitButton>
       {state?.error && <span className="bad small">{state.error}</span>}

@@ -6,7 +6,7 @@ export type ChecklistInput = {
   products: number; // the seller's own active products
   productsMissingCost: number; // of those, how many have no cost yet
   hasPayoutReport: boolean; // a courier or platform payout report the seller uploaded
-  hasShipDetails: boolean; // the sender and usual parcel are saved for courier bookings
+  hasShipDetails: boolean | null; // the sender and usual parcel are saved for courier bookings; null when it cannot be asked yet
   teamSize: number; // members, including the owner
   openInvites: number; // invites not accepted yet
 };
@@ -53,7 +53,7 @@ export function buildChecklist(i: ChecklistInput) {
       key: "shipping",
       title: "Answer your shipping details once",
       detail: "Your pickup address and usual parcel weight. After this, booking a courier is one press per order.",
-      done: i.hasShipDetails,
+      done: i.hasShipDetails === true,
       cta: "Answer",
       href: "/settings#shipping",
     },
@@ -66,6 +66,7 @@ export function buildChecklist(i: ChecklistInput) {
       href: "/team",
     },
   ];
+  if (i.hasShipDetails === null) steps.splice(steps.findIndex((s) => s.key === "shipping"), 1);
   const doneCount = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done) ?? null;
   return { steps, doneCount, total: steps.length, allDone: doneCount === steps.length, next };

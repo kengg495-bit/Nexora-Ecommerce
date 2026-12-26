@@ -28,14 +28,23 @@ test("a missing or wrong answer is asked again", () => {
   assert.equal(readShipDetails({ ship_from: { name: 5 }, parcel_weight_grams: 500, parcel_category: "PARCEL" }), null);
 });
 
-test("the size in a product name is a weight; doses and clothes sizes are not", () => {
-  for (const [n, g] of [["Rice 5kg", 5000], ["Body Scrub 250 g", 250], ["Glow Serum 30ml", 30], ["Soap 1.5L", 1500]] as const) assert.equal(gramsInName(n), g);
-  for (const n of ["Vitamin C 1000mg", "Shirt 2 L", "Shirt 2XL", "Mug", "Serum 30ml2x".slice(0, 5)]) assert.equal(gramsInName(n), null);
+test("the size in a product name is a weight; doses, clothes sizes and phones are not", () => {
+  for (const [n, g] of [["Rice 5kg", 5000], ["Body Scrub 250 g", 250], ["Glow Serum 30ml", 30], ["Soap 1.5L", 1500], ["Rice 1,500 g", 1500],
+    ["Rice 1,000g", 1000], ["Rice 5 kilos", 5000], ["Whey 5lbs", 2270], ["Soap 3x250g", 750], ["Coffee 250g x 12", 3000]] as const) assert.equal(gramsInName(n), g, n);
+  for (const n of ["Vitamin C 1000mg", "Shirt 2 L", "Shirt 2XL", "Mug", "5G Phone", "4G Router"]) assert.equal(gramsInName(n), null, n);
+  for (const n of ["Coffee 250g 3-pack", "Soap 100g + 50g", "Tea 20g 10 sachets", "Rice 500kg"]) assert.equal(gramsInName(n), "unclear", n);
 });
 
-test("an order weighs its products, or the usual parcel, whichever is safer", () => {
-  assert.deepEqual(parcelGrams([{ product_name: "A", quantity: 2, weight: 120 }], 500), { grams: 240, exact: true });
-  assert.deepEqual(parcelGrams([{ product_name: "A", quantity: 2, weight: 120 }, { product_name: "Mug", quantity: 1, weight: null }], 500), { grams: 500, exact: false });
-  assert.deepEqual(parcelGrams([{ product_name: "Rice 5kg", quantity: 2, weight: null }], 500), { grams: 10000, exact: false });
-  assert.deepEqual(parcelGrams([], 500), { grams: 500, exact: false });
+test("an order weighs its products, or the usual parcel, whichever is heavier", () => {
+  const one = (product_name: string, quantity: number, weight: number | null = null) => ({ product_name, quantity, weight });
+  assert.deepEqual(parcelGrams([one("A", 2, 120)], 500), { grams: 240, exact: true, ask: "" });
+  assert.deepEqual(parcelGrams([one("Mug", 1)], 500), { grams: 500, exact: false, ask: "" });
+  assert.deepEqual(parcelGrams([one("Rice 5kg", 2)], 500), { grams: 10000, exact: false, ask: "" });
+});
+
+test("Verity asks instead of guessing too light", () => {
+  const one = (product_name: string, quantity: number, weight: number | null = null) => ({ product_name, quantity, weight });
+  assert.equal(parcelGrams([one("Mug", 20)], 500).ask, "Mug");
+  assert.equal(parcelGrams([one("Pan", 1, 3000), one("Pot", 1)], 500).ask, "Pot");
+  assert.equal(parcelGrams([one("Coffee 250g 3-pack", 1)], 500).ask, "Coffee 250g 3-pack");
 });

@@ -41,24 +41,37 @@ export function readShipDetails(row: ShipRow | null): ShipDetails | null {
   return senderProblem(sender) ? null : { sender, weightGrams: row.parcel_weight_grams, category: row.parcel_category ?? "PARCEL" };
 }
 
-/** Grams written in a product name, like "Rice 5kg", "Scrub 250 g" or "Soap 1.5L". null when there are none. */
-export function gramsInName(name: string): number | null {
-  // A liter needs its number right beside it: "Shirt 2 L" is a size.
-  const m = /(?:^|[^\d.])(\d+(?:\.\d+)?)(?:\s*(kg|g|ml)|(l))\b/i.exec(name);
-  if (!m) return null;
-  const grams = Math.round(Number(m[1]) * (/^(kg|l)$/i.test(m[2] ?? m[3]) ? 1000 : 1));
-  return grams > 0 && grams <= MAX_GRAMS ? grams : null;
+// A liter needs its number right beside it: "Shirt 2 L" is a size. "5G" is a phone, so grams start at two digits.
+const SIZE = /(?:^|[^\d.])(\d+(?:\.\d+)?)(?:\s*(kg|kgs|kilos?|lbs?|ml)|(l)|(?<=\d\d)\s*(g|grams?))\b/gi;
+const UNIT: Record<string, number> = { k: 1000, l: 1000, lb: 454, ml: 1, g: 1 };
+
+/** Grams written in a product name, like "Rice 5kg", "Scrub 250 g" or "Soap 3x250g". null when there are none, "unclear" when it cannot be sure. */
+export function gramsInName(name: string): number | "unclear" | null {
+  const text = name.replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
+  const sizes = [...text.matchAll(SIZE)];
+  if (sizes.length === 0) return null;
+  const count = [...text.matchAll(/(\d+)\s*[x×]\s*(?=\d)|[x×]\s*(\d+)(?![\d.]*\s*(?:k?g|ml|l|kilo|lb))/gi)];
+  const pack = /\b(packs?|pcs?|pieces?|sets?|box(es)?|dozen|bundle|sachets?|buy|free)\b|\+/i.test(text);
+  if (sizes.length > 1 || count.length > 1 || pack) return "unclear";
+  const unit = (sizes[0][2] ?? sizes[0][3] ?? sizes[0][4]).toLowerCase();
+  const each = Number(sizes[0][1]) * (UNIT[unit] ?? UNIT[unit.slice(0, 2)] ?? UNIT[unit[0]]);
+  const grams = Math.round(each * Number(count[0]?.[1] ?? count[0]?.[2] ?? 1));
+  return grams > 0 && grams <= MAX_GRAMS ? grams : "unclear";
 }
 
 /**
- * The weight of one order. When every product has a saved weight, that is the answer. If not, the usual parcel,
- * or more when the products (saved, or the size in the name) already weigh more than that.
+ * The weight of one order. When every product has a saved weight, that is the answer. If not, the usual parcel, or
+ * more when the sizes in the names already weigh more than that. `ask` names the product Verity will not guess for:
+ * several pieces, or a size it cannot read. Too light a guess would make the courier charge more later.
  */
 export function parcelGrams(items: { product_name: string; quantity: number; weight: number | null }[], usual: number) {
-  let sum = 0, exact = items.length > 0;
+  const pieces = items.reduce((n, i) => n + Number(i.quantity), 0);
+  let sum = 0, exact = items.length > 0, ask = "";
   for (const i of items) {
+    const named = i.weight ? null : gramsInName(i.product_name);
     if (!i.weight) exact = false;
-    sum += Number(i.quantity) * (i.weight ?? gramsInName(i.product_name) ?? 0);
+    if (!i.weight && (named === "unclear" || (named === null && pieces > 1))) ask ||= i.product_name;
+    sum += Number(i.quantity) * (i.weight ?? (typeof named === "number" ? named : 0));
   }
-  return { grams: exact ? sum : Math.max(sum, usual), exact };
+  return { grams: exact ? sum : Math.max(sum, usual), exact, ask };
 }

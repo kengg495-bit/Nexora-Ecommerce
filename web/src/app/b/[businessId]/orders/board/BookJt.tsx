@@ -11,7 +11,7 @@ const SENDER_BOXES: { key: keyof JtSender; label: string; hint: string; autoComp
   { key: "province", label: "Province", hint: "Metro Manila", autoComplete: "address-level1" },
 ];
 
-type Ship = { sender: JtSender; category: string; grams: number; exact: boolean };
+type Ship = { sender: JtSender; category: string; grams: number; exact: boolean; ask: string };
 
 /**
  * "Book in J&T": one press when the shop's shipping details are saved; "Change" opens the boxes for this one parcel.
@@ -30,7 +30,7 @@ export function BookJt({ booking, ship }: { booking: JtBooking; ship: Ship | nul
   const missing = typeof ready === "string" ? ready : "";
 
   // The answers Verity already has: enough to book with one press.
-  const known = ship && { weight: String(ship.grams / 1000), goodsValue: booking.worth, category: ship.category };
+  const known = ship && { weight: ship.ask ? "" : String(ship.grams / 1000), goodsValue: booking.worth, category: ship.category };
   const oneClick = ship && known ? jtReady(booking, ship.sender, known) : null;
 
   function start() {
@@ -38,7 +38,8 @@ export function BookJt({ booking, ship }: { booking: JtBooking; ship: Ship | nul
       setSender(ship.sender);
       setParcel(known);
       setEditSender(false);
-      setNote(typeof oneClick === "string" ? oneClick : "");
+      setNote(ship.ask ? `How heavy is this parcel? Add the weight of ${ship.ask} on the Products page and Verity will know next time.`
+        : typeof oneClick === "string" ? oneClick : "");
       return setOpen(true);
     }
     let saved = EMPTY_SENDER;
