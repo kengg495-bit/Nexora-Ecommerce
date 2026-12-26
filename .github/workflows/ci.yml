@@ -107,6 +107,9 @@ jobs:
       - name: Run the Inbox flow (Meta webhook and replies against a fake Meta)
         working-directory: web
         run: E2E_SHOTS=e2e-shots node e2e/inbox.cjs
+      - name: Run the Verity Bot flow (shop answers, test chat, fake AI)
+        working-directory: web
+        run: E2E_SHOTS=e2e-shots node e2e/bot.cjs
       - if: always() # screenshots of every run, for design review
         uses: actions/upload-artifact@v4
         with:

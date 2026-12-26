@@ -1,0 +1,65 @@
+// End-to-end check of Verity Bot: the owner saves the shop's answers and tries the test chat.
+// Run after inbox.cjs on the same backend (fake AI in e2e/fake-anthropic.mjs). Fake data only.
+const { execFileSync } = require("child_process");
+const { chromium } = require("playwright");
+
+const U = process.env.E2E_URL ?? "http://localhost:3000";
+const S = process.env.E2E_SHOTS ? process.env.E2E_SHOTS.replace(/\/?$/, "/") : null;
+const DB = process.env.E2E_DB ?? "verity_e2e";
+const errors = [];
+const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓", m); };
+const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-d", DB, "-c", q], { encoding: "utf8" }).trim();
+
+(async () => {
+  const browser = await chromium.launch();
+  const p = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  p.on("pageerror", (e) => errors.push(String(e)));
+  await p.goto(U + "/login");
+  await p.fill("#email", "owner@sunskin.ph"); await p.fill("#password", "demo12345");
+  await p.click("button:has-text('Log in')");
+  await p.waitForURL(/\/b\/[0-9a-f-]{36}$/);
+  const bid = new URL(p.url()).pathname.split("/").pop();
+  sql(`update public.products set selling_price_centavos = 59900 where business_id = '${bid}' and name = 'Glow Serum'`);
+  const runs = () => Number(sql(`select count(*) from public.ai_runs where business_id = '${bid}' and agent = 'chat_responder'`));
+  const before = runs();
+
+  await p.click("a.nl:has-text('Verity Bot')");
+  await p.waitForSelector("#bot-message");
+  let n = 0;
+  const ask = async (text) => {
+    await p.fill("#bot-message", text);
+    await p.press("#bot-message", "Enter");
+    await p.waitForFunction((want) => document.querySelectorAll(".bubble.out").length === want, ++n);
+    return p.textContent(".bubble.out >> nth=-1");
+  };
+
+  ok((await ask("May COD po ba?")).includes("Add how buyers can pay"), "a missing answer goes to the team and tells the owner what to add");
+  await p.fill("#bot-payment", "COD at GCash po.");
+  await p.click("button:has-text('Add a question')");
+  await p.fill("#bot-ask-0", "legit, authentic");
+  await p.fill("#bot-answer-0", "Yes po, legit na legit.");
+  await p.click("button:has-text('Save answers')");
+  await p.waitForSelector(".notice.ok:has-text('Saved')");
+  let r = await ask("May COD po ba?");
+  ok(r.includes("COD at GCash po.") && r.includes("no AI cost"), "the saved answer is used at once, without AI");
+  ok((await ask("legit po ba kayo?")).includes("legit na legit"), "the shop's own question is answered");
+  r = await ask("magkano po glow serum?");
+  ok(r.includes("Glow Serum: ₱599") && r.includes("no AI cost"), "the price comes from Products, without AI");
+  ok((await ask("nasaan na po order ko")).includes("Passed to your team"), "a buyer's own order goes to a person");
+  ok(runs() === before, "none of these used the AI");
+  r = await ask("pwede po ba sa buntis ang glow serum?");
+  ok(r.includes("(fake AI)") && r.includes("Written by the AI"), "a question it does not know goes to the AI");
+  ok((await p.textContent("#bot-score")).includes("5 of 6"), "the score counts the replies without AI");
+  if (S) await p.screenshot({ path: S + "bot.png", fullPage: true });
+
+  await p.setViewportSize({ width: 375, height: 800 });
+  await p.reload();
+  await p.waitForSelector("#bot-message");
+  ok((await p.inputValue("#bot-payment")) === "COD at GCash po.", "the answers are still there after a reload");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "it fits a phone");
+  if (S) await p.screenshot({ path: S + "bot-phone.png", fullPage: true });
+
+  ok(errors.length === 0, "no browser errors" + (errors.length ? ": " + errors.join(" | ") : ""));
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });
