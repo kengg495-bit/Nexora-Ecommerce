@@ -3,16 +3,18 @@
 // team member ("person"), because a wrong price costs a seller more than an AI reply does.
 
 export type BotFaq = { ask: string; answer: string };
-export type BotInfo = { payment: string; shipping: string; delivery: string; location: string; faqs: BotFaq[] };
+/** `about`: what the AI may say about the products. `style`: "ai" talks in every message; "saver" uses the AI only when the rules are not sure. */
+export type BotInfo = { about: string; style: "ai" | "saver"; payment: string; shipping: string; delivery: string; location: string; faqs: BotFaq[] };
 export type BotProduct = { name: string; price_centavos: number | null; in_stock: boolean | null };
 export type BotMessage = { from: "buyer" | "shop"; text: string };
 /** `missing`: what the shop has not told Verity yet, so the owner knows what to add. */
 export type BotReply =
-  | { by: "rules"; text: string }
+  /** `fixed`: send it as it is, even when the AI does the talking (thanks, a greeting, the shop's own health answer). */
+  | { by: "rules"; text: string; fixed?: boolean }
   | { by: "person"; text: string; why: string; missing?: string[] }
   | { by: "ai" };
 
-export const EMPTY_INFO: BotInfo = { payment: "", shipping: "", delivery: "", location: "", faqs: [] };
+export const EMPTY_INFO: BotInfo = { about: "", style: "ai", payment: "", shipping: "", delivery: "", location: "", faqs: [] };
 export const MAX_FAQS = 15;
 const FIELDS = ["payment", "shipping", "delivery", "location"] as const;
 const FIELD_NAME = { payment: "how buyers can pay", shipping: "your shipping fee", delivery: "how long delivery takes", location: "where your shop is" };
@@ -22,6 +24,8 @@ export function readBotInfo(v: unknown): BotInfo {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   const text = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
   const info: BotInfo = { ...EMPTY_INFO, faqs: [] };
+  info.about = text(o.about, 3000);
+  if (o.style === "saver") info.style = "saver";
   for (const f of FIELDS) info[f] = text(o[f], 300);
   for (const f of Array.isArray(o.faqs) ? o.faqs : []) {
     const faq = { ask: text(f?.ask, 200), answer: text(f?.answer, 400) };
@@ -82,7 +86,7 @@ function asksForList(msg: string[], vocab: Set<string>, history: BotMessage[]) {
   return !(every && before.length) && !(msg.some((t) => INTENTS.price.has(t)) && before.some((said) => said.some((t) => INTENTS.order.has(t))));
 }
 
-const normal = (s: string) =>
+export const normal = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/(\d),(?=\d{3})/g, "$1")
     .replace(/[^\p{L}\p{N}.]+/gu, " ").replace(/\.(?!\d)|(?<!\d)\./g, " ").replace(/\s+/g, " ").trim();
 const tokens = (s: string) => normal(s).split(" ").filter(Boolean);
@@ -109,6 +113,9 @@ const TOPICS: Record<string, [string, RegExp]> = {
   bulk: ["bulk order", /\b(bulk|wholesale\w*|resale|resell\w*|maramihan|pakyaw|distributor)\b/],
 };
 
+/** Health questions go to a person, unless the shop wrote its own answer to them. */
+const HEALTH = /\b(buntis|pregnant|pregnancy|nagpapadede|nagpapasuso|breast ?feed\w*|lactating|diabet\w*|high ?blood|hypertension|altapresyon|maintenance|kidney|thyroid|side effects?|overdose|menor de edad|(may|have) (sakit|ulcer|asthma|hika))\b/;
+
 const ENGLISH = words("how much is are the do does you your what when where price available have can deliver ship shipping order buy pay");
 const TAGALOG = words("po ba ang yung ung magkano presyo meron paano umorder oorder paorder pabili sa kayo ko ako pa lang naman nyo niyo salamat saan kailan may magandang bayad hm sis ate kuya");
 
@@ -129,7 +136,7 @@ function namedIn(msg: string[], vocab: Set<string>) {
 const fold = (text: string) => FOLD.reduce((s, [from, to]) => s.replace(from, to), normal(text));
 
 /** Reply in the buyer's language; Taglish when it cannot tell. */
-const isTagalog = (message: string) => {
+export const isTagalog = (message: string) => {
   const said = tokens(message);
   return said.some((t) => TAGALOG.has(t)) || !said.some((t) => ENGLISH.has(t));
 };
@@ -156,6 +163,10 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
 
   // The shop's own questions and answers come first.
   const faqs = info.faqs.filter((f) => phrases(f.ask).some((p) => ` ${plain} `.includes(` ${p} `)));
+  if (HEALTH.test(topicText)) {
+    const own = faqs.find((f) => HEALTH.test(normal(f.ask)));
+    return own ? { by: "rules", text: own.answer, fixed: true } : person("a health question");
+  }
   if (faqs.length > 2) return { by: "ai" };
   const faqWords = new Set(faqs.flatMap((f) => phrases(f.ask).filter((p) => ` ${plain} `.includes(` ${p} `)).flatMap((p) => [...p.split(" "), ...fold(p).split(" ")])));
   msg = msg.filter((t) => !faqWords.has(t));
@@ -200,7 +211,7 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   const thanksFor = /^((ok|okay|sige|hi|hello|po) )*(salamat|thanks|thank you|ty)( po)*( sa| for) /.test(plain);
   if (has("thanks") && (thanksFor || (!service && !product && !faqs.length && !has("price") && !has("stock") && !has("order")))) {
     if (service || has("price") || has("stock") || faqs.length || (has("order") && product)) return { by: "ai" };
-    return { by: "rules", text: say("Salamat din po!", "Thank you too!") };
+    return { by: "rules", text: say("Salamat din po!", "Thank you too!"), fixed: true };
   }
 
   // Words that need the rest of the question before they mean anything.
@@ -280,7 +291,7 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   if (missing.length) return person("Verity does not have this answer yet", missing);
 
   if (!lines.length) {
-    if (has("greeting")) return { by: "rules", text: say("Hello po! Ano po ang maitutulong namin?", "Hello! How can we help you?") };
+    if (has("greeting")) return { by: "rules", text: say("Hello po! Ano po ang maitutulong namin?", "Hello! How can we help you?"), fixed: true };
     return { by: "ai" }; // "ok po" means something only in context
   }
   if (has("greeting")) lines.unshift(say("Hello po!", "Hello!"));
@@ -302,7 +313,7 @@ export function botFacts(o: { message: string; history: BotMessage[]; info: BotI
   const shown = o.products.map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.p);
   const lines = shown.map((p) => `- ${p.name}: ${p.price_centavos ? peso(p.price_centavos) : "price not set"}${p.in_stock === false ? ", out of stock" : ""}`);
   const own = [
-    o.info.payment && `Payment: ${o.info.payment}`, o.info.shipping && `Shipping fee: ${o.info.shipping}`,
+    o.info.about && `About the products: ${o.info.about}`, o.info.payment && `Payment: ${o.info.payment}`, o.info.shipping && `Shipping fee: ${o.info.shipping}`,
     o.info.delivery && `Delivery time: ${o.info.delivery}`, o.info.location && `Shop location: ${o.info.location}`,
     ...o.info.faqs.map((f) => `About ${f.ask}: ${f.answer}`),
   ].filter(Boolean);
@@ -323,7 +334,7 @@ const PROMISE = /%|\bfree\b|\blibre\b|\boff\b|\bdiscount\w*|\bsale\b|\bpromo\w*|
  * When in doubt it says false.
  */
 export function amountsAreReal(reply: string, chat: string, info: BotInfo, products: BotProduct[]) {
-  const own = [info.payment, info.shipping, info.delivery, info.location, ...info.faqs.map((f) => f.answer)].join(" \n ");
+  const own = [info.about, info.payment, info.shipping, info.delivery, info.location, ...info.faqs.map((f) => f.answer)].join(" \n ");
   const ownLower = own.toLowerCase();
   if ((reply.replace(/feel free/gi, "").match(PROMISE) ?? []).some((w) => !ownLower.includes(w.toLowerCase()))) return false;
   if (/\b(hundred|thousand|\w*daang?|\w*libo|\w*libong)\b/i.test(reply)) return false;

@@ -12,6 +12,7 @@ const products: BotProduct[] = [
   { name: "Night Cream", price_centavos: 89950, in_stock: true },
 ];
 const info: BotInfo = {
+  about: "", style: "saver",
   payment: "COD at GCash po.", shipping: "₱80 po Metro Manila.", delivery: "2 to 3 days po.", location: "",
   faqs: [{ ask: "legit, authentic, fda approved", answer: "Yes po, FDA notified." }],
 };
@@ -67,7 +68,7 @@ test("greetings and thanks", () => {
 
 test("anything it does not fully understand goes to the AI, never a half answer", () => {
   for (const m of [
-    "magkano po pag 3 serum", "ano po ang glow serum", "pwede po ba sa buntis yung serum", "may cod po ba sa cebu", "wala po bang cod",
+    "magkano po pag 3 serum", "ano po ang glow serum", "maganda po ba yung serum", "may cod po ba sa cebu", "wala po bang cod",
     "magkano serum at lip tint", "saan po magbabayad", "ok po", "order ko po 2 serum Juan Test 09180000000", "oo", "👍", "你好", "magkano po shipping sa davao",
     "ayaw ko ng cod", "magkano bayad", "can i have the serum for 500", "magkano dati ang serum", "may discount po ba",
   ]) assert.equal(ask(m).by, "ai", m);
@@ -92,7 +93,7 @@ test("a missing answer is passed on and the owner is told what to add", () => {
 });
 
 test("saved answers are cleaned", () => {
-  assert.deepEqual(readBotInfo(null), { payment: "", shipping: "", delivery: "", location: "", faqs: [] });
+  assert.deepEqual(readBotInfo(null), { about: "", style: "ai", payment: "", shipping: "", delivery: "", location: "", faqs: [] });
   const r = readBotInfo({ payment: " COD ", shipping: 5, faqs: [{ ask: " , ", answer: "x" }, { ask: "a", answer: "" }, null, { ask: "legit", answer: "Yes" }] });
   assert.equal(r.payment, "COD");
   assert.equal(r.shipping, "");

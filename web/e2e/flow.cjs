@@ -62,7 +62,7 @@ async function signup(p, name, email, url = U + "/signup") {
   // Simple menu, All tools and the Verity AI panel
   await k.context().addCookies([{ name: "vnav", value: "simple", url: U }]); await k.reload();
   const simpleNav = await k.textContent("nav.side");
-  ok(simpleNav.includes("Orders") && simpleNav.includes("Profit Leak Audit") && !simpleNav.includes("Activity log") && !simpleNav.includes("Orders board"), "the Simple menu shows the main pages only");
+  ok(simpleNav.includes("Orders") && simpleNav.includes("Ads and expenses") && !simpleNav.includes("Activity log") && !simpleNav.includes("Orders board"), "the Simple menu shows the main pages only");
   await k.click("button.alltools-btn"); await k.waitForSelector("[role=dialog][aria-label='All tools']");
   ok(await k.isVisible("[role=dialog] >> text=Activity log"), "All tools lists every page");
   await shot(k, "04b-all-tools.png");
