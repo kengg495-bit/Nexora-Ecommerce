@@ -187,7 +187,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
             {[o.name, o.phone, o.address, o.payment].filter(Boolean).map((v) => <li key={v}>{v}</li>)}
           </ul>
           {sale.missing.length > 0 && <p className="small" style={{ margin: "6px 0 0" }}>Still needed: {sale.missing.map((m) => NEED[m]).join(", ")}</p>}
-          {sale.stage === "done" && !saved && lines.at(-1)?.by === "person" && <p className="small" style={{ margin: "6px 0 0" }}><b>The last message went to your team. Read it before you save.</b></p>}
+          {sale.stage === "done" && !saved && lines.some((l) => l.by === "person") && <p className="small" style={{ margin: "6px 0 0" }}><b>Part of this chat went to your team. Read it before you save.</b></p>}
           {sale.stage === "done" && !saved && <SaveOrder key={JSON.stringify(o)} businessId={businessId} sale={sale} shipping={shipping} onSaved={setSaved} saving={saving} start={startSave} />}
           {/* One order per chat: later changes are made in Orders. */}
           {saved && (

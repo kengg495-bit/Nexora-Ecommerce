@@ -103,12 +103,13 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
       const turn = sellerTurn({ out, before, message, history: all, info, products });
       order = turn.order;
       // An order that is now complete gets its summary, even when the AI also wanted a person.
-      const ordered = turn.written === "verity" && turn.stage === "confirm" && !message.includes("?") && JSON.stringify(order) !== JSON.stringify(before);
+      const ordered = turn.written === "verity" && turn.stage === "confirm" && !/\?|\bba\b/i.test(message) && JSON.stringify(order) !== JSON.stringify(before);
       if (out.handoff && !ordered) {
         // The part it can answer goes out now; the rest waits for a person.
         const part = out.reply && !speaksForVerity(out.reply) && !/\bteam\b|sandali|one moment/i.test(out.reply) && !problem(out.reply, order) ? `${out.reply}\n` : known();
         return done("person", part + askPerson(message), "The AI passed this to your team.", order);
       }
+      if (out.handoff) return done("person", turn.text, "The AI also asked for a person: read this message.", order, turn.stage);
       if (turn.written === "verity") return done("ai", turn.text, undefined, order, turn.stage);
       bad = turn.text ? problem(turn.text, order) ?? "" : "it was empty";
       if (!bad) return done("ai", turn.text, undefined, order);
