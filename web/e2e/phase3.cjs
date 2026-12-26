@@ -55,6 +55,17 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   await toShip.locator("input[type=file]").setInputFiles({ name: "pack.png", mimeType: "image/png", buffer: png });
   await toShip.locator("text=Could not save the photo. Try again.").waitFor();
   ok(true, "packing photo is shrunk and sent; a failed save shows a friendly message");
+  // Verity asks for the shipping details once; then the booking button carries every answer, with nothing typed.
+  await k.fill("#ship_phone", "123"); await k.fill("#ship_street", "1 Test Rd, Brgy. Poblacion"); await k.fill("#ship_city", "Makati City");
+  await k.fill("#ship_province", "Metro Manila"); await k.fill("#ship_weight", "0.5");
+  await k.click("button:has-text('Save shipping details')");
+  await k.locator("#shipping [role=alert]").waitFor();
+  ok((await k.inputValue("#ship_city")) === "Makati City", "a wrong phone number keeps what was typed");
+  await k.fill("#ship_phone", "09180000000");
+  await k.click("button:has-text('Save shipping details')");
+  await k.locator("#shipping").waitFor({ state: "detached" });
+  const jt = JSON.parse(await toShip.locator("[data-jt-booking]").getAttribute("data-jt-booking"));
+  ok(jt.sender.phone === "9180000000" && Number(jt.weight) >= 0.5 && Number(jt.goodsValue) > 0 && jt.category === "PARCEL", "Book in J&T has every answer with one press");
   await toShip.locator("[aria-label='Courier']").fill("J&T Express");
   await toShip.locator("[aria-label='Tracking number']").fill("JT E2E 0001");
   await toShip.locator("button:has-text('Shipped')").click();

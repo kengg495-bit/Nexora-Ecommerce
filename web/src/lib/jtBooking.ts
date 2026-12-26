@@ -14,13 +14,15 @@ export type JtBooking = {
   itemName: string; items: string; quantity: number;
   /** Pesos the rider collects, like "1250.50". "" unless the order is COD (the column also holds marketplace payouts and credit). */
   cod: string;
+  /** What the goods are worth in pesos: the COD amount, else the prices on the order. "" when unknown. */
+  worth: string;
   /** One line for J&T's own "Paste & Auto-fill" box (500 characters at most). */
   text: string;
 };
 
 export const JT_CATEGORIES = ["PARCEL", "ELECTRONIC", "DOCUMENT"] as const;
 
-/** What the person types in Verity before J&T opens. The sender is remembered on this device, per business. */
+/** The sender comes from the shop's saved shipping details (see shipDetails.ts), or is typed on the card when there are none. */
 export type JtSender = { name: string; phone: string; street: string; city: string; province: string };
 export type JtParcel = { weight: string; goodsValue: string; category: string };
 export const EMPTY_SENDER: JtSender = { name: "", phone: "", street: "", city: "", province: "" };
@@ -30,10 +32,11 @@ export type JtReady = JtBooking & JtParcel & { sender: { name: string; phone: st
 type Order = {
   id: string; payment_method: string; province: string | null; external_ref: string | null; customer_name: string | null; customer_phone: string | null;
   address: string | null; city: string | null; collect_amount_centavos: number;
-  order_items: { product_name: string; quantity: number }[];
+  order_items: { product_name: string; quantity: number; unit_price_centavos?: number }[];
 };
 
-const oneLine = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
+const pesos = (centavos: number) => (centavos > 0 ? (centavos / 100).toFixed(2).replace(/\.00$/, "") : "");
+export const oneLine = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
 
 export function mobile10(phone: string | null): string {
   const m = /^(?:0|63)?(9\d{9})$/.exec((phone ?? "").replace(/\D/g, ""));
@@ -60,7 +63,8 @@ export function jtBooking(o: Order, businessId: string): JtBooking | null {
     itemName: o.order_items.map((i) => i.product_name).join(", ").slice(0, 100),
     items: o.order_items.map((i) => `${i.quantity} × ${i.product_name}`).join(", "),
     quantity: o.order_items.reduce((n, i) => n + Number(i.quantity), 0) || 1,
-    cod: centavos > 0 ? (centavos / 100).toFixed(2).replace(/\.00$/, "") : "",
+    cod: pesos(centavos),
+    worth: pesos(centavos || o.order_items.reduce((n, i) => n + i.quantity * (Number(i.unit_price_centavos) || 0), 0)),
     text: [name, phone && `0${phone}`, address, place].filter(Boolean).join(", ").slice(0, 500),
   };
 }
@@ -70,13 +74,19 @@ export function canBookJt(o: { payment_method: string; courier: string | null; t
   return o.payment_method !== "marketplace" && !o.tracking_number && (!o.courier || /j\s*&\s*t|\bjnt\b/i.test(o.courier));
 }
 
+/** What is wrong with the sender, or "" when it is complete. */
+export function senderProblem(s: JtSender): string {
+  if (!oneLine(s.name).replace(/,/g, "") || ![s.street, s.city, s.province].every(oneLine)) return "Fill in all your sender details.";
+  return mobile10(s.phone) ? "" : "Your mobile number should look like 09171234567.";
+}
+
 /** The full booking for the extension, or what is still missing. */
 export function jtReady(b: JtBooking, sender: JtSender, parcel: JtParcel): JtReady | string {
   const name = oneLine(sender.name).replace(/,/g, "");
   const [street, city, province] = [sender.street, sender.city, sender.province].map(oneLine);
   const phone = mobile10(sender.phone);
-  if (!name || !street || !city || !province) return "Fill in all your sender details.";
-  if (!phone) return "Your mobile number should look like 09171234567.";
+  const problem = senderProblem(sender);
+  if (problem) return problem;
   const weight = Number(parcel.weight);
   if (!(weight > 0 && weight <= 100)) return "Type the weight in kilos, like 0.5.";
   const goodsValue = Number(parcel.goodsValue);

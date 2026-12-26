@@ -7,6 +7,7 @@ import { requireMembership } from "@/lib/auth";
 import { pickBand, pickCategory, pickChannels } from "@/lib/options";
 import { PHOTO_BUCKET } from "@/lib/packingPhoto";
 import { parseFeePercent, parseOrderFee } from "@/lib/platformFees";
+import { parseShipDetails } from "@/lib/shipDetails";
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
@@ -89,6 +90,22 @@ export async function savePlatformFees(_prev: FormState, formData: FormData): Pr
   if (error) return { error: "Could not save." };
   revalidatePath(`/b/${businessId}`, "layout");
   return { message: "Saved. Shopee and TikTok Shop orders without a fee now use these rates." };
+}
+
+/** What Verity asks once, so every courier booking already has its answers. */
+export async function saveShipDetails(_prev: FormState, formData: FormData): Promise<FormState> {
+  const businessId = String(formData.get("business_id"));
+  const { supabase, role } = await requireMembership(businessId);
+  if (role !== "owner" && role !== "admin") return { error: "Only the owner or an admin can change these." };
+  const values = Object.fromEntries([...formData].filter(([k, v]) => k.startsWith("ship_") && typeof v === "string")) as Record<string, string>;
+  const ship = parseShipDetails((k) => values[k] ?? "");
+  if (typeof ship === "string") return { error: ship, values };
+  const { error } = await supabase.from("businesses")
+    .update({ ship_from: ship.sender, parcel_weight_grams: ship.weightGrams, parcel_category: ship.category })
+    .eq("id", businessId);
+  if (error) return { error: "Could not save. Please try again.", values };
+  revalidatePath(`/b/${businessId}`, "layout");
+  return { message: "Saved. Every booking now uses these.", values };
 }
 
 export async function saveDailyBrief(_prev: FormState, formData: FormData): Promise<FormState> {

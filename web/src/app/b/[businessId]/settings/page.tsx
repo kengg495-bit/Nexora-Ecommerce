@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { DailyBriefForm, DeleteBusinessForm, EstimateRulesForm, PlatformFeesForm, SettingsForm } from "./SettingsForms";
+import { ShipDetailsForm } from "./ShipDetailsForm";
 import { requireMembership, SEES_MONEY } from "@/lib/auth";
 import { bandLabel, channelLabel } from "@/lib/options";
 import type { PlatformFees } from "@/lib/platformFees";
+import { readShipDetails, SHIP_COLS, type ShipRow } from "@/lib/shipDetails";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -21,6 +23,9 @@ export default async function SettingsPage({ params }: PageProps<"/b/[businessId
     ? await supabase.from("business_members").select("daily_brief")
         .eq("business_id", business.id).eq("user_id", user.id).maybeSingle<{ daily_brief: boolean }>()
     : { data: null };
+  const { data: ship } = canEdit
+    ? await supabase.from("businesses").select(SHIP_COLS).eq("id", business.id).maybeSingle<ShipRow>()
+    : { data: null };
 
   return (
     <div className="stack">
@@ -36,6 +41,7 @@ export default async function SettingsPage({ params }: PageProps<"/b/[businessId
           <p className="muted small">Only the owner or an admin can change these.</p>
         </div>
       )}
+      {ship && <ShipDetailsForm businessId={business.id} shopName={business.name} ship={readShipDetails(ship)} />}
       {canEdit ? (
         <EstimateRulesForm businessId={business.id} fee={business.collection_fee_bps}
           delivery={business.est_delivery_rate_bps} rts={business.rts_fee_bps} />

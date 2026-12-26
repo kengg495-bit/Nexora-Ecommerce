@@ -61,7 +61,7 @@ async function importNow(p) {
   ok((await k.textContent("main")).includes("Start with last month"), "empty shop asks for the first upload");
 
   // Sample shop: one click fills a made-up shop and opens the audit; one click removes it all again
-  ok((await k.textContent("main")).includes("Getting started · 0 of 4 done"), "new shop shows the getting started checklist");
+  ok((await k.textContent("main")).includes("Getting started · 0 of 5 done"), "new shop shows the getting started checklist");
   ok((await k.textContent("main")).includes("Try a sample shop first"), "empty shop offers the sample shop");
   await k.click("button:has-text('Try with a sample shop')");
   await k.waitForURL("**/audit", { timeout: 60000 });
@@ -73,7 +73,7 @@ async function importNow(p) {
   await k.click("button:has-text('Remove sample data')");
   await k.waitForSelector("text=Start with last month", { timeout: 30000 });
   ok(!(await k.isVisible("text=Sample shop.")), "sample data removed, the shop is empty again");
-  ok((await k.textContent("main")).includes("Getting started · 0 of 4 done"), "sample data never ticks a checklist step");
+  ok((await k.textContent("main")).includes("Getting started · 0 of 5 done"), "sample data never ticks a checklist step");
 
   // Export guide next to the file picker, and the wrong-file hint
   await k.goto(U + base + "/import");
@@ -129,7 +129,7 @@ async function importNow(p) {
   // Getting started: orders, costs and the payout report are ticked from the uploads; the team is next
   await k.goto(U + base);
   const checklist = await k.textContent("section.checklist");
-  ok(checklist.includes("3 of 4 done") && checklist.includes("Invite your team"), "checklist ticks orders, costs and payout report");
+  ok(checklist.includes("3 of 5 done") && checklist.includes("Answer your shipping details once") && checklist.includes("Invite your team"), "checklist ticks orders, costs and payout report");
   await k.click("section.checklist button:has-text('Hide')");
   await k.waitForSelector("section.checklist", { state: "detached" });
   await k.reload();
