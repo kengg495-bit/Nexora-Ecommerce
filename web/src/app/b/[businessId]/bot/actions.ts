@@ -50,7 +50,7 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
     name: p.name as string, price_centavos: Number(p.selling_price_centavos) || null, in_stock: p.stock_tracked ? Number(p.stock_on_hand) > 0 : null,
   }));
 
-  const before = groundOrder(readOrder(orderSoFar), [...all, { from: "buyer", text: message }], info, products);
+  const before = groundOrder(readOrder(orderSoFar), [...all, { from: "buyer", text: message }], info, products, readOrder(orderSoFar).items);
   let usage: Usage | null = null;
   let usedAi = false;
   const done = (by: "rules" | "ai" | "person", text: string, note?: string, order = before, stage = stageOf(order, all)): BotAnswer => ({
@@ -68,7 +68,8 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
   const without = (why: string, order = before) =>
     rules.by === "rules" ? done("rules", rules.text, why, order)
       : done("person", askPerson(message), rules.by === "person" && rules.missing ? `Add ${rules.missing.join(" and ")}, and the bot can answer this by itself.` : why, order);
-  if (rules.by === "person") return without("");
+  // "COD po" while ordering is their choice, not a question the shop has not answered.
+  if (rules.by === "person" && !(started && !/\?|\bba\b/i.test(message))) return without("");
   if (!aiEnabled()) return without("The AI is not switched on for this site.");
 
   const labels = HANDOFF_TOPICS.filter((h) => handoff.includes(h.key)).map((h) => h.label.toLowerCase());

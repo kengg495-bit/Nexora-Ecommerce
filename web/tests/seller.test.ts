@@ -130,3 +130,40 @@ test("repeating the buyer's own details is fine, a made-up gift is not", () => {
   assert.ok(!fine("₱123 po ang isa"));
   for (const bad of ["May libreng shaker po", "May freebie po kayo", "Buy one take one po", "May bawas po kapag 3"]) assert.ok(!fine(bad), bad);
 });
+
+test("quantities as buyers type them", () => {
+  const got = (chat: BotMessage[], items = [{ product: "Slim Tea", qty: 2 }], address = "") => groundOrder({ ...EMPTY_ORDER, address, items }, chat, info, products).items;
+  for (const m of ["2 cod", "2, COD po", "2 pong slim tea", "2 ung slim tea", "2 bote po", "2 sachet", "2 nga po", "2 please", "x2", "2pcs", "dalawa po"]) {
+    assert.equal(got([buyer("pa order po slim tea"), shop("Ilan po?"), buyer(m)]).length, 1, m);
+  }
+  const home = [buyer("pa order po slim tea cod"), buyer("Ana Reyes 0917 123 4567 Pasig City Blk 5 Lot 12")];
+  assert.equal(got(home, [{ product: "Slim Tea", qty: 1 }], "Pasig City Blk 5 Lot 12").length, 1);
+  assert.equal(got(home, [{ product: "Slim Tea", qty: 5 }], "Pasig City Blk 5 Lot 12").length, 0);
+  assert.equal(got([buyer("magkano slim tea?"), shop("₱599 po. May Fit Coffee din po."), buyer("yung kape na lang po 2")], [{ product: "Fit Coffee", qty: 2 }]).length, 1);
+  assert.equal(got([shop("Slim Tea at Fit Coffee po."), buyer("both po tig 1")], [{ product: "Slim Tea", qty: 1 }, { product: "Fit Coffee", qty: 1 }]).length, 2);
+});
+
+test("the AI cannot speak for Verity's summary", () => {
+  const before = groundOrder(full, [buyer(typed)], info, products);
+  const history = [buyer(typed), shop(orderSummary(before, info, products, true))];
+  const three = [{ product: "Slim Tea", qty: 3 }];
+  const more = sellerTurn({ out: out({ ...full, items: three }, { reply: "Ginawa ko na pong 3. Tama po ba lahat?" }), before, message: "paki dagdagan ng isa pa", history, info, products });
+  assert.match(more.text, /3 x Slim Tea/);
+  const nine = sellerTurn({ out: out({ ...full, items: [{ product: "Slim Tea", qty: 9 }] }, { reply: "9 na po." }), before, message: "sige", history, info, products });
+  assert.match(nine.text, /2 x Slim Tea/, "the buyer sees what is really on the order");
+  const early = sellerTurn({ out: out({ ...EMPTY_ORDER, items: full.items }, { reply: "Salamat po! Kumpleto na ang order ninyo." }), before: EMPTY_ORDER, message: "2 slim tea po", history: [], info, products });
+  assert.equal(early.written, "verity");
+  assert.match(early.text, /paki-send po: buong pangalan/);
+  assert.equal(yesTurn({ order: before, message: "opo", history: [...history, shop("Ginawa ko na pong 3. Tama po ba lahat?")], info, products })?.stage, "confirm");
+});
+
+test("second round: claims, payment, address and yes", () => {
+  for (const bad of ["Walang masamang epekto po", "Mawawala po ang sakit nyo", "Liliit po ang tiyan nyo", "Sexy na po kayo in 1 week", "Nakaka-slim po", "Pwede po yan kahit kanino", "Pumayat po sila"]) assert.equal(claimsAreOurs(bad, info, products), false, bad);
+  assert.ok(claimsAreOurs("Opo FDA registered po ito", { ...info, about: "FDA registered" }, products));
+  assert.ok(claimsAreOurs("Hindi po ito gamot.", info, products));
+  assert.equal(groundOrder(full, [buyer(typed)], { ...info, payment: "COD nationwide po walang downpayment" }, products).payment, "COD");
+  assert.ok(groundOrder({ ...full, address: "Blk 5 Lot 2 Rosas, Quezon City" }, [buyer("blk5 lot2 rosas QC")], info, products).address);
+  for (const y of ["oo nga po", "opo proceed na po", "👍🏻", "❤️"]) assert.ok(isYes(y), y);
+  for (const n of ["👎", "", " "]) assert.ok(!isYes(n), n);
+  for (const m of ["ilang araw po bago dumating", "hindi pa po ako nagbabayad", "pa update po ng address 14 Rosas St"]) assert.notEqual(answerBuyer({ message: m, history: [], info, products, handoff: [], selling: "order" }).by, "person", m);
+});

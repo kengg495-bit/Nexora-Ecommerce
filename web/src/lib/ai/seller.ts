@@ -72,54 +72,72 @@ const NUMBER_WORDS: Record<number, string> = {
 const PAY: [string, RegExp][] = [["COD", /\b(cod|cash on delivery)\b/], ["GCash", /\bgcash\b/], ["Maya", /\b(paymaya|maya)\b/], ["Bank transfer", /\b(bank|bdo|bpi|instapay)\b/]];
 const PHONE = /(?:\+?63|0)?[\s-]?9(?:[\s-]?\d){9}(?!\d)/g;
 /** The same place said another way ("Rosas Street" for "Rosas St") is still what the buyer typed. */
-const PLACE = new Set("st street brgy barangay city".split(" "));
-const parts = (s: string) => normal(s).split(" ").filter((t) => t.length > 1 || /\d/.test(t));
+const PLACE = new Set("st street brgy barangay city blk block lot".split(" "));
+/** "blk5" and "Blk 5" are the same words. */
+const split = (s: string) => normal(s).replace(/([a-zñ])(?=\d)|(\d)(?=[a-zñ])/g, "$1$2 ");
+const parts = (s: string) => split(s).split(" ").filter((t) => t.length > 1 || /\d/.test(t));
 
-/** True when the buyer asked for this many: "2 slim tea", "x2", "gawin 3", "dalawa". Phone and house numbers do not count. */
-function askedFor(qty: number, buyerSaid: string, productWords: string[]) {
-  const lines = buyerSaid.replace(PHONE, " ").split("\n").map(normal);
-  const after = ["pcs?", "pieces?", "piraso", "box(es)?", "kahon", "bots?", "bottles?", "packs?", "sets?", "x", "po", "na", "lang", "ng", "order", "orders", ...productWords].join("|");
-  const re = new RegExp(`(^|\\s)${qty}(\\s*(${after})(\\s|$)|$)|(^|\\s)(order|orders|ng|x|gawin|gawing|qty|kuha|bili|pabili|add|make|dagdag)\\s*${qty}(\\s|$)${NUMBER_WORDS[qty] ? `|\\b(${NUMBER_WORDS[qty]})\\b` : ""}`);
-  return lines.some((l) => re.test(l));
+/** Every quantity the buyer may have meant. Phone, house, zip, size, age and weight numbers do not count. */
+function quantities(buyerSaid: string, address: string, products: BotProduct[]) {
+  const home = split(address);
+  const sizes = products.flatMap((p) => split(p.name).match(/([a-zñ]+ )?\d+( [a-zñ]+)?/g) ?? []);
+  const found = new Set<number>();
+  for (const line of buyerSaid.replace(PHONE, " ").split("\n")) {
+    let t = split(line);
+    if (home) t = t.split(home).join(" ");
+    for (const s of sizes) t = t.split(s).join(" ");
+    t = t.replace(/\b(blk|block|lot|unit|phase|purok|zone|room|rm|floor|bldg|km|brgy|barangay|no|number) \d+\b/g, " ")
+      .replace(/\b\d+( [a-zñ]+){1,3} (st|street|ave|avenue|road|rd|drive|dr|blvd|subd|subdivision|village|brgy|barangay)\b/g, " ")
+      .replace(/\b\d+ (kg|kgs|kilos?|lbs?|years?|yrs?|taon|taong|days?|araw|weeks?|months?|buwan|ml|mg)\b/g, " ");
+    for (const m of t.matchAll(/(?<![\d.])\d{1,3}(?![\d.])/g)) found.add(Number(m[0]));
+    for (const [n, re] of Object.entries(NUMBER_WORDS)) if (new RegExp(`\\b(${re})\\b`).test(t)) found.add(Number(n));
+  }
+  return found;
 }
 
 /** Keeps only what the buyer really typed and the shop really sells. The AI cannot add a detail of its own. */
-export function groundOrder(o: SellerOrder, chat: BotMessage[], info: BotInfo, products: BotProduct[]): SellerOrder {
-  const buyerSaid = chat.filter((m) => m.from === "buyer").map((m) => m.text).join("\n");
+export function groundOrder(o: SellerOrder, chat: BotMessage[], info: BotInfo, products: BotProduct[], had: SellerItem[] = []): SellerOrder {
+  const buyer = chat.filter((m) => m.from === "buyer").map((m) => m.text);
+  const buyerSaid = buyer.join("\n");
   const said = normal(buyerSaid);
-  const heard = new Set(said.split(" "));
+  const heard = new Set([...said.split(" "), ...split(buyerSaid).split(" ")]);
+  if (heard.has("qc")) heard.add("quezon");
+  if (heard.has("mm") || heard.has("ncr")) heard.add("metro").add("manila");
   const typed = (v: string, also?: Set<string>) => { const list = parts(v); return list.length > 0 && list.every((t) => heard.has(t) || also?.has(t)); };
   const phone = normalizePhone(o.phone);
   const digits = buyerSaid.replace(/[^\d\n]/g, "");
+  const address = o.address.length >= 8 && typed(o.address, PLACE) ? o.address : "";
   const method = PAY.find(([, re]) => re.test(normal(o.payment)) && re.test(said));
   // The shop says how buyers can pay ("walang GCash" says how they cannot); when it has not said, a person will confirm.
-  const takes = info.payment.split(/[,.;\n]|\b(?:but|pero)\b/i).map(normal).filter((c) => !/\b(wala|walang|no|not|hindi|bawal|except)\b/.test(c)).join(" ");
+  const takes = normal(info.payment).replace(NOT_TAKEN, " ");
   const taken = method && (!info.payment || method[1].test(takes));
 
-  // The products the buyer named. "Slim tea" is not also Slim Coffee. When they named none ("isa po nyan"), the one the shop named.
+  // A product must have come up in the chat, by the buyer or by the shop. "Slim tea" is not also Slim Coffee.
   const match = products.map((p) => ({ p, w: parts(p.name).filter((t) => heard.has(t) || (t.length > 3 && heard.has(`${t}s`))) })).filter((x) => x.w.length);
   const named = match.filter((x) => !match.some((y) => y.w.length > x.w.length && x.w.every((t) => y.w.includes(t)))).map((x) => x.p);
   const shopSaid = ` ${normal(chat.filter((m) => m.from === "shop").map((m) => m.text).join("\n"))} `;
+  const asked = quantities(buyerSaid, address, products);
+  const more = /\b(dagdag\w*|padagdag|add|pa|more)\b/.test(normal(buyer.at(-1) ?? "")) ? quantities(buyer.at(-1) ?? "", address, products) : new Set<number>();
   const wanted = o.items.flatMap((i) => {
     const p = products.find((x) => normal(x.name) === normal(i.product));
     if (!p || !p.price_centavos || p.in_stock === false) return [];
-    if (named.length ? !named.includes(p) : o.items.length > 1 || !shopSaid.includes(` ${normal(p.name)} `)) return [];
-    return [{ product: p.name, qty: i.qty, words: parts(p.name).filter((t) => !/^\d/.test(t)) }];
+    return named.includes(p) || shopSaid.includes(` ${normal(p.name)} `) ? [{ product: p.name, qty: i.qty }] : [];
   }).filter((i, n, all) => all.findIndex((x) => x.product === i.product) === n);
   const items = wanted.filter((i) => {
-    if (i.qty > 1) return askedFor(i.qty, buyerSaid, i.words);
+    const before = had.find((x) => x.product === i.product)?.qty;
+    if (asked.has(i.qty) || (before && (i.qty === before || more.has(i.qty - before)))) return true;
     // One is the usual when no number was said. With another number in the chat, "1" would be a guess.
-    return wanted.length > 1 || askedFor(1, buyerSaid, i.words) || !Array.from({ length: 98 }, (_, n) => n + 2).some((n) => askedFor(n, buyerSaid, i.words));
-  }).map(({ product, qty }) => ({ product, qty }));
+    return i.qty === 1 && (wanted.length > 1 || ![...asked].some((n) => n > 1));
+  });
 
   return {
     name: typed(o.name) && !/\d/.test(o.name) ? o.name : "",
     phone: /^09\d{9}$/.test(phone) && digits.includes(phone.slice(1)) ? phone : "",
-    address: o.address.length >= 8 && typed(o.address, PLACE) ? o.address : "",
-    payment: taken ? method[0] : "",
-    items,
+    address, payment: taken ? method[0] : "", items,
   };
 }
+const METHOD = "(cod|cash on delivery|gcash|paymaya|maya|bank|bdo|bpi|instapay)";
+const NOT_TAKEN = new RegExp(`\\b(wala|walang|no|not|hindi|bawal|except)( (po|pa|pang|kami|kaming|muna|tumatanggap|ng|ang|accepting|accept))* ${METHOD}\\b|\\b${METHOD} (is )?(not available|hindi (po )?(pwede|available))\\b`, "g");
 
 export const missingFrom = (o: SellerOrder) => [
   !o.items.length && "product", !o.name && "name", !o.phone && "phone", !o.address && "address", !o.payment && "payment",
@@ -141,16 +159,19 @@ export function orderSummary(o: SellerOrder, info: BotInfo, products: BotProduct
   ].filter(Boolean).join("\n");
 }
 
-const YES = new Set("oo opo yes yup yep ok okay okey sige cge tama correct korek confirm confirmed go g".split(" "));
-const WITH_YES = new Set("po na yan yun iyan lahat all ang the my order details salamat thank thanks you ty maam sir ate kuya admin is its it that".split(" "));
+const YES = new Set("proceed oo opo yes yup yep ok okay okey sige cge tama correct korek confirm confirmed go g".split(" "));
+const WITH_YES = new Set("nga po na yan yun iyan lahat all ang the my order details salamat thank thanks you ty maam sir ate kuya admin is its it that".split(" "));
 /** A plain yes and nothing else: "sige bukas na lang" or "ok padagdag ng isa" is not one. */
 export function isYes(message: string) {
-  if (/^[\s👍👌✅]+$/u.test(message)) return true;
+  if (/^(\s|\uFE0F|\p{Emoji_Modifier}|👍|👌|✅|❤|🙏)+$/u.test(message) && message.trim()) return true;
   const said = normal(message).split(" ").filter(Boolean);
   return !message.includes("?") && said.some((t) => YES.has(t)) && said.every((t) => YES.has(t) || WITH_YES.has(t));
 }
-const ASKED = /(Tama po ba lahat\?|Is everything correct\?)\s*$/;
-const COMPLETE = /^(Salamat po! Kumpleto na ang order|Thank you! Your order is complete)/;
+/** Verity's own summary, start to end, so words the AI borrowed from it are not read as one. */
+const ASKED = /^(Paki-check po ang order ninyo:|Please check your order:)[\s\S]*(Tama po ba lahat\?|Is everything correct\?)\s*$/;
+const COMPLETE = /^(Salamat po! Kumpleto na ang order ninyo\. Ihahanda|Thank you! Your order is complete\. We will)/;
+/** Only Verity asks "is everything correct" or says an order is complete. */
+const VERITYS = /tama po ba( po)? (lahat|ang (order|details))|is everything correct|kumpleto na (po )?ang (inyong )?order|order is (now )?complete|confirmed na (po )?ang|check (po )?(ang|your) (inyong )?order/i;
 
 /** Where the order stands, read from what Verity itself last said about it. */
 export function stageOf(order: SellerOrder, history: BotMessage[]): SellerStage {
@@ -174,18 +195,29 @@ const buyerWords = (history: BotMessage[], message: string) => [...history.filte
 /** One AI turn: the AI's words, or Verity's own summary once the order is complete or changed. */
 export function sellerTurn(o: { out: SellerOut; before: SellerOrder; message: string; history: BotMessage[]; info: BotInfo; products: BotProduct[] }): Turn {
   const chat: BotMessage[] = [...o.history, { from: "buyer", text: o.message }];
-  const known = groundOrder(o.before, chat, o.info, o.products);
-  const heard = groundOrder(o.out.order, chat, o.info, o.products);
+  const known = groundOrder(o.before, chat, o.info, o.products, o.before.items);
+  const heard = groundOrder(o.out.order, chat, o.info, o.products, known.items);
   const order: SellerOrder = {
     name: heard.name || known.name, phone: heard.phone || known.phone, address: heard.address || known.address, payment: heard.payment || known.payment,
     items: heard.items.length ? heard.items : known.items,
   };
   const same = JSON.stringify(order) === JSON.stringify(known);
-  if (!missingFrom(order).length && (!same || !o.history.some((m) => m.from === "shop" && ASKED.test(m.text)))) {
-    return { text: orderSummary(order, o.info, o.products, isTagalog(buyerWords(o.history, o.message))), order, stage: "confirm", written: "verity" };
+  const tl = isTagalog(buyerWords(o.history, o.message));
+  const stage = stageOf(order, o.history);
+  const borrowed = stage !== "done" && VERITYS.test(o.out.reply);
+  // The AI understood other items than Verity could check: the buyer must see what is really on the order.
+  const differs = o.out.order.items.some((i) => !order.items.some((x) => normal(x.product) === normal(i.product) && x.qty === i.qty));
+  if (!missingFrom(order).length && (!same || borrowed || (differs && stage !== "done") || !o.history.some((m) => m.from === "shop" && ASKED.test(m.text)))) {
+    return { text: orderSummary(order, o.info, o.products, tl), order, stage: "confirm", written: "verity" };
   }
-  return { text: o.out.reply, order, stage: stageOf(order, o.history), written: "ai" };
+  if (borrowed) return { text: askFor(missingFrom(order), tl), order, stage, written: "verity" };
+  return { text: o.out.reply, order, stage, written: "ai" };
 }
+
+const ASK_TL: Record<string, string> = { product: "product at ilan", name: "buong pangalan", phone: "mobile number", address: "kumpletong address", payment: "paraan ng bayad" };
+const ASK_EN: Record<string, string> = { product: "the product and how many", name: "full name", phone: "mobile number", address: "complete address", payment: "how you will pay" };
+const askFor = (missing: string[], tl: boolean) =>
+  tl ? `Para makumpleto po ang order, paki-send po: ${missing.map((m) => ASK_TL[m]).join(", ")}.` : `To complete your order, please send: ${missing.map((m) => ASK_EN[m]).join(", ")}.`;
 
 /** The reply without the buyer's own phone and address numbers, so repeating them is not read as a price. */
 export function withoutDetails(reply: string, order: SellerOrder) {
@@ -194,10 +226,12 @@ export function withoutDetails(reply: string, order: SellerOrder) {
 }
 
 // A result, a cure or an approval is said only when the shop's own answers say it, in the same words.
-const CLAIM = /\b(\w*garanti\w*|guarant\w*|cure[sd]?|gumagaling|gagaling|nakakagaling|\w*pagaling|\w*gamot\w*|\w*payat\w*|\w*papayatin|weight|slimming|timbang|\w*taba|bilbil|fats?|tummy|blood|side effects?|safe|ligtas|effective|\w*epekti\w*|mabisa|bisa|fda|clinical\w*|proven|doctors?|doktor|\d+ ?(kg|kgs|kilos?|lbs?|pounds?)|kilos?|kilong)\b/;
+const CLAIM = /\b(\w*garanti\w*|guarant\w*|cure[sd]?|gumagaling|gagaling|nakakagaling|\w*pagaling|\w*gamot\w*|\w*payat\w*|pumayat\w*|\w*papayatin|(nakaka ?)?slim|\w*sexy|tiyan|tyan|puson|liliit|lumiit|\w*paliit|\w*sakit\w*|results?|resulta|kahit (kanino|sino)|weight|slimming|timbang|\w*taba|bilbil|fats?|tummy|blood|side effects?|safe|ligtas|effective|\w*epekt\w*|mabisa|bisa|fda|clinical\w*|proven|doctors?|doktor|\d+ ?(kg|kgs|kilos?|lbs?|pounds?)|kilos?|kilong)\b/;
 const NO = /\b(not|no|never|hindi|di|wala|walang|bawal|avoid)\b/;
 const CANNOT_SAY = /\b(hindi|di)\b.*\b(masasabi|masabi|maipapangako|mapapangako|sigurado)\b|\b(cannot|cant) (say|promise)\b/;
-const SMALL = new Set("po ba ang yung ung na ng sa ito to eto ay at din rin naman lang kayo nyo niyo ninyo namin our the is are it its this and for of you your pong talaga".split(" "));
+/** Saying what it is not is no claim. */
+const NOT_MEDICINE = /^((opo|oo|yes) )?(hindi|di)( po)?( ito| yan| siya)?( po)? gamot$/;
+const SMALL = new Set("opo oo yes hi hello maam sir ate kuya po ba ang yung ung na ng sa ito to eto ay at din rin naman lang kayo nyo niyo ninyo namin our the is are it its this and for of you your pong talaga".split(" "));
 
 /** False when a reply makes a health or result claim the shop never wrote. */
 export function claimsAreOurs(reply: string, info: BotInfo, products: BotProduct[]) {
@@ -208,7 +242,7 @@ export function claimsAreOurs(reply: string, info: BotInfo, products: BotProduct
   };
   const own = clauses([info.about, info.payment, info.shipping, info.delivery, info.location, ...info.faqs.map((f) => f.answer)].join("\n"));
   return clauses(reply).every((c) => {
-    if (!(CLAIM.test(c) || isHealth(c)) || CANNOT_SAY.test(c)) return true;
+    if (!(CLAIM.test(c) || isHealth(c)) || CANNOT_SAY.test(c) || NOT_MEDICINE.test(c)) return true;
     const words = c.split(" ").filter((t) => !SMALL.has(t));
     return own.some((x) => { const has = new Set(x.split(" ")); return NO.test(x) === NO.test(c) && words.every((t) => has.has(t)); });
   });

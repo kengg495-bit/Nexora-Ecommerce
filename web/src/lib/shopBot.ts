@@ -156,9 +156,10 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   const productNames = products.map((p) => ` ${normal(p.name)} `);
   const said = plain.split(" ");
   const inName = said.map((_, i) => [i - 1, i].some((k) => k >= 0 && k + 1 < said.length && productNames.some((n) => n.includes(` ${said[k]} ${said[k + 1]} `))));
-  const fixing = o.selling === "order" ? /^(mali|maling|wrong|kulang|palitan|papalitan|orders?)$/ : null;
+  const fixing = o.selling === "order" ? /^(mali|maling|wrong|kulang|palitan|papalitan|orders?|dumating|darating|dating|update)$/ : null;
   const topicText = said.map((t, i) => (inName[i] || fixing?.test(t) ? "x" : t)).join(" ");
-  for (const [why, re] of [...ALWAYS, ...o.handoff.flatMap((k) => (TOPICS[k] ? [TOPICS[k]] : []))]) if (re.test(topicText)) return person(why);
+  const checked = fixing ? topicText.replace(/\b(hindi|di) pa( po)?( ako)?( po)? (\w*bayad\w*)/g, "x") : topicText;
+  for (const [why, re] of [...ALWAYS, ...o.handoff.flatMap((k) => (TOPICS[k] ? [TOPICS[k]] : []))]) if (re.test(checked)) return person(why);
   if (!msg.length) return { by: "ai" };
 
   const names = products.map((p) => ({ p, set: productTokens(p) }));
