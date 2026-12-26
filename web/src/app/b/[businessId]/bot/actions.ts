@@ -19,7 +19,8 @@ export async function saveBotInfo(businessId: string, input: BotInfo): Promise<F
   return { message: "Saved. The bot uses these now." };
 }
 
-export type BotAnswer = { ok: true; by: "rules" | "ai" | "person"; text: string; note?: string } | { ok: false; error: string };
+/** `usedAi`: the AI was asked, even when its reply was then held back. */
+export type BotAnswer = { ok: true; by: "rules" | "ai" | "person"; usedAi: boolean; text: string; note?: string } | { ok: false; error: string };
 
 /** The test chat. Nothing is saved and nothing reaches a real buyer. */
 export async function askBot(businessId: string, input: string, chat: BotMessage[]): Promise<BotAnswer> {
@@ -42,12 +43,12 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
   }));
 
   const reply: BotReply = answerBuyer({ message, history, info, products, handoff });
-  if (reply.by === "rules") return { ok: true, ...reply };
+  if (reply.by === "rules") return { ok: true, usedAi: false, ...reply };
   if (reply.by === "person") {
-    return { ok: true, by: "person", text: reply.text, note: reply.missing ? `Add ${reply.missing.join(" and ")}, and the bot can answer this by itself.` : `Reason: ${reply.why}.` };
+    return { ok: true, by: "person", usedAi: false, text: reply.text, note: reply.missing ? `Add ${reply.missing.join(" and ")}, and the bot can answer this by itself.` : `Reason: ${reply.why}.` };
   }
 
-  const person = (note: string): BotAnswer => ({ ok: true, by: "person", text: askPerson(message), note });
+  const person = (note: string, usedAi = false): BotAnswer => ({ ok: true, by: "person", usedAi, text: askPerson(message), note });
   if (!aiEnabled()) return person("The bot was not sure, and the AI is not switched on for this site.");
   const labels = HANDOFF_TOPICS.filter((h) => handoff.includes(h.key)).map((h) => h.label.toLowerCase());
   const talk = conversationText([...history, { from: "buyer" as const, text: message }].map((m) => ({ direction: m.from === "buyer" ? "in" as const : "out" as const, body: m.text })));
@@ -57,10 +58,10 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
         `${responderSystem({ shop: business.name, handoff: labels })}\nThis replaces the rules above about checking and team members: whenever the facts do not answer the buyer, or a team member should handle it, reply with only this word: HANDOFF`,
         `${botFacts({ message, history, info, products })}\n\nChat so far:\n${talk}\n\nWrite the shop's next reply.`,
       ));
-    if (/\bhandoff\b|team member/i.test(text)) return person("The AI could not answer this from your shop's facts.");
-    if (!amountsAreReal(text, talk, info, products)) return person("The AI gave an amount that is not in your shop, so the bot did not send it.");
-    return { ok: true, by: "ai", text };
+    if (/\bhandoff\b|team member/i.test(text)) return person("The AI could not answer this from your shop's facts.", true);
+    if (!amountsAreReal(text, talk, info, products)) return person("The AI gave an amount that is not in your shop, so the bot did not send it.", true);
+    return { ok: true, by: "ai", usedAi: true, text };
   } catch (e) {
-    return person(e instanceof AgentBlocked ? e.message : "The AI is busy right now.");
+    return e instanceof AgentBlocked ? person(e.message) : person("The AI is busy right now.", true);
   }
 }

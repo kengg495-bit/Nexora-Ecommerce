@@ -53,7 +53,7 @@ export function BotInfoForm({ businessId, saved }: { businessId: string; saved: 
   );
 }
 
-type Line = { from: "buyer" | "shop"; text: string; by?: "rules" | "ai" | "person"; note?: string };
+type Line = { from: "buyer" | "shop"; text: string; by?: "rules" | "ai" | "person"; usedAi?: boolean; note?: string };
 const BY = { rules: "From your shop, no AI cost", ai: "Written by the AI", person: "Passed to your team" };
 
 export function BotTestChat({ businessId }: { businessId: string }) {
@@ -65,7 +65,7 @@ export function BotTestChat({ businessId }: { businessId: string }) {
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines, asking]);
 
   const replies = lines.filter((l) => l.by);
-  const usedAi = replies.filter((l) => l.by === "ai").length;
+  const usedAi = replies.filter((l) => l.usedAi).length;
   const send = () => {
     const message = text.trim();
     if (!message || asking) return;
@@ -80,7 +80,7 @@ export function BotTestChat({ businessId }: { businessId: string }) {
       } catch {
         r = { ok: false, error: "No answer. Check your internet and try again." };
       }
-      if (r.ok) return setLines([...before, { from: "buyer", text: message }, { from: "shop", text: r.text, by: r.by, note: r.note }]);
+      if (r.ok) return setLines([...before, { from: "buyer", text: message }, { from: "shop", text: r.text, by: r.by, usedAi: r.usedAi, note: r.note }]);
       setError(r.error);
       setLines(before);
       setText(message);

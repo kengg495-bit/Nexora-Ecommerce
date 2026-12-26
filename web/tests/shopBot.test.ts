@@ -191,3 +191,27 @@ test("a shipping fee, a day count or a swapped price is not a product's price", 
   assert.ok(!amountsAreReal("₱1,198 po", "serum, deliver 2 days", info, products));
   assert.ok(amountsAreReal("₱599 po ang Glow Serum, plus ₱80 shipping fee", "serum", info, products));
 });
+
+// Found on the live site.
+test("asking for the whole list shows the products and prices", () => {
+  for (const m of ["Hi po, magkano po ang mga products nyo?", "ano po mga products nyo", "ano po paninda nyo", "pwede po pa list ng price", "ano po available", "anong items po meron", "what do you sell", "how much are your products", "magkano po lahat ng items"]) {
+    const t = rules(m);
+    assert.match(t, /Glow Serum 30ml: ₱599/, m);
+    assert.match(t, /Glow Soap: ₱120 \(out of stock\)/, m);
+    assert.match(t, /Aloe Gel\n/, m);
+  }
+  const many = Array.from({ length: 40 }, (_, i): BotProduct => ({ name: `Bag No${i}`, price_centavos: 10000, in_stock: null }));
+  assert.equal(rules("ano po products nyo", { products: many }).split("\n").length, 12);
+  for (const m of ["available pa po ba yung item", "is this item available", "magkano po lahat", "ano po laman ng products nyo", "pa send po ng item", "available po ba lahat ng items"]) assert.equal(ask(m).by, "ai", m);
+  assert.equal(ask("magkano po lahat ng items", { history: [{ from: "buyer", text: "order po serum" }] }).by, "ai", "their own total");
+  assert.equal(ask("magkano po mga items", { history: [{ from: "buyer", text: "order po serum" }] }).by, "ai", "their own total");
+  rules("magkano po lahat ng products nyo", { history: [{ from: "buyer", text: "hi" }] });
+  assert.equal(ask("ano po products nyo", { products: [] }).by, "person");
+  assert.match(rules("magkano po", { products: products.slice(0, 3), history: [{ from: "buyer", text: "ano po products nyo" }] }), /₱599/);
+});
+
+test("a number inside a product's name is not an amount", () => {
+  const shop: BotProduct[] = [{ name: "Sunblock SPF50", price_centavos: 39900, in_stock: true }, { name: "Kojic Soap 3-pack", price_centavos: 24900, in_stock: true }];
+  for (const t of ["Sunblock SPF50 - ₱399\nKojic Soap 3-pack - ₱249", "Meron po: Sunblock SPF50 (₱399), Kojic Soap 3-pack (₱249). Alin po?"]) assert.ok(amountsAreReal(t, "", info, shop), t);
+  for (const t of ["Sunblock SPF50 - ₱350", "Sunblock SPF50 350 lang po", "Shipping SF120 po", "Kojic Soap po500"]) assert.ok(!amountsAreReal(t, "", info, shop), t);
+});

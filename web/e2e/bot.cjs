@@ -46,11 +46,13 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   ok((await ask("legit po ba kayo?")).includes("legit na legit"), "the shop's own question is answered");
   r = await ask("magkano po glow serum?");
   ok(r.includes("Glow Serum 30ml: ₱599") && r.includes("no AI cost"), "the price comes from Products, without AI: " + r);
+  r = await ask("Hi po, ano po mga products nyo?");
+  ok(r.includes("Sunblock SPF50: ₱399") && r.includes("no AI cost"), "the whole list is shown, without AI: " + r);
   ok((await ask("nasaan na po order ko")).includes("Passed to your team"), "a buyer's own order goes to a person");
   ok(runs() === before, "none of these used the AI");
   r = await ask("pwede po ba sa buntis ang glow serum?");
   ok(r.includes("(fake AI)") && r.includes("Written by the AI"), "a question it does not know goes to the AI");
-  ok((await p.textContent("#bot-score")).includes("5 of 6"), "the score counts the replies without AI");
+  ok((await p.textContent("#bot-score")).includes("6 of 7"), "the score counts the replies without AI");
   if (S) await p.screenshot({ path: S + "bot.png", fullPage: true });
 
   await p.setViewportSize({ width: 375, height: 800 });

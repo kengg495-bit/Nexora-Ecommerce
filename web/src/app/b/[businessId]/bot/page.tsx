@@ -32,7 +32,7 @@ export default async function BotPage({ params }: PageProps<"/b/[businessId]/bot
       {error ? (
         <p className="notice error" role="alert">The bot is not ready on this site yet. Please try again later.</p>
       ) : (
-        <div style={{ display: "grid", gap: 16, alignItems: "start", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))" }}>
+        <div className="grid" style={{ gap: 16, alignItems: "start", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))" }}>
           {manager ? <BotInfoForm businessId={business.id} saved={readBotInfo(data.bot_info)} /> : (
             <div className="card"><p className="muted">The owner or an admin writes the shop&apos;s answers. You can test them here.</p></div>
           )}

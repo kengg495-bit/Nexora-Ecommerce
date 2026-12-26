@@ -63,6 +63,25 @@ const FOLD: [RegExp, string][] = [
   [/\bthank you\b/g, "thanks"],
 ];
 
+/** "Ano po mga products nyo?": the whole list, not one product. */
+const LIST = words("products product items item paninda tinda benta binebenta binibenta list lista catalog catalogue menu sell selling");
+const LIST_ALSO = words("ano anong what whats which pwede show send pa patingin pahingi lahat all");
+const MAX_LIST = 10;
+function asksForList(msg: string[], vocab: Set<string>, history: BotMessage[]) {
+  const all = new Set(msg);
+  if (msg.some((t) => vocab.has(t) || !(LIST.has(t) || LIST_ALSO.has(t) || FILLER.has(t) || INTENTS.price.has(t) || INTENTS.stock.has(t) || INTENTS.greeting.has(t)))) return false;
+  const lists = msg.some((t) => LIST.has(t)) || (msg.some((t) => INTENTS.stock.has(t)) && (all.has("ano") || all.has("anong") || all.has("what")));
+  if (!lists || ["na", "ko", "ako", "my", "have"].some((t) => all.has(t) && !(t === "have" && all.has("you")))) return false;
+  // "Yung item" is one they saw somewhere. "Magkano lahat" after a talk is their own total.
+  if (!all.has("mga") && ["yung", "ung", "yong", "ito", "this", "yan", "that", "the", "isa"].some((t) => all.has(t))) return false;
+  const every = all.has("lahat") || all.has("all");
+  if (every && msg.some((t) => INTENTS.stock.has(t))) return false; // "is everything available?"
+  if (all.has("send") && (all.has("item") || all.has("items"))) return false; // "send my item"
+  if (["nyo", "niyo", "ninyo", "your", "you"].some((t) => all.has(t))) return true;
+  const before = history.filter((m) => m.from === "buyer").map((m) => tokens(m.text));
+  return !(every && before.length) && !(msg.some((t) => INTENTS.price.has(t)) && before.some((said) => said.some((t) => INTENTS.order.has(t))));
+}
+
 const normal = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/(\d),(?=\d{3})/g, "$1")
     .replace(/[^\p{L}\p{N}.]+/gu, " ").replace(/\.(?!\d)|(?<!\d)\./g, " ").replace(/\s+/g, " ").trim();
@@ -143,6 +162,13 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   // "Original" can be the shop's question or part of a product's name.
   if ([...faqWords].some((w) => vocab.has(w)) && msg.some((t) => !FILLER.has(t))) return { by: "ai" };
 
+  if (!faqs.length && asksForList(msg, vocab, o.history)) {
+    if (!products.length) return person("no products listed", ["your products"]);
+    const list = products.slice(0, MAX_LIST).map((p) => `${p.name}${p.price_centavos ? `: ${peso(p.price_centavos)}` : ""}${p.in_stock === false ? " (out of stock)" : ""}`);
+    const intro = products.length > MAX_LIST ? say("Ito po ang ilan sa products namin:", "Here are some of our products:") : say("Ito po ang products namin:", "Here are our products:");
+    return { by: "rules", text: [intro, ...list, say("Alin po ang gusto ninyo?", "Which one would you like?")].join("\n") };
+  }
+
   const intentOf = (t: string) => (Object.keys(INTENTS) as Intent[]).find((k) => INTENTS[k].has(t));
   const find = (list: string[]) => {
     const found = [...new Set(namedIn(list, vocab).values())];
@@ -210,6 +236,7 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
         if (recent[i].from !== "buyer") continue;
         const words = fold(recent[i].text).split(" ").filter(Boolean);
         const w = namedIn(words, vocab);
+        if (asksForList(words, vocab, [])) continue;
         if (words.some((t) => !w.has(t) && !FILLER.has(t) && !intentOf(t))) return { by: "ai" };
         if (w.size) at = i;
       }
@@ -323,6 +350,9 @@ export function amountsAreReal(reply: string, chat: string, info: BotInfo, produ
       if (thousand) return false;
       const a = cents(n);
       if (!before && !after) {
+        // "SPF50" is part of a name, but only when a product really has that word.
+        const word = part.slice(0, m.index + m[0].indexOf(n)).match(/[a-z]+$/i)?.[0];
+        if (word && sets.some(({ set }) => set.has(`${word}${n}`.toLowerCase()))) return true;
         if (unit || (a < 2000 && !/^\s*(?:lang|only)\b/i.test(part.slice(m.index + m[0].length))) || nameNumbers.has(n) || (!here.length && ownNumbers.has(a)) || n.length >= 7) return true;
       }
       // A shipping fee is not a product's price.
