@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { FormMessage, type FormState } from "@/components/FormMessage";
 import { MAX_FAQS, type BotInfo } from "@/lib/shopBot";
+import { EMPTY_ORDER, type SellerOrder, type SellerStage } from "@/lib/ai/seller";
+import { formatPeso } from "@/lib/money";
 import { askBot, saveBotInfo, type BotAnswer } from "./actions";
 
 const BOXES = [
@@ -27,7 +29,20 @@ export function BotInfoForm({ businessId, saved }: { businessId: string; saved: 
       });
     }}>
       <h2>Your shop&apos;s answers</h2>
-      <p className="muted small">Write them the way you talk to buyers. The bot sends them word for word.</p>
+      <p className="muted small">The AI talks to buyers using only what you write here and your product list.</p>
+      <div>
+        <label htmlFor="bot-style">How should the bot talk?</label>
+        <select id="bot-style" value={info.style} onChange={(e) => change({ style: e.target.value === "saver" ? "saver" : "ai" })}>
+          <option value="ai">AI seller: talks in every message</option>
+          <option value="saver">Saver: ready answers first, AI only when needed</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="bot-about">What should the AI know about your products?</label>
+        <textarea id="bot-about" rows={5} maxLength={3000} value={info.about} onChange={(e) => change({ about: e.target.value })}
+          placeholder="What each product is for, who it is for, how to use it, sizes, what is inside the box" />
+        <p className="muted small">For health or slimming products, write only what the approved label says. The AI never adds a claim of its own, and health questions go to your team.</p>
+      </div>
       {BOXES.map(([key, label, hint]) => (
         <div key={key}>
           <label htmlFor={`bot-${key}`}>{label}</label>
@@ -53,11 +68,16 @@ export function BotInfoForm({ businessId, saved }: { businessId: string; saved: 
   );
 }
 
-type Line = { from: "buyer" | "shop"; text: string; by?: "rules" | "ai" | "person"; note?: string };
-const BY = { rules: "From your shop, no AI cost", ai: "Written by the AI", person: "Passed to your team" };
+const NEED: Record<string, string> = { product: "product and quantity", name: "full name", phone: "mobile number", address: "complete address", payment: "how they will pay" };
+type Sale = { order: SellerOrder; missing: string[]; total: number; stage: SellerStage };
+const NO_SALE: Sale = { order: EMPTY_ORDER, missing: Object.keys(NEED), total: 0, stage: "talking" };
+
+type Line = { from: "buyer" | "shop"; text: string; by?: "rules" | "ai" | "person"; usedAi?: boolean; cost?: number; note?: string };
+const BY = { rules: "From your shop, no AI cost", ai: "AI seller", person: "Passed to your team" };
 
 export function BotTestChat({ businessId }: { businessId: string }) {
   const [lines, setLines] = useState<Line[]>([]);
+  const [sale, setSale] = useState<Sale>(NO_SALE);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [asking, start] = useTransition();
@@ -65,7 +85,10 @@ export function BotTestChat({ businessId }: { businessId: string }) {
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines, asking]);
 
   const replies = lines.filter((l) => l.by);
-  const usedAi = replies.filter((l) => l.by === "ai").length;
+  const usedAi = replies.filter((l) => l.usedAi).length;
+  const cost = replies.reduce((n, l) => n + (l.cost ?? 0), 0);
+  const o = sale.order;
+  const started = o.items.length > 0 || Boolean(o.name || o.phone || o.address);
   const send = () => {
     const message = text.trim();
     if (!message || asking) return;
@@ -76,11 +99,14 @@ export function BotTestChat({ businessId }: { businessId: string }) {
     start(async () => {
       let r: BotAnswer;
       try {
-        r = await askBot(businessId, message, before.map(({ from, text: t }) => ({ from, text: t })));
+        r = await askBot(businessId, message, before.map(({ from, text: t }) => ({ from, text: t })), sale.order);
       } catch {
         r = { ok: false, error: "No answer. Check your internet and try again." };
       }
-      if (r.ok) return setLines([...before, { from: "buyer", text: message }, { from: "shop", text: r.text, by: r.by, note: r.note }]);
+      if (r.ok) {
+        setSale({ order: r.order, missing: r.missing, total: r.total, stage: r.stage });
+        return setLines([...before, { from: "buyer", text: message }, { from: "shop", text: r.text, by: r.by, usedAi: r.usedAi, cost: r.cost, note: r.note }]);
+      }
       setError(r.error);
       setLines(before);
       setText(message);
@@ -91,11 +117,11 @@ export function BotTestChat({ businessId }: { businessId: string }) {
     <section className="card stack" aria-label="Test chat">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h2>Test chat</h2>
-        {lines.length > 0 && <button type="button" className="btn small" disabled={asking} onClick={() => { setLines([]); setError(null); }}>Start over</button>}
+        {lines.length > 0 && <button type="button" className="btn small" disabled={asking} onClick={() => { setLines([]); setSale(NO_SALE); setError(null); }}>Start over</button>}
       </div>
       <p className="muted small">Write like a buyer. Nothing is saved or sent to anyone.</p>
       <div className="inbox-msgs" ref={box} role="log" style={{ minHeight: 240 }}>
-        {lines.length === 0 && <p className="muted small">Try: &quot;Hi po, magkano?&quot; or &quot;May COD po ba?&quot;</p>}
+        {lines.length === 0 && <p className="muted small">Try: &quot;Hi po, magkano?&quot; or &quot;Order po ako ng 2, COD&quot;</p>}
         {lines.map((l, i) => (
           <div key={i} className={`bubble ${l.from === "buyer" ? "in" : "out"}`}>
             <div className="bubble-text">{l.text}</div>
@@ -110,7 +136,22 @@ export function BotTestChat({ businessId }: { businessId: string }) {
         <input id="bot-message" type="text" maxLength={500} value={text} autoComplete="off" placeholder="Type as a buyer" style={{ flex: "1 1 180px" }} onChange={(e) => setText(e.target.value)} />
         <button type="submit" className="btn pri" disabled={asking || !text.trim()}>Send</button>
       </form>
-      {replies.length > 0 && <p className="muted small" id="bot-score">{replies.length - usedAi} of {replies.length} replies used no AI.</p>}
+      {started && (
+        <div className="notice" id="bot-order">
+          <b>{sale.stage === "done" ? "Order complete" : "Order so far"}</b>
+          <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+            {o.items.map((i) => <li key={i.product}>{i.qty} x {i.product}</li>)}
+            {o.items.length > 0 && <li>Total {formatPeso(sale.total)} before shipping</li>}
+            {[o.name, o.phone, o.address, o.payment].filter(Boolean).map((v) => <li key={v}>{v}</li>)}
+          </ul>
+          {sale.missing.length > 0 && <p className="small" style={{ margin: "6px 0 0" }}>Still needed: {sale.missing.map((m) => NEED[m]).join(", ")}</p>}
+        </div>
+      )}
+      {replies.length > 0 && (
+        <p className="muted small" id="bot-score">
+          {replies.length - usedAi} of {replies.length} replies used no AI. This chat costs about ₱{cost.toFixed(2)} at paid AI prices.
+        </p>
+      )}
     </section>
   );
 }

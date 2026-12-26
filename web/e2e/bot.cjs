@@ -20,7 +20,7 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   await p.click("button:has-text('Log in')");
   await p.waitForURL(/\/b\/[0-9a-f-]{36}$/);
   const bid = new URL(p.url()).pathname.split("/").pop();
-  sql(`update public.products set selling_price_centavos = 59900 where business_id = '${bid}' and name = 'Glow Serum 30ml'`);
+  sql(`update public.products set selling_price_centavos = 59900, stock_tracked = false where business_id = '${bid}' and name = 'Glow Serum 30ml'`);
   const runs = () => Number(sql(`select count(*) from public.ai_runs where business_id = '${bid}' and agent = 'chat_responder'`));
   const before = runs();
 
@@ -35,6 +35,7 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   };
 
   ok((await ask("May COD po ba?")).includes("Add how buyers can pay"), "a missing answer goes to the team and tells the owner what to add");
+  await p.selectOption("#bot-style", "saver");
   await p.fill("#bot-payment", "COD at GCash po.");
   await p.click("button:has-text('Add a question')");
   await p.fill("#bot-ask-0", "legit, authentic");
@@ -46,12 +47,31 @@ const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=
   ok((await ask("legit po ba kayo?")).includes("legit na legit"), "the shop's own question is answered");
   r = await ask("magkano po glow serum?");
   ok(r.includes("Glow Serum 30ml: ₱599") && r.includes("no AI cost"), "the price comes from Products, without AI: " + r);
+  r = await ask("Hi po, ano po mga products nyo?");
+  ok(r.includes("Sunblock SPF50: ₱399") && r.includes("no AI cost"), "the whole list is shown, without AI: " + r);
   ok((await ask("nasaan na po order ko")).includes("Passed to your team"), "a buyer's own order goes to a person");
+  ok((await ask("pwede po ba sa buntis ang glow serum?")).includes("a health question"), "a health question goes to a person, never to the AI");
   ok(runs() === before, "none of these used the AI");
-  r = await ask("pwede po ba sa buntis ang glow serum?");
-  ok(r.includes("(fake AI)") && r.includes("Written by the AI"), "a question it does not know goes to the AI");
-  ok((await p.textContent("#bot-score")).includes("5 of 6"), "the score counts the replies without AI");
+  r = await ask("maganda po ba ang glow serum sa oily skin?");
+  ok(r.includes("(fake AI)") && r.includes("AI seller"), "a question it does not know goes to the AI");
+  ok((await p.textContent("#bot-score")).includes("7 of 8"), "the score counts the replies without AI");
   if (S) await p.screenshot({ path: S + "bot.png", fullPage: true });
+
+  // The AI seller takes a whole order; the fake AI claims every detail from the first message on.
+  await p.selectOption("#bot-style", "ai");
+  await p.click("button:has-text('Save answers')");
+  await p.waitForSelector(".notice.ok:has-text('Saved')");
+  await p.click("button:has-text('Start over')");
+  n = 0;
+  ok((await ask("Order po ako ng 2 glow serum, COD")).includes("(fake AI)"), "the AI seller does the talking");
+  let order = await p.textContent("#bot-order");
+  ok(order.includes("2 x Glow Serum 30ml") && !order.includes("Ana Reyes") && order.includes("full name"), "only what the buyer typed is kept: " + order);
+  r = await ask("Ana Reyes 0917 123 4567 12 Rosas St, Brgy Uno, Pasig");
+  ok(r.includes("Total: ₱1,198") && r.includes("Tama po ba lahat?"), "Verity writes the summary and total: " + r);
+  ok((await ask("opo tama po")).includes("Kumpleto na ang order"), "the buyer's yes completes the order");
+  order = await p.textContent("#bot-order");
+  ok(order.includes("Order complete") && order.includes("09171234567"), "the order is complete: " + order);
+  if (S) await p.screenshot({ path: S + "bot-seller.png", fullPage: true });
 
   await p.setViewportSize({ width: 375, height: 800 });
   await p.reload();

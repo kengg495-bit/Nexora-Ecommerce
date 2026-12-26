@@ -3,10 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { CAN_WRITE, MANAGES, requireMembership } from "@/lib/auth";
 import { HANDOFF_TOPICS } from "@/lib/ai/agents";
-import { chatText } from "@/lib/ai/chatModel";
-import { conversationText, responderSystem } from "@/lib/ai/chatResponder";
+import { chatJson } from "@/lib/ai/chatModel";
+import { conversationText } from "@/lib/ai/chatResponder";
 import { aiEnabled } from "@/lib/ai/readOrder";
-import { AgentBlocked, runAgent } from "@/lib/ai/runner";
+import { AgentBlocked, runAgent, type Usage } from "@/lib/ai/runner";
+import {
+  claimsAreOurs, groundOrder, missingFrom, orderTotal, readOrder, readSellerOut, replyCostPesos, SELLER_SCHEMA, sellerPrompt, sellerSystem, sellerTurn,
+  stageOf, withoutDetails, yesTurn,
+  type SellerOrder, type SellerStage,
+} from "@/lib/ai/seller";
 import { amountsAreReal, answerBuyer, askPerson, botFacts, readBotInfo, type BotInfo, type BotMessage, type BotReply } from "@/lib/shopBot";
 import type { FormState } from "@/components/FormMessage";
 
@@ -19,16 +24,20 @@ export async function saveBotInfo(businessId: string, input: BotInfo): Promise<F
   return { message: "Saved. The bot uses these now." };
 }
 
-export type BotAnswer = { ok: true; by: "rules" | "ai" | "person"; text: string; note?: string } | { ok: false; error: string };
+/** `usedAi`: the AI was asked, even when its reply was then held back. `cost`: pesos at paid AI prices. */
+export type BotAnswer =
+  | { ok: true; by: "rules" | "ai" | "person"; usedAi: boolean; cost: number; text: string; note?: string; order: SellerOrder; missing: string[]; total: number; stage: SellerStage }
+  | { ok: false; error: string };
 
 /** The test chat. Nothing is saved and nothing reaches a real buyer. */
-export async function askBot(businessId: string, input: string, chat: BotMessage[]): Promise<BotAnswer> {
+export async function askBot(businessId: string, input: string, chat: BotMessage[], orderSoFar: SellerOrder): Promise<BotAnswer> {
   const { supabase, role, job, business } = await requireMembership(businessId);
   if (!CAN_WRITE.includes(role) || job === "creative") return { ok: false, error: "Your role cannot use the test chat." };
   const message = String(input ?? "").trim().slice(0, 500);
   if (!message) return { ok: false, error: "Type a message first." };
-  const history: BotMessage[] = (Array.isArray(chat) ? chat : []).slice(-12)
-    .map((m) => ({ from: m?.from === "buyer" ? "buyer" : "shop", text: String(m?.text ?? "").slice(0, 600) }));
+  const all: BotMessage[] = (Array.isArray(chat) ? chat : []).slice(-60)
+    .map((m) => ({ from: m?.from === "buyer" ? "buyer" : "shop", text: String(m?.text ?? "").slice(0, 900) }));
+  const history = all.slice(-14);
 
   const [biz, list] = await Promise.all([
     supabase.from("businesses").select("bot_info, ai_handoff").eq("id", business.id).single(),
@@ -41,26 +50,48 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
     name: p.name as string, price_centavos: Number(p.selling_price_centavos) || null, in_stock: p.stock_tracked ? Number(p.stock_on_hand) > 0 : null,
   }));
 
-  const reply: BotReply = answerBuyer({ message, history, info, products, handoff });
-  if (reply.by === "rules") return { ok: true, ...reply };
-  if (reply.by === "person") {
-    return { ok: true, by: "person", text: reply.text, note: reply.missing ? `Add ${reply.missing.join(" and ")}, and the bot can answer this by itself.` : `Reason: ${reply.why}.` };
-  }
+  const before = groundOrder(readOrder(orderSoFar), [...all, { from: "buyer", text: message }], info, products, readOrder(orderSoFar).items);
+  let usage: Usage | null = null;
+  let usedAi = false;
+  const done = (by: "rules" | "ai" | "person", text: string, note?: string, order = before, stage = stageOf(order, all)): BotAnswer => ({
+    ok: true, by, text, note, usedAi, cost: usage ? replyCostPesos(usage) : 0, order, missing: missingFrom(order), total: orderTotal(order, products), stage,
+  });
 
-  const person = (note: string): BotAnswer => ({ ok: true, by: "person", text: askPerson(message), note });
-  if (!aiEnabled()) return person("The bot was not sure, and the AI is not switched on for this site.");
+  const yes = yesTurn({ order: before, message, history: all, info, products });
+  if (yes) return done("rules", yes.text, undefined, yes.order, yes.stage);
+
+  const started = before.items.length > 0 && stageOf(before, all) !== "done";
+  const rules: BotReply = answerBuyer({ message, history, info, products, handoff, selling: started ? "order" : info.style === "ai" ? "talk" : undefined });
+  if (rules.by === "person" && !rules.missing) return done("person", rules.text, `Reason: ${rules.why}.`);
+  if (rules.by === "rules" && (rules.fixed || info.style === "saver")) return done("rules", rules.text);
+  /** The AI could not be used: the shop's own answer when there is one, else a person. */
+  const without = (why: string, order = before) =>
+    rules.by === "rules" ? done("rules", rules.text, why, order)
+      : done("person", askPerson(message), rules.by === "person" && rules.missing ? `Add ${rules.missing.join(" and ")}, and the bot can answer this by itself.` : why, order);
+  // "COD po" while ordering is their choice, not a question the shop has not answered.
+  if (rules.by === "person" && !(started && !/\?|\bba\b/i.test(message))) return without("");
+  if (!aiEnabled()) return without("The AI is not switched on for this site.");
+
   const labels = HANDOFF_TOPICS.filter((h) => handoff.includes(h.key)).map((h) => h.label.toLowerCase());
   const talk = conversationText([...history, { from: "buyer" as const, text: message }].map((m) => ({ direction: m.from === "buyer" ? "in" as const : "out" as const, body: m.text })));
   try {
-    const text = await runAgent({ supabase, businessId: business.id, plan: business.plan, agent: "chat_responder" }, () =>
-      chatText(
-        `${responderSystem({ shop: business.name, handoff: labels })}\nThis replaces the rules above about checking and team members: whenever the facts do not answer the buyer, or a team member should handle it, reply with only this word: HANDOFF`,
-        `${botFacts({ message, history, info, products })}\n\nChat so far:\n${talk}\n\nWrite the shop's next reply.`,
-      ));
-    if (/\bhandoff\b|team member/i.test(text)) return person("The AI could not answer this from your shop's facts.");
-    if (!amountsAreReal(text, talk, info, products)) return person("The AI gave an amount that is not in your shop, so the bot did not send it.");
-    return { ok: true, by: "ai", text };
+    const raw = await runAgent({ supabase, businessId: business.id, plan: business.plan, agent: "chat_responder" }, async () => {
+      usedAi = true;
+      const r = await chatJson(sellerSystem({ shop: business.name, handoff: labels }), sellerPrompt({ facts: botFacts({ message, history, info, products }), talk, order: before }), SELLER_SCHEMA);
+      usage = r.usage;
+      return r;
+    });
+    const out = readSellerOut(raw);
+    if (!out) return without("The AI's answer was not complete.");
+    if (out.handoff) return done("person", askPerson(message), "The AI passed this to your team.");
+    const turn = sellerTurn({ out, before, message, history: all, info, products });
+    if (turn.written === "ai") {
+      if (!turn.text) return without("The AI's answer was empty.", turn.order);
+      if (!amountsAreReal(withoutDetails(turn.text, turn.order), talk, info, products)) return without("The AI gave an amount or promo that is not in your shop, so it was not sent.", turn.order);
+      if (!claimsAreOurs(turn.text, info, products)) return without("The AI made a health or result claim you did not write, so it was not sent.", turn.order);
+    }
+    return done("ai", turn.text, undefined, turn.order, turn.stage);
   } catch (e) {
-    return person(e instanceof AgentBlocked ? e.message : "The AI is busy right now.");
+    return without(e instanceof AgentBlocked ? e.message : "The AI is busy right now.");
   }
 }

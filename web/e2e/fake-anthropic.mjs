@@ -39,6 +39,16 @@ http.createServer((req, res) => {
       if (req.url === "/api/chat") return res.end(JSON.stringify({ model: j.model, message: { role: "assistant", content: draft }, done: true, prompt_eval_count: 5, eval_count: 5 }));
       return res.end(JSON.stringify({ id: "msg_fake_responder", type: "message", role: "assistant", model: j.model, stop_reason: "end_turn", stop_sequence: null, content: [{ type: "text", text: draft }], usage: { input_tokens: 5, output_tokens: 5 } }));
     }
+    // The Verity Bot's AI seller answers as JSON. It always claims a full order: Verity must keep only what the buyer typed.
+    if (String(j.system ?? "").includes("You are the Verity Seller") || JSON.stringify(j.messages ?? []).includes("You are the Verity Seller")) {
+      const sale = JSON.stringify({
+        reply: "Sige po! Pahingi po ng details ninyo. (fake AI)", handoff: false,
+        order: { name: "Ana Reyes", phone: "0917 123 4567", address: "12 Rosas St, Brgy Uno, Pasig", payment: "COD", items: [{ product: "Glow Serum 30ml", qty: 2 }] },
+      });
+      res.writeHead(200, { "content-type": "application/json" });
+      if (req.url === "/api/chat") return res.end(JSON.stringify({ model: j.model, message: { role: "assistant", content: sale }, done: true, prompt_eval_count: 2000, eval_count: 150 }));
+      return res.end(JSON.stringify({ id: "msg_fake_seller", type: "message", role: "assistant", model: j.model, stop_reason: "end_turn", stop_sequence: null, content: [{ type: "text", text: sale }], usage: { input_tokens: 2000, output_tokens: 150 } }));
+    }
     const hasImage = JSON.stringify(j.messages ?? []).includes('"type":"image"');
     console.log("call", req.url, "model", j.model, "image", hasImage);
     res.writeHead(200, { "content-type": "application/json" });
