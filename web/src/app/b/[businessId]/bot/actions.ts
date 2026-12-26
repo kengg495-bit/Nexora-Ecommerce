@@ -12,7 +12,7 @@ import {
   speaksForVerity, stageOf, withoutDetails, yesTurn,
   type SellerOrder, type SellerStage,
 } from "@/lib/ai/seller";
-import { amountsAreReal, answerBuyer, askPerson, botFacts, readBotInfo, type BotInfo, type BotMessage, type BotReply } from "@/lib/shopBot";
+import { amountsAreReal, answerBuyer, answerParts, askPerson, botFacts, readBotInfo, type BotInfo, type BotMessage, type BotReply } from "@/lib/shopBot";
 import type { FormState } from "@/components/FormMessage";
 import { draftFromChat } from "@/lib/chatOrder";
 import { saveEncodedOrder, type SaveResult } from "../orders/new/actions";
@@ -67,8 +67,10 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
   if (yes) return done("rules", yes.text, undefined, yes.order, yes.stage);
 
   const started = before.items.length > 0 && stageOf(before, all) !== "done";
-  const rules: BotReply = answerBuyer({ message, history, info, products, handoff, selling: started ? "order" : info.style === "ai" ? "talk" : undefined });
-  if (rules.by === "person" && !rules.missing) return done("person", rules.text, `Reason: ${rules.why}.`);
+  const ask = { message, history, info, products, handoff, selling: started ? "order" as const : info.style === "ai" ? "talk" as const : undefined };
+  const rules: BotReply = answerBuyer(ask);
+  const known = () => { const t = answerParts(ask); return t ? `${t}\n` : ""; };
+  if (rules.by === "person" && !rules.missing) return done("person", (rules.why === "a health question" ? known() : "") + rules.text, `Reason: ${rules.why}.`);
   if (rules.by === "rules" && (rules.fixed || info.style === "saver")) return done("rules", rules.text);
   /** The AI could not be used: the shop's own answer when there is one, else a person. */
   const without = (why: string, order = before) =>
@@ -100,18 +102,24 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
       if (!out) { bad = "it was not complete"; continue; }
       const turn = sellerTurn({ out, before, message, history: all, info, products });
       order = turn.order;
-      if (out.handoff) {
+      // An order that is now complete gets its summary, even when the AI also wanted a person.
+      const ordered = turn.written === "verity" && turn.stage === "confirm" && !/\?|\bba\b/i.test(message) && JSON.stringify(order) !== JSON.stringify(before);
+      if (out.handoff && !ordered) {
         // The part it can answer goes out now; the rest waits for a person.
-        const part = out.reply && !speaksForVerity(out.reply) && !/\bteam\b|sandali|one moment/i.test(out.reply) && !problem(out.reply, order) ? `${out.reply}\n` : "";
+        const part = out.reply && !speaksForVerity(out.reply) && !/\bteam\b|sandali|one moment/i.test(out.reply) && !problem(out.reply, order) ? `${out.reply}\n` : known();
         return done("person", part + askPerson(message), "The AI passed this to your team.", order);
       }
+      if (out.handoff) return done("person", turn.text, "The AI also asked for a person: read this message.", order, turn.stage);
       if (turn.written === "verity") return done("ai", turn.text, undefined, order, turn.stage);
       bad = turn.text ? problem(turn.text, order) ?? "" : "it was empty";
       if (!bad) return done("ai", turn.text, undefined, order);
     }
     return without(`The AI's reply was not sent: ${bad}.`, order);
   } catch (e) {
-    return without(e instanceof AgentBlocked ? e.message : "The AI is busy right now.", order);
+    if (e instanceof AgentBlocked) return without(e.message, order);
+    const why = e instanceof Error ? e.message : "";
+    console.error("verity bot: AI call failed:", why.slice(0, 80)); // a status or a timeout, never the chat
+    return without(why.endsWith(" 429") ? "The AI reached its limit for now." : "The AI is busy right now.", order);
   }
 }
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   speaksForVerity, yesTurn, stageOf, isYes, withoutDetails, claimsAreOurs, EMPTY_ORDER, groundOrder, missingFrom, orderSummary, orderTotal, readSellerOut, replyCostPesos, sellerTurn, type SellerOrder, type SellerOut,
 } from "../src/lib/ai/seller.ts";
-import { amountsAreReal, answerBuyer, EMPTY_INFO, readBotInfo, type BotInfo, type BotMessage } from "../src/lib/shopBot.ts";
+import { amountsAreReal, answerBuyer, answerParts, EMPTY_INFO, readBotInfo, type BotInfo, type BotMessage } from "../src/lib/shopBot.ts";
 
 const info: BotInfo = { ...EMPTY_INFO, about: "Slim Tea is a herbal drink, one sachet a day.", payment: "COD at GCash po", shipping: "₱80 po Metro Manila" };
 const products = [
@@ -186,4 +186,20 @@ test("a house number equal to the quantity, and everyday words about liking", ()
   for (const bad of ["Marami na pong bumili nito", "Madami na pong umorder nito", "Nagustuhan po ng lahat"]) assert.equal(claimsAreOurs(bad, info, products), false, bad);
   for (const good of ["Kung magustuhan nyo po, order lang po kayo", "Alin po ang nagustuhan ninyo?"]) assert.ok(claimsAreOurs(good, info, products), good);
   assert.ok(speaksForVerity("Salamat po! Kumpleto na ang order ninyo."));
+});
+
+test("the part of a message the shop has answered is answered", () => {
+  const ask = (message: string) => answerParts({ message, history: [], info: { ...info, delivery: "2 to 3 days po" }, products, handoff: ["complaints"], selling: "talk" });
+  assert.equal(ask("nakakapayat din po ba yan? ilang araw po delivery?"), "2 to 3 days po");
+  assert.equal(ask("pwede po ba sa buntis? may COD po ba?"), "COD at GCash po");
+  assert.equal(ask("ilang araw po delivery?"), "", "one question is not a part");
+  assert.equal(ask("sira po yung dumating. ano na po?"), "");
+  assert.equal(ask("nakakapayat po ba? salamat po"), "");
+  // Never a "safe" answer, a price or an order form beside a health question.
+  const faq = { ...info, faqs: [{ ask: "safe, ligtas", answer: "Opo, safe po." }] };
+  for (const m of ["Buntis po ako. safe po ba?", "nag chemo po ako. safe po ba?", "buntis po ako. pabili po ng slim tea", "buntis po ako. magkano po?", "buntis po ako. ilang araw po?"]) {
+    const o = { message: m, history: [], info: faq, products, handoff: [], selling: "talk" as const };
+    assert.equal(answerParts(o), "", m);
+    assert.equal(answerBuyer(o).by, "person", m);
+  }
 });

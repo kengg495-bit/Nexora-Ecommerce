@@ -115,7 +115,7 @@ const TOPICS: Record<string, [string, RegExp]> = {
 };
 
 /** Health questions go to a person, unless the shop wrote its own answer to them. */
-const HEALTH = /\b(buntis|pregnant|pregnancy|nagpapadede|nagpapasuso|breast ?feed\w*|lactating|diabet\w*|high ?blood|hypertension|altapresyon|maintenance|kidney|thyroid|side effects?|overdose|menor de edad|(may|have) (sakit|ulcer|asthma|hika)|pcos|gerd|acid reflux|acidic|cancer|stroke|cholesterol|heart (problem|disease|condition)|sakit sa puso|(mataas|high)( po)?( ang| ung| yung)?( blood)? sugar|(iniinom|umiinom)( \w+){0,3} gamot|para sa bata|([1-9]|1[0-7]) (years? old|yrs? old|taong gulang|yo))\b/;
+const HEALTH = /\b(buntis|pregnant|pregnancy|nagpapadede|nagpapasuso|breast ?feed\w*|lactating|diabet\w*|high ?blood|hypertension|altapresyon|maintenance|kidney|thyroid|side effects?|overdose|menor de edad|(may|have) (sakit|ulcer|asthma|hika)|pcos|gerd|\w*chemo\w*|\w*dialysis|allerg\w*|inoperahan|naoperahan|operasyon|acid reflux|acidic|cancer|stroke|cholesterol|heart (problem|disease|condition)|sakit sa puso|(mataas|high)( po)?( ang| ung| yung)?( blood)? sugar|(iniinom|umiinom)( \w+){0,3} gamot|para sa bata|([1-9]|1[0-7]) (years? old|yrs? old|taong gulang|yo))\b/;
 export const isHealth = (s: string) => HEALTH.test(normal(s));
 
 const ENGLISH = words("how much is are the do does you your what when where price available have can deliver ship shipping order buy pay");
@@ -304,6 +304,19 @@ export function answerBuyer(o: { message: string; history: BotMessage[]; info: B
   }
   if (has("greeting")) lines.unshift(say("Hello po!", "Hello!"));
   return { by: "rules", text: [...new Set(lines)].join("\n") };
+}
+
+/**
+ * The payment, shipping, delivery and location questions in a longer message ("nakakapayat ba? ilang araw delivery?" -> the
+ * delivery time), or "". Never the shop's own questions or its products: "safe po ba?" means something else beside "buntis po ako".
+ */
+export function answerParts(o: Parameters<typeof answerBuyer>[0]) {
+  const parts = o.message.split(/[?!\n]+|\.(?!\d)/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return "";
+  // "Ilang araw po?" alone may be about how long to take it, not the delivery.
+  const clear = (p: string) => !/\b(ilang|araw|days?|katagal|long|kailan|kelan|when)\b/i.test(p) || /deliver|ship|dating|padala/i.test(p);
+  const found = parts.filter(clear).map((message) => answerBuyer({ ...o, message, info: { ...o.info, faqs: [] }, products: [] })).flatMap((r) => (r.by === "rules" && !r.fixed ? [r.text] : []));
+  return [...new Set(found)].join("\n");
 }
 
 const personText = (tl: boolean) =>
