@@ -296,6 +296,27 @@ async function importNow(p) {
   await k.waitForSelector("text=Every estimate now uses these numbers");
   ok(true, "estimate rules saved");
 
+  // View as: the owner uses the shop as finance and as staff from the same account, then goes back
+  const viewAs = async (value, label) => {
+    await k.selectOption(".viewas select", value);
+    await k.waitForSelector("text=Viewing as " + label);
+  };
+  await viewAs("staff:encoder", "Staff");
+  ok(!(await k.textContent("main")).includes("Estimated profit"), "viewing as staff hides profit");
+  ok(!(await k.isVisible("nav >> text=Cash flow")), "viewing as staff hides the money pages");
+  await k.goto(U + base + "/cash-flow");
+  ok(!(await k.textContent("main")).includes("By week"), "viewing as staff cannot open cash flow");
+  await k.goto(U + base + "/team");
+  ok(!(await k.isVisible("#invite-email")), "viewing as staff cannot invite");
+  await viewAs("finance", "Finance");
+  await k.goto(U + base + "/cash-flow");
+  ok((await k.textContent("main")).includes("By week"), "viewing as finance opens cash flow");
+  await k.click("button:has-text('Back to Owner')");
+  await k.waitForSelector("text=Viewing as", { state: "detached" });
+  await k.goto(U + base + "/team");
+  ok(await k.isVisible("#invite-email"), "back to owner, with the team controls");
+  ok(!(await m.isVisible(".viewas")), "staff have no View as");
+
   const real = errors.filter((e) => !e.includes("status of 400"));
   console.log("console errors:", JSON.stringify(real));
   if (real.length) process.exit(1);

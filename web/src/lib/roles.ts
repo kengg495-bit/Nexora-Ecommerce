@@ -30,6 +30,9 @@ export const JOB_HELP: Record<Job, string> = {
 /** Roles that may see profit, costs and ad spend. */
 export const SEES_MONEY: Role[] = ["owner", "admin", "finance", "viewer", "partner"];
 
+/** Which AI feed and team chat items a role sees. The database hides the rest too; the app asks so "View as" matches. */
+export const audiencesFor = (role: Role) => (SEES_MONEY.includes(role) ? ["team", "money"] : ["team"]);
+
 /** Roles that may upload files and change orders (viewers and partners only read). */
 export const CAN_WRITE: Role[] = ["owner", "admin", "finance", "staff"];
 

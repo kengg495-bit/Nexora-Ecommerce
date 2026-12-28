@@ -3,15 +3,17 @@
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/FormMessage";
 import { MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
-import { agentByKey, HANDOFF_TOPICS, type AgentMode } from "@/lib/ai/agents";
+import { agentByKey, decides, HANDOFF_TOPICS, type AgentMode } from "@/lib/ai/agents";
 import { pesoInputToCentavos } from "@/lib/money";
 
 /** Approve, reject or undo an item in the AI feed. The database checks who may decide. */
 export async function decideAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const businessId = String(formData.get("business_id"));
-  const { supabase } = await requireMembership(businessId);
+  const { supabase, role } = await requireMembership(businessId);
   const decision = String(formData.get("decision"));
   if (!["approved", "rejected", "undone"].includes(decision)) return { error: "Unknown choice." };
+  const { data: item } = await supabase.from("ai_actions").select("audience").eq("id", String(formData.get("action_id"))).eq("business_id", businessId).maybeSingle();
+  if (!item || !decides(role, item.audience as "team" | "money")) return { error: "You cannot decide this one." };
   const { error } = await supabase.rpc("decide_ai_action", {
     p_id: String(formData.get("action_id")),
     p_decision: decision,

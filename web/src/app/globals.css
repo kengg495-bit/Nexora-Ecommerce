@@ -96,6 +96,8 @@ code { font-family: var(--font-geist-mono), monospace; font-size: .9em; }
 .side a.nl svg { width: 17px; height: 17px; color: #42547a; flex: none; }
 .side a.nl:hover { background: #ffffff8c; text-decoration: none; }
 .side a.nl[aria-current="page"] { background: var(--active); }
+.side .viewas { display: grid; gap: 4px; margin: 0 0 10px; padding: 0 12px; color: var(--muted); }
+.side .viewas select { width: 100%; padding: 6px 8px; font-size: 13px; }
 .side .side-foot { margin-top: auto; padding-top: 18px; border-top: 1px solid #d6dff1; display: grid; gap: 6px; font-size: 13px; }
 .side .side-foot .email { color: var(--muted); padding: 0 12px; overflow-wrap: anywhere; }
 .side .side-foot a, .side .side-foot button { padding: 6px 12px; border-radius: 8px; color: #111935; text-align: left; }
