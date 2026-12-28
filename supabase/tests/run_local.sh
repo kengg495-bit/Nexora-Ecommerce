@@ -50,4 +50,6 @@ out=$(run supabase/tests/19_verity_bot_check.sql 2>&1) || true
 echo "$out" | grep -q "verity bot checks passed" || { echo "$out"; echo "FAILED: 19_verity_bot_check"; exit 1; }
 out=$(run supabase/tests/20_bot_auto_reply_check.sql 2>&1) || true
 echo "$out" | grep -q "bot auto reply checks passed" || { echo "$out"; echo "FAILED: 20_bot_auto_reply_check"; exit 1; }
+out=$(run supabase/tests/21_bot_timer_check.sql 2>&1) || true
+echo "$out" | grep -q "bot timer checks passed" || { echo "$out"; echo "FAILED: 21_bot_timer_check"; exit 1; }
 echo "All database checks passed"

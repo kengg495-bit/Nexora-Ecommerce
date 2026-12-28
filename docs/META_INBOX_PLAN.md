@@ -61,7 +61,9 @@ Without them, the Inbox page explains what is missing and nothing else changes.
 - The server marks a reply as "on its way" before sending. If it stops right there, the reply is never sent again and
   a person is asked to look.
 - Missed jobs are picked up after the next buyer message, or by `GET /api/cron/bot` with `Authorization: Bearer <CRON_SECRET>`.
-  No timer calls that route yet.
+  A timer in the database (`20261231000002_bot_timer.sql`) looks every minute and calls the route only when a chat is stuck.
+  It needs a secret named `cron_secret` in Supabase Vault, the same text as `CRON_SECRET` in Vercel. Change one, change both.
+  The site's address is written in `bot_wake()`: change it there when the domain changes.
 - Photos and files go to a person. A finished order waits in the Inbox until a person checks and saves it.
 
 ## Checks
@@ -69,6 +71,7 @@ Without them, the Inbox page explains what is missing and nothing else changes.
 - Unit tests: signature check, webhook parsing (Messenger, Instagram, echoes), 24-hour window, token encryption.
 - Database check 17: tokens unreadable by members; inbox rows only for owner/admin/staff/finance; no direct inserts.
 - Database check 20: one job per chat, locks, pause, 24 hours, the bot's own echo, who may touch what.
+- Database check 21: the timer calls only for a stuck chat, and only with a key.
 - End-to-end (`e2e/auto.cjs`): two quick messages get one answer, a whole order, take over and resume.
 - End-to-end: a signed fake webhook creates a thread; an unsigned one is refused; a reply goes to a fake
   Graph API; the AI draft fills the reply box; "Make an order" opens Encode an order with the chat.

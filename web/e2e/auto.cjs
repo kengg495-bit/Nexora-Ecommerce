@@ -106,6 +106,13 @@ async function settled(want) {
   await deliver({ text: "may COD po ba kayo?" }, B);
   ok((await settled(before + 1)) === before + 1, "after Resume it answers again");
 
+  // The server stopped halfway: the message is saved, the job is left behind, and the timer's call answers it.
+  sql(`insert into public.inbox_messages (business_id, thread_id, direction, external_id, body) select business_id, id, 'in', 'm.auto.stuck', 'magkano po ang glow serum?' from public.inbox_threads where id = ${thread}`);
+  sql(`insert into public.bot_jobs (thread_id, business_id, run_after, lock_id, locked_until) select id, business_id, now() - interval '5 minutes', gen_random_uuid(), now() - interval '1 minute' from public.inbox_threads where id = ${thread}`);
+  const timer = (key) => fetch(U + "/api/cron/bot", { headers: { authorization: "Bearer " + key } });
+  ok((await timer("wrong")).status === 401, "the job route refuses a wrong key");
+  ok((await timer("e2e-cron")).status === 200 && (await settled(before + 2)) === before + 2, "a stuck chat is answered after the timer's call");
+
   // Leave it off.
   await p.goto(U + base + "/bot", { waitUntil: "networkidle" });
   await p.uncheck("#bot-auto");
