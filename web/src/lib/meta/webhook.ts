@@ -37,6 +37,12 @@ export function verifyChallenge(params: URLSearchParams, verifyToken: string) {
   return params.get("hub.challenge");
 }
 
+/** Text the database can hold: no NUL character, and no half of an emoji where a long text is cut. */
+const clean = (s: unknown) => String(s ?? "").replace(/\0/g, "").slice(0, 4000).replace(/[\uD800-\uDBFF]$/, "");
+
+/** True when the database refused the message itself (bad data), so saving it again can never work. */
+export const neverSaves = (code: string | undefined) => /^(22|23)|^P0001$/.test(code ?? "");
+
 type RawMessaging = {
   sender?: { id?: string };
   recipient?: { id?: string };
@@ -77,14 +83,14 @@ export function parseWebhook(body: unknown): InboxEvent[] {
         }));
         out.push({
           platform, accountId, customerId, direction: echo ? "out" : "in", externalId: m.message.mid.slice(0, 200),
-          text: String(m.message.text ?? "").slice(0, 4000), attachments, at,
+          text: clean(m.message.text), attachments, at,
         });
       } else if (m?.postback && sender && sender !== accountId) {
         // A button the buyer pressed: shown as what the button said.
         out.push({
           platform, accountId, customerId: sender, direction: "in",
           externalId: String(m.postback.mid ?? `postback.${sender}.${at.getTime()}`).slice(0, 200),
-          text: String(m.postback.title ?? m.postback.payload ?? "").slice(0, 4000), attachments: [], at,
+          text: clean(m.postback.title ?? m.postback.payload), attachments: [], at,
         });
       }
     }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { parseWebhook, replyWindow, verifyChallenge, verifySignature } from "../src/lib/meta/webhook.ts";
+import { neverSaves, parseWebhook, replyWindow, verifyChallenge, verifySignature } from "../src/lib/meta/webhook.ts";
 import { decryptToken, encryptToken } from "../src/lib/meta/tokens.ts";
 import { buyerText, conversationText, responderFacts, responderSystem } from "../src/lib/ai/chatResponder.ts";
 
@@ -87,4 +87,16 @@ test("chat responder: facts only, buyer words for encoding", () => {
   ];
   assert.equal(conversationText(msgs), "Buyer: Hm po Glow Serum?\nShop: ₱599 po\nBuyer: Ana Test 0917 555 2001, Antipolo");
   assert.equal(buyerText(msgs), "Hm po Glow Serum?\nAna Test 0917 555 2001, Antipolo");
+});
+
+test("saving: bad data is skipped, any other failure makes Meta send again", () => {
+  assert.equal(neverSaves("22P05"), true);
+  assert.equal(neverSaves("23514"), true);
+  for (const code of ["", undefined, "42501", "40P01", "57014", "PGRST002"]) assert.equal(neverSaves(code), false, String(code));
+});
+
+test("parse: text the database cannot hold is cleaned", () => {
+  const read = (text: string) => parseWebhook({ object: "page", entry: [{ id: "P", messaging: [{ sender: { id: "B" }, recipient: { id: "P" }, timestamp: 1, message: { mid: "m", text } }] }] })[0].text;
+  assert.equal(read("a\0b"), "ab");
+  assert.equal(read("x".repeat(3999) + "😀"), "x".repeat(3999));
 });
