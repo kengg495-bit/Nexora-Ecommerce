@@ -108,6 +108,16 @@ const buyerMessage = (mid, text, at = Date.now()) => ({
   await p.waitForURL(/\/orders\/new\?thread=/);
   ok((await p.inputValue("#chat")).includes("Mika Test 0917 555 3001"), "Encode an order starts with the buyer's chat");
 
+  // When saving fails, Meta is told so and sends the message again: nothing is lost.
+  const fn = "function public.inbox_record_message(text, text, text, text, text, text, jsonb, timestamptz, uuid, boolean)";
+  const late = buyerMessage("m.e2e.late", "May kulay blue po ba?");
+  sql(`revoke execute on ${fn} from service_role`);
+  let refused;
+  try { refused = await webhook(late); } finally { sql(`grant execute on ${fn} to service_role`); }
+  ok(refused === 500, "a message that could not be saved is not answered with ok");
+  ok((await webhook(late)) === 200, "the same message sent again is accepted");
+  ok(sql("select count(*) from public.inbox_messages where external_id = 'm.e2e.late'") === "1", "and it is saved once, before the ok");
+
   // Done, then a new buyer message opens it again.
   await p.goBack();
   await p.waitForSelector(".inbox-head");

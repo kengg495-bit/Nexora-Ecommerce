@@ -1,13 +1,13 @@
 import "server-only";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { agentByKey, aiMonthlyRuns, type AgentMode } from "@/lib/ai/agents";
+import { AgentBlocked, agentByKey, aiMonthlyRuns, type AgentMode } from "@/lib/ai/agents";
 
 // One door for every AI call: checks the helper is live and switched on, checks the monthly
 // allowance, runs it, and logs tokens to ai_runs (whether it worked or not).
 
 export type Usage = { model: string; input_tokens: number; output_tokens: number };
-export class AgentBlocked extends Error {}
+export { AgentBlocked };
 
 /** The mode the owner chose for a helper; "ask" when never set. */
 export async function agentMode(supabase: SupabaseClient, businessId: string, agent: string): Promise<AgentMode> {
