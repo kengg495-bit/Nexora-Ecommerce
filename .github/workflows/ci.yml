@@ -82,7 +82,7 @@ jobs:
           node e2e/fake-anthropic.mjs > fake-ai.log 2>&1 &
           # The fake server also stands in for Meta (META_GRAPH_URL). Test-only values, not real secrets.
           ANTHROPIC_API_KEY=sk-test-fake ANTHROPIC_BASE_URL=http://127.0.0.1:4555 \
-          META_APP_ID=e2e-app META_APP_SECRET=e2e-meta-secret META_VERIFY_TOKEN=e2e-verify \
+          META_APP_ID=e2e-app META_APP_SECRET=e2e-meta-secret META_VERIFY_TOKEN=e2e-verify CRON_SECRET=e2e-cron \
           TOKEN_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef META_GRAPH_URL=http://127.0.0.1:4555 \
           npx next start -p 3000 > next.log 2>&1 &
           for i in $(seq 1 30); do curl -sf localhost:3000 -o /dev/null && break; sleep 1; done
