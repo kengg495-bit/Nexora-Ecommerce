@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireMembership, CAN_WRITE, MANAGES, ROLE_LABEL, SETS_COSTS } from "@/lib/auth";
+import { audiencesFor, requireMembership, CAN_WRITE, MANAGES, ROLE_LABEL, SETS_COSTS } from "@/lib/auth";
 import { agentByKey } from "@/lib/ai/agents";
 import { chatText } from "@/lib/ai/chatModel";
 import { draftCollect } from "@/lib/ai/codRiskCheck";
@@ -280,11 +280,13 @@ export async function decideChatJob(businessId: string, messageId: string, decis
   const { supabase, role, business } = await requireMembership(businessId);
   const { data: m } = await supabase.from("ai_chat_messages")
     .select("id, action, action_data, action_status")
-    .eq("id", messageId).eq("business_id", business.id).maybeSingle();
+    .eq("id", messageId).eq("business_id", business.id).in("audience", audiencesFor(role)).maybeSingle();
   if (!m?.action) return { ok: false, error: "This job is no longer here." };
   const done = () => revalidatePath(`/b/${business.id}`, "layout");
   const set = (status: string, result?: string) =>
     supabase.rpc("ai_chat_set_action", { p_id: m.id, p_status: status, p_result: result ?? null });
+
+  if (!(m.action === "file_claim" ? SETS_COSTS : CAN_WRITE).includes(role)) return { ok: false, error: "You cannot decide this one." };
 
   if (decision === "dismiss") {
     const { data: changed, error } = await set("dismissed", "Dismissed");

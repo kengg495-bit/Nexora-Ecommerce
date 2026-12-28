@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireMembership } from "@/lib/auth";
+import { requireMembership, SETS_COSTS } from "@/lib/auth";
 import { KINDS, type ImportKind, type ImportOptions, type Mapping } from "@/lib/imports.ts";
 import { saveImport, type SaveResult } from "@/lib/importSave";
 
@@ -32,10 +32,14 @@ export async function runImport(input: {
   mapping: Mapping;
   options: ImportOptions;
 }): Promise<ImportResult> {
-  const { supabase, role } = await requireMembership(input.businessId);
+  const { supabase, role, realRole } = await requireMembership(input.businessId);
   if (!KINDS[input.kind]) return { ok: false, error: "Unknown file type." };
   if (role === "viewer" || role === "partner") return { ok: false, error: "Your role can read reports but not upload files." };
   if (input.kind === "ad_spend" && role !== "owner" && role !== "admin") return { ok: false, error: "Only the owner or an admin can upload ad spend." };
+  // For real staff the database refuses each cost; in "View as" it sees the owner, so the app refuses.
+  if (role !== realRole && input.kind === "products" && input.mapping.fields.cost && !SETS_COSTS.includes(role)) {
+    return { ok: false, error: "Staff cannot set product costs. Leave the cost column out, or go back to Owner." };
+  }
   if (!Array.isArray(input.rows) || input.rows.length === 0) return { ok: false, error: "The file has no rows." };
   if (input.rows.length > MAX_ROWS) return { ok: false, error: `Up to ${MAX_ROWS.toLocaleString()} rows per upload. Split the file.` };
   for (const f of KINDS[input.kind].fields) {

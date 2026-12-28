@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireMembership } from "@/lib/auth";
+import { audiencesFor, requireMembership } from "@/lib/auth";
 import { SHIP_DAYS } from "@/lib/attention";
 import { RTS_STATUSES } from "@/lib/orderFlow";
 import { buildQueue, leftToDo, type QueueOrder } from "@/lib/queue";
@@ -18,7 +18,7 @@ function dates() {
 
 export default async function MyQueue({ params }: PageProps<"/b/[businessId]/queue">) {
   const { businessId } = await params;
-  const { supabase, user, business } = await requireMembership(businessId);
+  const { supabase, user, role, business } = await requireMembership(businessId);
   const base = `/b/${business.id}`;
   const { today, since } = dates();
 
@@ -31,7 +31,7 @@ export default async function MyQueue({ params }: PageProps<"/b/[businessId]/que
     supabase.from("ai_actions").select("ref_id").eq("business_id", business.id)
       .eq("status", "needs_ok").eq("kind", "cod_confirm").limit(300),
     supabase.from("ai_actions").select("id", { count: "exact", head: true }).eq("business_id", business.id)
-      .eq("status", "needs_ok").neq("kind", "cod_confirm"),
+      .eq("status", "needs_ok").neq("kind", "cod_confirm").in("audience", audiencesFor(role)),
     supabase.from("products").select("id, name, sku, stock_tracked, stock_on_hand, low_stock_at")
       .eq("business_id", business.id).eq("is_active", true).eq("stock_tracked", true).limit(2000),
   ]);

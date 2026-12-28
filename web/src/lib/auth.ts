@@ -1,9 +1,11 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 import type { Job, Role } from "@/lib/roles";
+import { effectiveView, VIEW_COOKIE } from "@/lib/viewAs";
 
-export { CAN_WRITE, JOB_HELP, JOB_LABEL, MANAGES, ROLE_HELP, ROLE_LABEL, SEES_MONEY, SETS_COSTS, type Job, type Role } from "@/lib/roles";
+export { audiencesFor, CAN_WRITE, JOB_HELP, JOB_LABEL, MANAGES, ROLE_HELP, ROLE_LABEL, SEES_MONEY, SETS_COSTS, type Job, type Role } from "@/lib/roles";
 
 /** Only a safe, same-site path is allowed as a redirect target. */
 export function safeNext(next: unknown, fallback = "/businesses") {
@@ -60,10 +62,14 @@ export async function myBusinesses() {
   return { supabase, user, list };
 }
 
-/** The signed-in user's role in a business, or a redirect if they are not a member. */
+/**
+ * The signed-in user's role in a business, or a redirect if they are not a member. An owner using "View as"
+ * gets the role they picked, so every page and action follows it; `realRole` stays the true one.
+ */
 export async function requireMembership(businessId: string) {
   const { supabase, user, list } = await myBusinesses();
   const current = list.find((m) => m.business.id === businessId);
   if (!current) redirect("/businesses");
-  return { supabase, user, list, role: current.role, job: current.job, business: current.business };
+  const view = effectiveView(current, businessId, (await cookies()).get(VIEW_COOKIE)?.value);
+  return { supabase, user, list, role: view.role, job: view.job, realRole: current.role, business: current.business };
 }

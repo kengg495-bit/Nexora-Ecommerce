@@ -94,7 +94,7 @@ export async function draftInboxReply(businessId: string, threadId: string): Pro
 /** Done / open again. */
 export async function setThreadStatus(businessId: string, threadId: string, status: "open" | "done"): Promise<InboxResult> {
   const { m, t } = await thread(businessId, threadId);
-  if (!t) return { ok: false, error: "This chat was not found." };
+  if (!t || !CAN_WRITE.includes(m.role)) return { ok: false, error: "This chat was not found." };
   const { error } = await m.supabase.from("inbox_threads").update({ status, unread: 0 }).eq("id", t.id);
   if (error) return { ok: false, error: "Could not change it. Please try again." };
   revalidatePath(`/b/${m.business.id}/inbox`);
@@ -118,7 +118,7 @@ export async function disconnectChannel(businessId: string, connectionId: string
 /** Opening a chat marks it read. */
 export async function markThreadRead(businessId: string, threadId: string): Promise<InboxResult> {
   const { m, t } = await thread(businessId, threadId);
-  if (!t) return { ok: false, error: "Not found." };
+  if (!t || !CAN_WRITE.includes(m.role)) return { ok: false, error: "Not found." };
   await m.supabase.from("inbox_threads").update({ unread: 0 }).eq("id", t.id).gt("unread", 0);
   return { ok: true };
 }

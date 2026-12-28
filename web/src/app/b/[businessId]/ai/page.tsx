@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyText, DecideButtons, SetCostForm } from "./AiForms";
 import { NavIcon } from "@/components/NavIcon";
-import { MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
+import { audiencesFor, MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
 import { agentByKey, AGENTS, decides, isWorking } from "@/lib/ai/agents";
 import { formatPeso } from "@/lib/money";
 
@@ -36,6 +36,7 @@ export default async function AiFeedPage({ params, searchParams }: PageProps<"/b
     .from("ai_actions")
     .select("id, agent, kind, status, audience, title, detail, why, effect_centavos, ref_id, created_at, decided_at")
     .eq("business_id", business.id)
+    .in("audience", audiencesFor(role))
     .order("created_at", { ascending: false })
     .limit(100);
   if (view === "open") q = q.eq("status", "needs_ok");
