@@ -37,11 +37,11 @@ export function verifyChallenge(params: URLSearchParams, verifyToken: string) {
   return params.get("hub.challenge");
 }
 
-/** Text the database can hold: no NUL character, and no half of an emoji where a long text is cut. */
-const clean = (s: unknown) => String(s ?? "").replace(/\0/g, "").slice(0, 4000).replace(/[\uD800-\uDBFF]$/, "");
+/** Text the database can hold: no NUL character and no half of an emoji. */
+const clean = (s: unknown) => String(s ?? "").slice(0, 4000).replace(/[\0\p{Surrogate}]/gu, "");
 
 /** True when the database refused the message itself (bad data), so saving it again can never work. */
-export const neverSaves = (code: string | undefined) => /^(22|23)|^P0001$/.test(code ?? "");
+export const neverSaves = (code: string | undefined) => /^(22|23)|^(P0001|PGRST102)$/.test(code ?? "");
 
 type RawMessaging = {
   sender?: { id?: string };
@@ -72,7 +72,8 @@ export function parseWebhook(body: unknown): InboxEvent[] {
     for (const m of entry.messaging) {
       const sender = String(m?.sender?.id ?? "");
       const recipient = String(m?.recipient?.id ?? "");
-      const at = new Date(typeof m?.timestamp === "number" ? m.timestamp : Date.now());
+      const sent = new Date(typeof m?.timestamp === "number" ? m.timestamp : NaN);
+      const at = Number.isNaN(sent.getTime()) ? new Date() : sent;
       if (m?.message && !m.message.is_deleted && m.message.mid) {
         const echo = Boolean(m.message.is_echo) || sender === accountId;
         const customerId = echo ? recipient : sender;

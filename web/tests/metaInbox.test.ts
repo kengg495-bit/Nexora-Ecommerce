@@ -92,6 +92,7 @@ test("chat responder: facts only, buyer words for encoding", () => {
 test("saving: bad data is skipped, any other failure makes Meta send again", () => {
   assert.equal(neverSaves("22P05"), true);
   assert.equal(neverSaves("23514"), true);
+  assert.equal(neverSaves("PGRST102"), true);
   for (const code of ["", undefined, "42501", "40P01", "57014", "PGRST002"]) assert.equal(neverSaves(code), false, String(code));
 });
 
@@ -99,4 +100,7 @@ test("parse: text the database cannot hold is cleaned", () => {
   const read = (text: string) => parseWebhook({ object: "page", entry: [{ id: "P", messaging: [{ sender: { id: "B" }, recipient: { id: "P" }, timestamp: 1, message: { mid: "m", text } }] }] })[0].text;
   assert.equal(read("a\0b"), "ab");
   assert.equal(read("x".repeat(3999) + "😀"), "x".repeat(3999));
+  assert.equal(read("hi \ud83d po 😀"), "hi  po 😀");
+  const [e] = parseWebhook({ object: "page", entry: [{ id: "P", messaging: [{ sender: { id: "B" }, recipient: { id: "P" }, timestamp: 1e300, message: { mid: "m", text: "hi" } }] }] });
+  assert.ok(e.at.getTime() > 0, "a broken time becomes now");
 });
