@@ -5,6 +5,9 @@
 //   off  = the helper is switched off
 import type { Role } from "@/lib/roles";
 
+/** An AI call that was not allowed: the helper is off, or the allowance is used up. */
+export class AgentBlocked extends Error {}
+
 export type AgentMode = "ask" | "auto" | "off";
 export type Agent = {
   key: string;
