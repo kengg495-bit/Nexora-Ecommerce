@@ -15,8 +15,10 @@ begin
     return 'nothing';
   end if;
   select decrypted_secret into key from vault.decrypted_secrets where name = 'cron_secret';
-  if coalesce(btrim(key), '') = '' then return 'no key'; end if;
-  perform net.http_get(url := 'https://verity-web-seven.vercel.app/api/cron/bot', headers := jsonb_build_object('Authorization', 'Bearer ' || btrim(key)));
+  key := btrim(key, E' \t\r\n');   -- a pasted key may bring a space or a line break
+  if coalesce(key, '') = '' then return 'no key'; end if;
+  perform net.http_get(url := 'https://verity-web-seven.vercel.app/api/cron/bot', headers := jsonb_build_object('Authorization', 'Bearer ' || key),
+    timeout_milliseconds := 5000);
   return 'called';
 end;
 $$;
@@ -29,7 +31,7 @@ do $do$ begin
     return;
   end if;
   create extension if not exists pg_cron;
-  create extension if not exists pg_net;
+  create extension if not exists pg_net with schema extensions;
   -- The same name again replaces the job, so there is only ever one of each.
   perform cron.schedule('verity-bot-timer', '* * * * *', 'select public.bot_wake()');
   -- Each run leaves a line in the timer's own log: keep a week.

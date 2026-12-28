@@ -5,7 +5,7 @@ create schema vault;
 create table vault.decrypted_secrets (name text, decrypted_secret text);
 create schema net;
 create table net.calls (url text, headers jsonb);
-create function net.http_get(url text, headers jsonb) returns bigint language sql as $$ insert into net.calls values (url, headers); select 1::bigint $$;
+create function net.http_get(url text, headers jsonb, timeout_milliseconds int) returns bigint language sql as $$ insert into net.calls values (url, headers); select 1::bigint $$;
 
 do $$ declare t uuid; b uuid; begin
   delete from public.bot_jobs;
