@@ -8,7 +8,7 @@ import { EMPTY_ORDER, type SellerOrder, type SellerStage } from "@/lib/ai/seller
 import { splitAddress } from "@/lib/freeReader";
 import { formatPeso } from "@/lib/money";
 import type { SaveResult } from "../orders/new/actions";
-import { askBot, saveBotInfo, saveChatOrder, type BotAnswer } from "./actions";
+import { askBot, saveBotAuto, saveBotInfo, saveChatOrder, type BotAnswer } from "./actions";
 
 const BOXES = [
   ["payment", "How can buyers pay?", "COD nationwide at GCash po"],
@@ -16,6 +16,39 @@ const BOXES = [
   ["delivery", "How long is delivery?", "2 to 3 days po Metro Manila, 4 to 7 days provincial"],
   ["location", "Where is your shop?", "Online shop lang po kami, from Makati"],
 ] as const;
+
+/** The switch for real buyers. */
+export function BotAutoForm({ businessId, on, budget, pages, replies, cost }: { businessId: string; on: boolean; budget: number; pages: number; replies: number; cost: number }) {
+  const [auto, setAuto] = useState(on);
+  const [pesos, setPesos] = useState(String(budget));
+  const [state, setState] = useState<FormState>();
+  const [saving, start] = useTransition();
+  return (
+    <form className="card stack" onSubmit={(e) => {
+      e.preventDefault();
+      start(async () => {
+        try { setState(await saveBotAuto(businessId, auto, pesos)); } catch { setState({ error: "Could not save. Check your internet and try again." }); }
+      });
+    }}>
+      <h2>Answer real buyers</h2>
+      <label className="row" style={{ gap: 8 }}>
+        <input id="bot-auto" type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); setState(undefined); }} />
+        The bot answers new messages on your connected Pages
+      </label>
+      {pages === 0 && <p className="muted small">No Page is connected yet. Connect one in the <Link href={`/b/${businessId}/inbox`}>Inbox</Link> first.</p>}
+      <p className="muted small">
+        When someone on your team replies in a chat, the bot goes quiet there until you press Resume bot or Mark done. Turn off Facebook&apos;s own instant replies first: they look like a person replying.
+      </p>
+      <div>
+        <label htmlFor="bot-budget">Most the AI may cost in a month (₱)</label>
+        <input id="bot-budget" type="text" inputMode="numeric" maxLength={6} value={pesos} onChange={(e) => { setPesos(e.target.value); setState(undefined); }} />
+        <p className="muted small">This month: {replies} replies, about ₱{cost.toFixed(2)} at paid AI prices. After the limit, ready answers still go out and the rest waits for your team.</p>
+      </div>
+      <FormMessage state={state} />
+      <div><button type="submit" className="btn pri" disabled={saving}>{saving ? "Saving…" : "Save"}</button></div>
+    </form>
+  );
+}
 
 export function BotInfoForm({ businessId, saved }: { businessId: string; saved: BotInfo }) {
   const [info, setInfo] = useState(saved);
@@ -72,18 +105,21 @@ export function BotInfoForm({ businessId, saved }: { businessId: string; saved: 
 }
 
 const NEED: Record<string, string> = { product: "product and quantity", name: "full name", phone: "mobile number", address: "complete address", payment: "how they will pay" };
-type Sale = { order: SellerOrder; missing: string[]; total: number; stage: SellerStage };
+export type Sale = { order: SellerOrder; missing: string[]; total: number; stage: SellerStage };
 const NO_SALE: Sale = { order: EMPTY_ORDER, missing: Object.keys(NEED), total: 0, stage: "talking" };
 
 type Saved = Extract<SaveResult, { ok: true }>;
 /** A finished chat order goes to Orders only when a person presses Save. */
-function SaveOrder({ businessId, sale, shipping, onSaved, saving, start }: { businessId: string; sale: Sale; shipping: string; onSaved: (r: Saved) => void; saving: boolean; start: TransitionStartFunction }) {
+export function SaveOrder({ sale, shipping, onSave, onSaved, saving, start }: {
+  sale: Sale; shipping: string; onSave: (checked: { fee: string; city: string; province: string }, anyway: boolean) => Promise<SaveResult>;
+  onSaved: (r: Saved) => void; saving: boolean; start: TransitionStartFunction;
+}) {
   const place = splitAddress(sale.order.address);
   const [form, setForm] = useState({ fee: "", city: place.city, province: place.province });
   const [failed, setFailed] = useState<Extract<SaveResult, { ok: false }> | null>(null);
   const save = (anyway: boolean) => start(async () => {
     try {
-      const r = await saveChatOrder(businessId, sale.order, form, sale.total, anyway);
+      const r = await onSave(form, anyway);
       if (r.ok) onSaved(r); else setFailed(r);
     } catch { setFailed({ ok: false, error: "No answer. Look in Orders first, then try again." }); }
   });
@@ -188,7 +224,7 @@ export function BotTestChat({ businessId, shipping }: { businessId: string; ship
           </ul>
           {sale.missing.length > 0 && <p className="small" style={{ margin: "6px 0 0" }}>Still needed: {sale.missing.map((m) => NEED[m]).join(", ")}</p>}
           {sale.stage === "done" && !saved && lines.some((l) => l.by === "person") && <p className="small" style={{ margin: "6px 0 0" }}><b>Part of this chat went to your team. Read it before you save.</b></p>}
-          {sale.stage === "done" && !saved && <SaveOrder key={JSON.stringify(o)} businessId={businessId} sale={sale} shipping={shipping} onSaved={setSaved} saving={saving} start={startSave} />}
+          {sale.stage === "done" && !saved && <SaveOrder key={JSON.stringify(o)} sale={sale} shipping={shipping} onSave={(checked, anyway) => saveChatOrder(businessId, o, checked, sale.total, anyway)} onSaved={setSaved} saving={saving} start={startSave} />}
           {/* One order per chat: later changes are made in Orders. */}
           {saved && (
             <p className="notice ok small" role="status" style={{ marginTop: 10 }}>

@@ -6,7 +6,7 @@ import { chatJson } from "@/lib/ai/chatModel";
 import { aiEnabled } from "@/lib/ai/readOrder";
 import { runAgent } from "@/lib/ai/runner";
 import { readOrder, type SellerOrder } from "@/lib/ai/seller";
-import { botTurn, type BotTurn } from "@/lib/ai/sellerBot";
+import { botProducts, botTurn, type BotTurn } from "@/lib/ai/sellerBot";
 import { readBotInfo, type BotInfo, type BotMessage } from "@/lib/shopBot";
 import type { FormState } from "@/components/FormMessage";
 import { draftFromChat } from "@/lib/chatOrder";
@@ -19,6 +19,18 @@ export async function saveBotInfo(businessId: string, input: BotInfo): Promise<F
   if (error) return { error: "Could not save. Please try again." };
   revalidatePath(`/b/${business.id}/bot`);
   return { message: "Saved. The bot uses these now." };
+}
+
+/** Auto-reply on the shop's connected Pages: on or off, and the most the AI may cost in a month. */
+export async function saveBotAuto(businessId: string, on: boolean, budget: string): Promise<FormState> {
+  const { supabase, role, business } = await requireMembership(businessId);
+  if (!MANAGES.includes(role)) return { error: "Only the owner or an admin can change this." };
+  const pesos = String(budget ?? "").trim();
+  if (!/^\d{1,6}$/.test(pesos) || Number(pesos) > 100_000) return { error: "Enter the monthly budget in whole pesos, up to 100,000." };
+  const { error } = await supabase.from("businesses").update({ bot_auto: on === true, bot_budget_centavos: Number(pesos) * 100 }).eq("id", business.id);
+  if (error) return { error: "Could not save. Please try again." };
+  revalidatePath(`/b/${business.id}/bot`);
+  return { message: on ? "Saved. The bot answers new buyer messages now." : "Saved. The bot does not answer buyers." };
 }
 
 export type BotAnswer = ({ ok: true } & BotTurn) | { ok: false; error: string };
@@ -39,9 +51,7 @@ export async function askBot(businessId: string, input: string, chat: BotMessage
   if (biz.error || list.error) return { ok: false, error: "Could not read your shop's answers. Please try again." };
   const info = readBotInfo(biz.data.bot_info);
   const handoff = (biz.data.ai_handoff as string[] | null) ?? [];
-  const products = list.data.map((p) => ({
-    name: p.name as string, price_centavos: Number(p.selling_price_centavos) || null, in_stock: p.stock_tracked ? Number(p.stock_on_hand) > 0 : null,
-  }));
+  const products = botProducts(list.data);
 
   const turn = await botTurn({
     shop: business.name, message, all, orderSoFar, info, products, handoff,

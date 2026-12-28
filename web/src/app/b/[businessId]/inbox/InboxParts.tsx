@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { disconnectChannel, draftInboxReply, markThreadRead, sendInboxReply, setThreadStatus } from "./actions";
+import { formatPeso } from "@/lib/money";
+import { SaveOrder, type Sale } from "../bot/BotParts";
+import { disconnectChannel, draftInboxReply, markThreadRead, saveThreadOrder, sendInboxReply, setBotPaused, setThreadStatus } from "./actions";
 
 /** Keeps the inbox fresh: checks for new messages every few seconds, marks the open chat read, scrolls down. */
 export function InboxLive({ businessId, threadId, unread }: { businessId: string; threadId: string | null; unread: number }) {
@@ -92,6 +94,47 @@ export function ThreadButtons({ businessId, threadId, status }: { businessId: st
       })}>
       {status === "open" ? "Mark done" : "Open again"}
     </button>
+  );
+}
+
+/** What the bot is doing in this chat, with Pause and Resume. */
+export function BotLine({ businessId, threadId, paused, needs }: { businessId: string; threadId: string; paused: boolean; needs: string | null }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="row small" id="bot-line" style={{ padding: "8px 14px", justifyContent: "space-between", borderBottom: "1px solid var(--line)" }}>
+      <span>
+        {paused ? <><b>Bot paused.</b> A person answers this chat.</> : needs ? <><b>Needs a person.</b> {needs}</> : <><b>Bot is answering.</b> Reply yourself to take over.</>}
+        {error && <span role="alert" className="warn-text"> {error}</span>}
+      </span>
+      <button type="button" className="btn small" disabled={pending} onClick={() => start(async () => {
+        const r = await setBotPaused(businessId, threadId, !paused);
+        setError(r.ok ? null : r.error);
+        router.refresh();
+      })}>{paused ? "Resume bot" : "Pause bot"}</button>
+    </div>
+  );
+}
+
+/** The order the bot took in this chat. A person checks it, then saves it. */
+export function BotOrder({ businessId, threadId, sale, shipping, savedRef }: { businessId: string; threadId: string; sale: Sale; shipping: string; savedRef: string | null }) {
+  const router = useRouter();
+  const [saving, start] = useTransition();
+  const o = sale.order;
+  return (
+    <div className="notice" id="bot-order" style={{ margin: 12 }}>
+      <b>Order complete</b>
+      <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+        {o.items.map((i) => <li key={i.product}>{i.qty} x {i.product}</li>)}
+        <li>Total {formatPeso(sale.total)} before shipping</li>
+        {[o.name, o.phone, o.address, o.payment].filter(Boolean).map((v) => <li key={v}>{v}</li>)}
+      </ul>
+      {savedRef
+        ? <p className="small" role="status" style={{ margin: "8px 0 0" }}>Saved as <b>{savedRef}</b>. <Link href={`/b/${businessId}/orders?q=${encodeURIComponent(savedRef)}`}>See it in Orders</Link></p>
+        : <SaveOrder key={JSON.stringify(o)} sale={sale} shipping={shipping} saving={saving} start={start} onSaved={() => router.refresh()}
+            onSave={(checked, anyway) => saveThreadOrder(businessId, threadId, checked, sale.total, anyway)} />}
+    </div>
   );
 }
 

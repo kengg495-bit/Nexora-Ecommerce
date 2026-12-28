@@ -1,5 +1,5 @@
 // The Verity Bot's whole decision for one buyer message: ready answers, the AI Seller, or a person.
-// The test chat uses it now and real Pages will use the same one, so what the owner tests is what buyers get.
+// The test chat and the auto-reply on real Pages both use it, so what the owner tests is what buyers get.
 // It reads no database and knows no signed-in user: the caller brings the shop's data and the way to ask the AI.
 import { AgentBlocked, HANDOFF_TOPICS } from "./agents.ts";
 import { conversationText } from "./chatResponder.ts";
@@ -21,7 +21,11 @@ export type BotAi = {
 };
 
 /** `usedAi`: the AI was asked, even when its reply was then held back. `cost`: pesos at paid AI prices. */
-export type BotTurn = { by: "rules" | "ai" | "person"; usedAi: boolean; cost: number; text: string; note?: string; order: SellerOrder; missing: string[]; total: number; stage: SellerStage };
+export type BotTurn = { by: "rules" | "ai" | "person"; usedAi: boolean; cost: number; text: string; note?: string; /** The AI did not answer (busy or down): another try may work. */ aiFailed?: boolean; order: SellerOrder; missing: string[]; total: number; stage: SellerStage };
+
+/** The shop's product rows as the bot reads them. */
+export const botProducts = (rows: { name: unknown; selling_price_centavos: unknown; stock_tracked: unknown; stock_on_hand: unknown }[]): BotProduct[] =>
+  rows.map((p) => ({ name: String(p.name), price_centavos: Number(p.selling_price_centavos) || null, in_stock: p.stock_tracked ? Number(p.stock_on_hand) > 0 : null }));
 
 /** `all`: the chat before this message, oldest first. */
 export async function botTurn(o: {
@@ -96,6 +100,6 @@ export async function botTurn(o: {
     if (e instanceof AgentBlocked) return without(e.message, order);
     const why = e instanceof Error ? e.message : "";
     console.error("verity bot: AI call failed:", why.slice(0, 80)); // a status or a timeout, never the chat
-    return without(why.endsWith(" 429") ? "The AI reached its limit for now." : "The AI is busy right now.", order);
+    return { ...without(why.endsWith(" 429") ? "The AI reached its limit for now." : "The AI is busy right now.", order), aiFailed: true };
   }
 }

@@ -9,6 +9,11 @@ import { aiEnabled } from "@/lib/ai/readOrder";
 import { AgentBlocked, runAgent } from "@/lib/ai/runner";
 import { adminDb, connectionToken, GraphError, metaMissing, sendText } from "@/lib/meta/graph";
 import { replyWindow } from "@/lib/meta/webhook";
+import { orderTotal, readOrder } from "@/lib/ai/seller";
+import { botProducts } from "@/lib/ai/sellerBot";
+import { orderMark, savingMark } from "@/lib/botQueue";
+import { saveChatOrder } from "../bot/actions";
+import type { SaveResult } from "../orders/new/actions";
 
 // The Inbox. Reads run as the signed-in person (row security decides). Sending needs the Page's token,
 // which only the server can read, so it happens with the server's own client after the checks here.
@@ -42,6 +47,9 @@ export async function sendInboxReply(businessId: string, threadId: string, input
   try {
     const token = await connectionToken(db, t.connection_id);
     if (!token) return { ok: false, error: "This Page has no saved access. Connect it again." };
+    // Quiet the bot before this leaves, so the buyer never gets two answers.
+    const quiet = await db.rpc("bot_pause", { p_thread: t.id });
+    if (quiet.error) return { ok: false, error: "Could not send. Please try again." };
     const mid = await sendText(token, t.external_user_id, text);
     const { data: acct } = await db.from("channel_connections").select("platform, external_id").eq("id", t.connection_id).single();
     await db.rpc("inbox_record_message", {
@@ -91,11 +99,54 @@ export async function draftInboxReply(businessId: string, threadId: string): Pro
   }
 }
 
+/** Quiet the bot in one chat, or let it answer again from the buyer's next message. */
+export async function setBotPaused(businessId: string, threadId: string, paused: boolean): Promise<InboxResult> {
+  const { m, t } = await thread(businessId, threadId);
+  if (!t || !CAN_WRITE.includes(m.role)) return { ok: false, error: "This chat was not found." };
+  const { error } = await m.supabase.from("inbox_threads").update({ bot_paused_at: paused ? new Date().toISOString() : null, bot_needs: null }).eq("id", t.id);
+  if (error) return { ok: false, error: "Could not change it. Please try again." };
+  revalidatePath(`/b/${m.business.id}/inbox`);
+  return { ok: true };
+}
+
+/** Saves the order the bot finished in this chat, once a person has checked it. The order is read from the chat, not the browser. */
+export async function saveThreadOrder(businessId: string, threadId: string, checked: { fee: string; city: string; province: string }, shownTotal: number, anyway: boolean): Promise<SaveResult> {
+  const { m, t } = await thread(businessId, threadId);
+  if (!t || !CAN_WRITE.includes(m.role)) return { ok: false, error: "This chat was not found." };
+  const [row, list] = await Promise.all([
+    m.supabase.from("inbox_threads").select("bot_order, bot_order_done, bot_order_ref").eq("id", t.id).single(),
+    m.supabase.from("products").select("name, selling_price_centavos, stock_tracked, stock_on_hand").eq("business_id", m.business.id).eq("is_active", true).order("name").limit(1000),
+  ]);
+  if (row.error || list.error) return { ok: false, error: "Could not read this chat's order. Please try again." };
+  const ref = row.data.bot_order_ref as string | null;
+  if (orderMark(ref).state === "saving") return { ok: false, error: "Someone is saving this order right now. Reload the page in a moment." };
+  if (!row.data.bot_order_done || orderMark(ref).state === "saved") return { ok: false, error: "This order changed or is already saved. Reload the page." };
+  const order = readOrder(row.data.bot_order);
+  if (orderTotal(order, botProducts(list.data)) !== shownTotal) return { ok: false, error: "The order or a price changed. Reload the page and check it again." };
+  // Mark it first: of two people pressing Save together, only one gets the mark. When the buyer changes the
+  // order meanwhile, the bot removes the mark, and the changed order stays open to save.
+  const db = adminDb();
+  const mark = savingMark();
+  const free = db.from("inbox_threads").update({ bot_order_ref: mark }).eq("id", t.id).eq("bot_order", JSON.stringify(row.data.bot_order));
+  const taken = await (ref ? free.eq("bot_order_ref", ref) : free.is("bot_order_ref", null)).select("id");
+  if (taken.error || !taken.data.length) return { ok: false, error: "This order changed or someone else is saving it. Reload the page." };
+  let saved: string | null = null;
+  try {
+    const r = await saveChatOrder(m.business.id, order, checked, shownTotal, anyway);
+    if (r.ok) saved = r.ref;
+    return r;
+  } finally {
+    const { error } = await db.from("inbox_threads").update({ bot_order_ref: saved }).eq("id", t.id).eq("bot_order_ref", mark);
+    if (error) console.error("inbox: could not mark the order as saved", error.code);
+    if (saved) revalidatePath(`/b/${m.business.id}/inbox`);
+  }
+}
+
 /** Done / open again. */
 export async function setThreadStatus(businessId: string, threadId: string, status: "open" | "done"): Promise<InboxResult> {
   const { m, t } = await thread(businessId, threadId);
   if (!t || !CAN_WRITE.includes(m.role)) return { ok: false, error: "This chat was not found." };
-  const { error } = await m.supabase.from("inbox_threads").update({ status, unread: 0 }).eq("id", t.id);
+  const { error } = await m.supabase.from("inbox_threads").update({ status, unread: 0, bot_needs: null, ...(status === "done" ? { bot_paused_at: null } : {}) }).eq("id", t.id);
   if (error) return { ok: false, error: "Could not change it. Please try again." };
   revalidatePath(`/b/${m.business.id}/inbox`);
   return { ok: true };

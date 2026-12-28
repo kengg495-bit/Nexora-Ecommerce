@@ -1,13 +1,15 @@
 // Meta's webhook for Messenger and Instagram messages (docs/META_INBOX_PLAN.md).
 // GET answers Meta's one-time check. POST files each message under the buyer's thread. Anything without
 // Meta's signature is refused. Messages are saved BEFORE the ok: when saving fails, Meta gets an error and
-// sends them again (a message already saved is skipped). Only the name lookup waits until after the reply.
+// sends them again (a message already saved is skipped). The name lookup and the bot's
+// answer (lib/ai/autoReply.ts) come after the reply.
 import { after } from "next/server";
+import { runBot } from "@/lib/ai/autoReply";
 import { adminDb, buyerName, connectionToken } from "@/lib/meta/graph";
 import { neverSaves, parseWebhook, verifyChallenge, verifySignature, type InboxEvent } from "@/lib/meta/webhook";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300; // the bot gathers quick messages and may wait for a busy AI
 
 export async function GET(request: Request) {
   const challenge = verifyChallenge(new URL(request.url).searchParams, process.env.META_VERIFY_TOKEN ?? "");
@@ -33,6 +35,7 @@ export async function POST(request: Request) {
 
   const db = adminDb();
   const nameless: { event: InboxEvent; threadId: string; connectionId: string }[] = [];
+  const queued: string[] = [];
   let failed = false;
   for (const e of events) {
     const { data, error } = await db.rpc("inbox_record_message", {
@@ -45,7 +48,8 @@ export async function POST(request: Request) {
       failed = true;
       break;
     }
-    const r = data as { filed: boolean; thread_id?: string; has_name?: boolean; connection_id?: string };
+    const r = data as { filed: boolean; thread_id?: string; has_name?: boolean; connection_id?: string; queued?: boolean };
+    if (r.queued && r.thread_id) queued.push(r.thread_id);
     if (r.filed && r.thread_id && r.connection_id && !r.has_name && e.direction === "in") {
       nameless.push({ event: e, threadId: r.thread_id, connectionId: r.connection_id });
     }
@@ -63,5 +67,6 @@ export async function POST(request: Request) {
       }
     }
   });
+  if (queued.length) after(() => runBot(db, queued));
   return failed ? new Response("not saved, send again", { status: 500 }) : new Response("ok");
 }

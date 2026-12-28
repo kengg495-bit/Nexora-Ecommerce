@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CAN_WRITE, MANAGES, requireMembership } from "@/lib/auth";
 import { readBotInfo } from "@/lib/shopBot";
-import { BotInfoForm, BotTestChat } from "./BotParts";
+import { BotAutoForm, BotInfoForm, BotTestChat } from "./BotParts";
 
 export const metadata: Metadata = { title: "Verity Bot" };
 
@@ -17,8 +17,13 @@ export default async function BotPage({ params }: PageProps<"/b/[businessId]/bot
       </div>
     );
   }
-  const { data, error } = await supabase.from("businesses").select("bot_info").eq("id", business.id).single();
   const manager = MANAGES.includes(role);
+  const month = `${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }).slice(0, 7)}-01`;
+  const [{ data, error }, pages, usage] = await Promise.all([
+    supabase.from("businesses").select("bot_info, bot_auto, bot_budget_centavos").eq("id", business.id).single(),
+    supabase.from("channel_connections").select("id", { count: "exact", head: true }).eq("business_id", business.id).neq("status", "disconnected"),
+    manager ? supabase.from("bot_usage").select("replies, cost_micros").eq("business_id", business.id).eq("month", month).maybeSingle() : { data: null },
+  ]);
 
   return (
     <div className="stack">
@@ -28,7 +33,9 @@ export default async function BotPage({ params }: PageProps<"/b/[businessId]/bot
           An AI seller that talks to buyers, answers from your own shop, and takes the complete order. Refunds, complaints and health questions go to your team.
         </p>
       </div>
-      <p className="notice">Test only for now: the bot does not answer real buyers yet.</p>
+      {!error && (manager
+        ? <BotAutoForm businessId={business.id} on={data.bot_auto} budget={data.bot_budget_centavos / 100} pages={pages.count ?? 0} replies={usage.data?.replies ?? 0} cost={Number(usage.data?.cost_micros ?? 0) / 1_000_000} />
+        : <p className="notice">{data.bot_auto ? "The bot answers buyers on this shop's Pages." : "The bot does not answer real buyers. Only the test chat works."}</p>)}
       {error ? (
         <p className="notice error" role="alert">The bot is not ready on this site yet. Please try again later.</p>
       ) : (
