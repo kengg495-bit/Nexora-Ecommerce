@@ -51,9 +51,24 @@ Without them, the Inbox page explains what is missing and nothing else changes.
    can connect (permissions `pages_messaging`, `pages_show_list`, `pages_manage_metadata`,
    `instagram_basic`, `instagram_manage_messages`, `business_management`).
 
+## Auto-reply (the bot answers buyers)
+
+- The switch and the monthly AI budget are on the Verity Bot page. **Off by default.**
+- The message and its job are saved in one step (`bot_jobs`, one job per chat). The webhook answers Meta, waits a few
+  seconds for more messages, then `lib/ai/autoReply.ts` decides with the same code as the test chat and sends.
+- A person's reply, in Verity or in Meta's own inbox, pauses the bot in that chat until **Resume bot** or **Mark done**.
+  Facebook's own instant replies look the same as a person, so turn them off in Meta Business Suite.
+- The server marks a reply as "on its way" before sending. If it stops right there, the reply is never sent again and
+  a person is asked to look.
+- Missed jobs are picked up after the next buyer message, or by `GET /api/cron/bot` with `Authorization: Bearer <CRON_SECRET>`.
+  No timer calls that route yet.
+- Photos and files go to a person. A finished order waits in the Inbox until a person checks and saves it.
+
 ## Checks
 
 - Unit tests: signature check, webhook parsing (Messenger, Instagram, echoes), 24-hour window, token encryption.
 - Database check 17: tokens unreadable by members; inbox rows only for owner/admin/staff/finance; no direct inserts.
+- Database check 20: one job per chat, locks, pause, 24 hours, the bot's own echo, who may touch what.
+- End-to-end (`e2e/auto.cjs`): two quick messages get one answer, a whole order, take over and resume.
 - End-to-end: a signed fake webhook creates a thread; an unsigned one is refused; a reply goes to a fake
   Graph API; the AI draft fills the reply box; "Make an order" opens Encode an order with the chat.

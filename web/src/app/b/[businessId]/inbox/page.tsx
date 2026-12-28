@@ -5,13 +5,19 @@ import { aiEnabled } from "@/lib/ai/readOrder";
 import { agentMode } from "@/lib/ai/runner";
 import { metaMissing } from "@/lib/meta/graph";
 import { replyWindow } from "@/lib/meta/webhook";
-import { DisconnectButton, InboxLive, ReplyBox, ThreadButtons } from "./InboxParts";
+import { missingFrom, orderTotal, readOrder } from "@/lib/ai/seller";
+import { botProducts } from "@/lib/ai/sellerBot";
+import { fromBot } from "@/lib/botQueue";
+import { readBotInfo } from "@/lib/shopBot";
+import type { Sale } from "../bot/BotParts";
+import { BotLine, BotOrder, DisconnectButton, InboxLive, ReplyBox, ThreadButtons } from "./InboxParts";
 
 export const metadata: Metadata = { title: "Inbox" };
 
 type Thread = {
   id: string; connection_id: string; customer_name: string | null; external_user_id: string; status: "open" | "done";
   unread: number; last_message_at: string; last_inbound_at: string | null; last_preview: string | null;
+  bot_paused_at: string | null; bot_needs: string | null; bot_order: unknown; bot_order_done: boolean; bot_order_ref: string | null;
 };
 type Message = { id: string; direction: "in" | "out"; body: string; attachments: { type: string; url: string | null }[]; by_ai: boolean; sent_by: string | null; created_at: string };
 type Connection = { id: string; platform: "facebook" | "instagram"; name: string; status: string; last_error: string | null; last_event_at: string | null };
@@ -41,11 +47,12 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
   const selected = typeof sp.t === "string" && /^[0-9a-f-]{36}$/.test(sp.t) ? sp.t : null;
   const manager = MANAGES.includes(role);
 
-  const [conns, threads, counts] = await Promise.all([
+  const [conns, threads, counts, bot] = await Promise.all([
     supabase.from("channel_connections").select("id, platform, name, status, last_error, last_event_at").eq("business_id", business.id).order("created_at"),
-    supabase.from("inbox_threads").select("id, connection_id, customer_name, external_user_id, status, unread, last_message_at, last_inbound_at, last_preview")
+    supabase.from("inbox_threads").select("id, connection_id, customer_name, external_user_id, status, unread, last_message_at, last_inbound_at, last_preview, bot_paused_at, bot_needs, bot_order, bot_order_done, bot_order_ref")
       .eq("business_id", business.id).eq("status", show).order("last_message_at", { ascending: false }).limit(80),
     supabase.from("inbox_threads").select("id", { count: "exact", head: true }).eq("business_id", business.id).eq("status", "open"),
+    supabase.from("businesses").select("bot_auto, bot_info").eq("id", business.id).single(),
   ]);
 
   if (conns.error || !CAN_WRITE.includes(role)) {
@@ -65,13 +72,20 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
   let messages: Message[] = [];
   if (selected) {
     const [t, m] = await Promise.all([
-      supabase.from("inbox_threads").select("id, connection_id, customer_name, external_user_id, status, unread, last_message_at, last_inbound_at, last_preview")
+      supabase.from("inbox_threads").select("id, connection_id, customer_name, external_user_id, status, unread, last_message_at, last_inbound_at, last_preview, bot_paused_at, bot_needs, bot_order, bot_order_done, bot_order_ref")
         .eq("id", selected).eq("business_id", business.id).maybeSingle(),
       supabase.from("inbox_messages").select("id, direction, body, attachments, by_ai, sent_by, created_at")
         .eq("thread_id", selected).order("created_at", { ascending: false }).limit(100),
     ]);
     current = (t.data as Thread | null) ?? null;
     messages = ((m.data ?? []) as Message[]).reverse();
+  }
+  let sale: Sale | null = null;
+  if (current?.bot_order_done) {
+    const order = readOrder(current.bot_order);
+    const { data: list } = await supabase.from("products").select("name, selling_price_centavos, stock_tracked, stock_on_hand")
+      .eq("business_id", business.id).eq("is_active", true).order("name").limit(1000);
+    sale = { order, missing: missingFrom(order), total: orderTotal(order, botProducts(list ?? [])), stage: "done" };
   }
   const missing = metaMissing();
   const canReply = CAN_WRITE.includes(role);
@@ -147,6 +161,12 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
                 <span className="inbox-name">{name(t)}{t.unread > 0 && <span className="pill brand small">{t.unread}</span>}</span>
                 <span className="muted small">{label(byConn.get(t.connection_id)?.platform ?? "facebook")} · {when(t.last_message_at)}</span>
                 <span className="inbox-preview">{t.last_preview || "…"}</span>
+                {(t.bot_needs || (t.bot_order_done && !t.bot_order_ref)) && (
+                  <span className="row" style={{ gap: 6 }}>
+                    {t.bot_needs && <span className="pill warn small">Needs a person</span>}
+                    {t.bot_order_done && !t.bot_order_ref && <span className="pill good small">Order to save</span>}
+                  </span>
+                )}
               </Link>
             ))}
           </aside>
@@ -163,6 +183,7 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
                   </div>
                   {canReply && <ThreadButtons businessId={business.id} threadId={current.id} status={current.status} />}
                 </div>
+                {canReply && bot.data?.bot_auto && <BotLine key={`bot-${current.id}`} businessId={business.id} threadId={current.id} paused={Boolean(current.bot_paused_at)} needs={current.bot_needs} />}
                 <div className="inbox-msgs" id="inbox-msgs">
                   {messages.map((m) => (
                     <div key={m.id} className={`bubble ${m.direction}`}>
@@ -175,10 +196,11 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
                           </a>
                         )
                         : <div key={i} className="muted small">[{a.type}]</div>)}
-                      <div className="bubble-meta">{when(m.created_at)}{m.by_ai ? " · drafted by AI" : ""}</div>
+                      <div className="bubble-meta">{when(m.created_at)}{fromBot(m) ? " · sent by the bot" : m.by_ai ? " · drafted by AI" : ""}</div>
                     </div>
                   ))}
                 </div>
+                {canReply && sale && <BotOrder key={`order-${current.id}`} businessId={business.id} threadId={current.id} sale={sale} shipping={readBotInfo(bot.data?.bot_info).shipping} savedRef={current.bot_order_ref} />}
                 {canReply && (
                   <ReplyBox key={current.id} businessId={business.id} threadId={current.id} windowOpen={Boolean(win?.open)} aiReady={aiReady}
                     orderHref={`${base}/orders/new?thread=${current.id}`} />
