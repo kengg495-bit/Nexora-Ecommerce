@@ -67,7 +67,7 @@ async function finish(db: SupabaseClient, job: Job, more: Record<string, unknown
 async function round(db: SupabaseClient, job: Job): Promise<number | null> {
   const month = `${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }).slice(0, 7)}-01`;
   const [t, m, b, p, s, u] = await Promise.all([
-    db.from("inbox_threads").select("external_user_id, connection_id, bot_order, bot_sending, channel_connections(platform, external_id, status)").eq("id", job.thread_id).single(),
+    db.from("inbox_threads").select("external_user_id, connection_id, bot_order, bot_order_done, bot_sending, channel_connections(platform, external_id, status)").eq("id", job.thread_id).single(),
     db.from("inbox_messages").select("id, direction, body, attachments, by_ai, sent_by, bot_done, created_at").eq("thread_id", job.thread_id).order("created_at", { ascending: false }).limit(60),
     db.from("businesses").select("name, bot_info, ai_handoff, bot_budget_centavos").eq("id", job.business_id).single(),
     db.from("products").select("name, selling_price_centavos, stock_tracked, stock_on_hand").eq("business_id", job.business_id).eq("is_active", true).order("name").limit(1000),
@@ -80,21 +80,19 @@ async function round(db: SupabaseClient, job: Job): Promise<number | null> {
   const shop = b.data;
   const conn = thread.channel_connections as unknown as { platform: string; external_id: string; status: string } | null;
   const rows = ((m.data ?? []) as QueueMessage[]).reverse();
-  const { pending, all, text, hasFile } = waiting(rows);
+  const { pending, all, text, hasFile, tooLate } = waiting(rows);
   const ids = pending.map((x) => x.id);
   const next = async (more: Record<string, unknown>) => (await finish(db, job, { p_done: ids, ...more })) ? GATHER : null;
 
   if (thread.bot_sending) {
-    const sent = sentAlready(thread.bot_sending, rows);
+    const sent = sentAlready(thread.bot_sending, rows, pending);
     if (!sent) return next({ p_needs: "The bot stopped while sending. Check if the buyer got a reply." });
     const answered = pending.filter((x) => x.created_at <= sent.created_at).map((x) => x.id);
     if (answered.length === ids.length) return next({});
-    await finish(db, job, { p_retry: 0 }); // clears the mark
-    const { error } = await db.from("inbox_messages").update({ bot_done: true }).in("id", answered);
-    if (error) throw new Error("could not mark answered");
-    return 500;
+    // In one step: these are answered, the mark is gone, and the newer ones get their own round.
+    return (await finish(db, job, { p_retry: 0, p_done: answered, p_clear: true })) ? 500 : null;
   }
-  if (!pending.length) return next({});
+  if (!pending.length) return next(tooLate ? { p_needs: "Meta's 24 hours passed before the bot could reply." } : {});
   if (job.tries > MAX_TRIES) return next({ p_needs: "The bot tried several times and could not reply." });
   if (!conn || conn.status === "disconnected") return next({ p_needs: "This Page is no longer connected." });
 
@@ -116,34 +114,28 @@ async function round(db: SupabaseClient, job: Job): Promise<number | null> {
       },
     });
   }
-  const used = async (replies: number) => {
-    if (!replies && !calls) return;
-    const { error } = await db.rpc("bot_add_usage", { p_business: job.business_id, p_replies: replies, p_calls: calls, p_micros: Math.round((turn?.cost ?? 0) * 1_000_000) });
+  const count = async (replies: number, aiCalls: number, pesos: number) => {
+    const { error } = await db.rpc("bot_add_usage", { p_business: job.business_id, p_replies: replies, p_calls: aiCalls, p_micros: Math.round(pesos * 1_000_000) });
     if (error) console.error("bot queue: could not count usage", error.code);
-    calls = 0;
   };
+  // The AI's cost counts at once, whether or not this reply is sent.
+  if (calls) await count(0, calls, turn?.cost ?? 0);
   // A busy AI gets another chance before the buyer is told to wait for a person.
-  if (turn?.by === "person" && turn.aiFailed && job.tries < 3) {
-    await used(0);
-    return (await finish(db, job, { p_retry: 10 })) ? 10_500 : null;
-  }
+  if (turn?.by === "person" && turn.aiFailed && job.tries < 3) return (await finish(db, job, { p_retry: 10 })) ? 10_500 : null;
 
   const needs = [turn?.by === "person" ? turn.note || "The bot passed this to your team." : "", hasFile ? "The buyer sent a photo or file." : ""].filter(Boolean).join(" ") || null;
   const buyerSaid = all.filter((x) => x.from === "buyer").at(-1)?.text ?? "";
-  const reply = (turn?.text ?? askPerson(buyerSaid)).trim();
-  const result = { p_needs: needs, ...(turn ? { p_order: turn.order, p_order_done: turn.stage === "done" } : {}) };
+  const reply = (turn?.text ?? askPerson(buyerSaid)).trim().slice(0, 2000);
+  // A finished order is not replaced by one that lost a part because the chat grew long.
+  const result = { p_needs: needs, ...(turn && !(thread.bot_order_done && turn.missing.length) ? { p_order: turn.order, p_order_done: turn.stage === "done" } : {}) };
   // "One moment, our team will reply" once is enough.
-  if (!reply || (needs && all.filter((x) => x.from === "shop").at(-1)?.text.trim() === reply)) {
-    await used(0);
-    return next(result);
-  }
+  if (!reply || (needs && all.filter((x) => x.from === "shop").at(-1)?.text.trim() === reply)) return next(result);
 
   const token = await connectionToken(db, thread.connection_id);
   if (!token) return next({ p_needs: "This Page has no saved access. Connect it again." });
   const go = await db.rpc("bot_begin_send", { p_thread: job.thread_id, p_lock: job.lock_id, p_version: job.version, p_text: reply });
-  if (go.error) throw new Error(`could not start sending ${go.error.code}`);
+  if (go.error) return (await finish(db, job, { p_retry: 15, p_clear: true })) ? 15_500 : null; // nothing left yet
   if (go.data !== "go") {
-    await used(0);
     if (go.data === "newer") return (await finish(db, job, { p_retry: 0 })) ? GATHER : null;
     return next(go.data === "closed" ? { p_needs: "Meta's 24 hours passed before the bot could reply." } : {});
   }
@@ -152,11 +144,10 @@ async function round(db: SupabaseClient, job: Job): Promise<number | null> {
   try {
     mid = await sendText(token, thread.external_user_id, reply);
   } catch (e) {
-    await used(0);
     const code = e instanceof GraphError ? e.code : null;
     const what = sendFailure(code);
     console.error("bot queue: Meta did not take a reply, code", code);
-    if (what === "again") return (await finish(db, job, { p_retry: 20 })) ? 20_500 : null;
+    if (what === "again") return (await finish(db, job, { p_retry: 20, p_clear: true })) ? 20_500 : null;
     if (code === 190) {
       await db.from("channel_connections").update({ status: "error", last_error: "Meta access expired. Connect the Page again." }).eq("id", thread.connection_id);
       return next({ p_needs: "Meta access for this Page expired. Connect the Page again." });
@@ -165,7 +156,7 @@ async function round(db: SupabaseClient, job: Job): Promise<number | null> {
   }
 
   // Sent. From here on nothing may lead to a second send: a failure below only leaves the "sending" mark.
-  await used(1);
+  await count(1, 0, 0);
   const filed = await db.rpc("inbox_record_message", {
     p_platform: conn.platform, p_account_id: conn.external_id, p_customer_id: thread.external_user_id, p_direction: "out",
     p_external_id: mid ?? "", p_body: reply, p_attachments: [], p_at: new Date().toISOString(), p_by_ai: true,

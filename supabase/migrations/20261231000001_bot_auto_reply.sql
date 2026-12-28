@@ -185,26 +185,27 @@ language sql security definer set search_path = '' as $$
 $$;
 
 /**
- * Ends one round. p_retry (seconds) keeps the job for another try and changes nothing else. Otherwise the
- * messages are marked answered and the order is kept. Returns true when the job is still there: a retry, or a
+ * Ends one round. p_done: the messages now answered. p_retry (seconds) keeps the job for another try; the
+ * "on its way" mark then stays unless p_clear says nothing was sent. Otherwise the order is kept too. Returns true when the job is still there: a retry, or a
  * buyer message that came in meanwhile.
  */
 create or replace function public.bot_finish(
   p_thread uuid, p_lock uuid, p_version int, p_retry int default null, p_done uuid[] default '{}',
-  p_order jsonb default null, p_order_done boolean default false, p_needs text default null
+  p_order jsonb default null, p_order_done boolean default false, p_needs text default null,
+  p_clear boolean default false
 ) returns boolean language plpgsql security definer set search_path = '' as $$
 declare j public.bot_jobs;
 begin
   perform 1 from public.inbox_threads where id = p_thread for update;
   select * into j from public.bot_jobs where thread_id = p_thread for update;
   if found and j.lock_id is distinct from p_lock then return false; end if;   -- another worker has it now
+  update public.inbox_messages set bot_done = true where thread_id = p_thread and id = any (p_done);
   if p_retry is not null then
-    update public.inbox_threads set bot_sending = null where id = p_thread;
+    if p_clear then update public.inbox_threads set bot_sending = null where id = p_thread; end if;
     if j.thread_id is null then return false; end if;
     update public.bot_jobs set lock_id = null, locked_until = null, run_after = greatest(run_after, now() + make_interval(secs => p_retry)) where thread_id = p_thread;
     return true;
   end if;
-  update public.inbox_messages set bot_done = true where thread_id = p_thread and id = any (p_done);
   update public.inbox_threads set
     bot_sending = null,
     -- A changed order is a new one to save.
@@ -226,9 +227,9 @@ end;
 $$;
 
 revoke execute on function public.bot_pause(uuid), public.bot_claim_job(uuid), public.bot_begin_send(uuid, uuid, int, text),
-  public.bot_add_usage(uuid, int, int, bigint), public.bot_finish(uuid, uuid, int, int, uuid[], jsonb, boolean, text) from public, anon, authenticated;
+  public.bot_add_usage(uuid, int, int, bigint), public.bot_finish(uuid, uuid, int, int, uuid[], jsonb, boolean, text, boolean) from public, anon, authenticated;
 grant execute on function public.bot_pause(uuid), public.bot_claim_job(uuid), public.bot_begin_send(uuid, uuid, int, text),
-  public.bot_add_usage(uuid, int, int, bigint), public.bot_finish(uuid, uuid, int, int, uuid[], jsonb, boolean, text) to service_role;
+  public.bot_add_usage(uuid, int, int, bigint), public.bot_finish(uuid, uuid, int, int, uuid[], jsonb, boolean, text, boolean) to service_role;
 
 -- The worker reads the shop's answers, prices and AI switch with the server's own key.
 grant select on public.businesses, public.products, public.ai_settings to service_role;

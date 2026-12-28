@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sendFailure, sentAlready, waiting, type QueueMessage } from "../src/lib/botQueue.ts";
+import { orderMark, savingMark, sendFailure, sentAlready, waiting, type QueueMessage } from "../src/lib/botQueue.ts";
 
 const now = Date.parse("2026-12-28T10:00:00Z");
 let n = 0;
@@ -34,12 +34,28 @@ test("a photo without words is seen", () => {
 });
 
 test("a stop halfway: the reply is found only when the bot's own message is there", () => {
-  assert.equal(sentAlready("Sige po!  Ilan?", [bot("Sige po! Ilan?", 1)])?.body, "Sige po! Ilan?");
-  assert.equal(sentAlready("Sige po!", [msg("in", "Sige po!", 1)]), null);
+  const asked = msg("in", "2 po", 5);
+  assert.equal(sentAlready("Sige po!  Ilan?", [asked, bot("Sige po! Ilan?", 1)], [asked])?.body, "Sige po! Ilan?");
+  assert.equal(sentAlready("Sige po!", [asked, msg("in", "Sige po!", 1)], [asked]), null);
+  assert.equal(sentAlready("Sige po!", [bot("Sige po!", 60), asked], [asked]), null, "the same words from before prove nothing");
 });
 
 test("Meta's answer decides if a reply may be tried again", () => {
   assert.equal(sendFailure(613), "again");
   assert.equal(sendFailure(190), "person");
+  assert.equal(sendFailure(2), "unsure");
   assert.equal(sendFailure(null), "unsure", "no clear answer: never send twice");
+});
+
+test("a message nobody answered in 24 hours is noticed", () => {
+  assert.equal(waiting([msg("in", "Hm po?", 25 * 60)], now).tooLate, true);
+  assert.equal(waiting([msg("in", "Hm po?", 25 * 60, { bot_done: true })], now).tooLate, false);
+  assert.equal(waiting([msg("in", "Hm po?", 1)], now).tooLate, false);
+});
+
+test("an order is saved by one person at a time; a save that never ended is let go", () => {
+  assert.equal(orderMark(null).state, "open");
+  assert.deepEqual(orderMark("VR-1"), { state: "saved", ref: "VR-1" });
+  assert.equal(orderMark(savingMark(now), now + 5_000).state, "saving");
+  assert.equal(orderMark(savingMark(now), now + 121_000).state, "open");
 });

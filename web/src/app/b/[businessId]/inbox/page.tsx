@@ -7,7 +7,7 @@ import { metaMissing } from "@/lib/meta/graph";
 import { replyWindow } from "@/lib/meta/webhook";
 import { missingFrom, orderTotal, readOrder } from "@/lib/ai/seller";
 import { botProducts } from "@/lib/ai/sellerBot";
-import { fromBot } from "@/lib/botQueue";
+import { fromBot, orderMark } from "@/lib/botQueue";
 import { readBotInfo } from "@/lib/shopBot";
 import type { Sale } from "../bot/BotParts";
 import { BotLine, BotOrder, DisconnectButton, InboxLive, ReplyBox, ThreadButtons } from "./InboxParts";
@@ -161,10 +161,10 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
                 <span className="inbox-name">{name(t)}{t.unread > 0 && <span className="pill brand small">{t.unread}</span>}</span>
                 <span className="muted small">{label(byConn.get(t.connection_id)?.platform ?? "facebook")} · {when(t.last_message_at)}</span>
                 <span className="inbox-preview">{t.last_preview || "…"}</span>
-                {(t.bot_needs || (t.bot_order_done && !t.bot_order_ref)) && (
+                {(t.bot_needs || (t.bot_order_done && orderMark(t.bot_order_ref).state !== "saved")) && (
                   <span className="row" style={{ gap: 6 }}>
                     {t.bot_needs && <span className="pill warn small">Needs a person</span>}
-                    {t.bot_order_done && !t.bot_order_ref && <span className="pill good small">Order to save</span>}
+                    {t.bot_order_done && orderMark(t.bot_order_ref).state !== "saved" && <span className="pill good small">Order to save</span>}
                   </span>
                 )}
               </Link>
@@ -200,7 +200,7 @@ export default async function Inbox({ params, searchParams }: PageProps<"/b/[bus
                     </div>
                   ))}
                 </div>
-                {canReply && sale && <BotOrder key={`order-${current.id}`} businessId={business.id} threadId={current.id} sale={sale} shipping={readBotInfo(bot.data?.bot_info).shipping} savedRef={current.bot_order_ref} />}
+                {canReply && sale && <BotOrder key={`order-${current.id}`} businessId={business.id} threadId={current.id} sale={sale} shipping={readBotInfo(bot.data?.bot_info).shipping} savedRef={orderMark(current.bot_order_ref).ref} />}
                 {canReply && (
                   <ReplyBox key={current.id} businessId={business.id} threadId={current.id} windowOpen={Boolean(win?.open)} aiReady={aiReady}
                     orderHref={`${base}/orders/new?thread=${current.id}`} />

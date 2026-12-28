@@ -55,6 +55,18 @@ begin
   assert public.bot_begin_send(t, gen_random_uuid(), 3, 'Hi po!') = 'stop', 'a worker without the lock may not send';
   assert public.bot_begin_send(t, lock, 3, 'Sige po!  Ilan po?') = 'go', 'now it may send';
 
+  -- A retry keeps the "on its way" mark, so a stop halfway can never lead to a second reply.
+  assert public.bot_finish(t, lock, 3, 0), 'the job stays';
+  assert (select bot_sending is not null from public.inbox_threads where id = t), 'the mark stays';
+  update public.bot_jobs set run_after = now() - interval '1 second' where thread_id = t;
+  j := public.bot_claim_job(t);
+  assert public.bot_finish(t, (j->>'lock_id')::uuid, 3, 0, p_clear => true), 'the job stays';
+  assert (select bot_sending is null from public.inbox_threads where id = t), 'cleared only when nothing was sent';
+  update public.bot_jobs set run_after = now() - interval '1 second' where thread_id = t;
+  j := public.bot_claim_job(t);
+  lock := (j->>'lock_id')::uuid;
+  assert public.bot_begin_send(t, lock, 3, 'Sige po!  Ilan po?') = 'go', 'sending again';
+
   -- Meta's echo comes first, with other spaces: still the bot's own, so nothing is paused.
   perform public.inbox_record_message('facebook', 'page-sunskin', 'bot-buyer', 'out', 'bot.out.1', 'Sige po! Ilan po?', '[]', now());
   assert (select by_ai and sent_by is null from public.inbox_messages where external_id = 'bot.out.1'), 'the echo is filed as the bot''s';

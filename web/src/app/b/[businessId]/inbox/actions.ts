@@ -11,6 +11,7 @@ import { adminDb, connectionToken, GraphError, metaMissing, sendText } from "@/l
 import { replyWindow } from "@/lib/meta/webhook";
 import { orderTotal, readOrder } from "@/lib/ai/seller";
 import { botProducts } from "@/lib/ai/sellerBot";
+import { orderMark, savingMark } from "@/lib/botQueue";
 import { saveChatOrder } from "../bot/actions";
 import type { SaveResult } from "../orders/new/actions";
 
@@ -117,16 +118,28 @@ export async function saveThreadOrder(businessId: string, threadId: string, chec
     m.supabase.from("products").select("name, selling_price_centavos, stock_tracked, stock_on_hand").eq("business_id", m.business.id).eq("is_active", true).order("name").limit(1000),
   ]);
   if (row.error || list.error) return { ok: false, error: "Could not read this chat's order. Please try again." };
-  if (!row.data.bot_order_done || row.data.bot_order_ref) return { ok: false, error: "This order changed or is already saved. Reload the page." };
+  const ref = row.data.bot_order_ref as string | null;
+  if (orderMark(ref).state === "saving") return { ok: false, error: "Someone is saving this order right now. Reload the page in a moment." };
+  if (!row.data.bot_order_done || orderMark(ref).state === "saved") return { ok: false, error: "This order changed or is already saved. Reload the page." };
   const order = readOrder(row.data.bot_order);
   if (orderTotal(order, botProducts(list.data)) !== shownTotal) return { ok: false, error: "The order or a price changed. Reload the page and check it again." };
-  const r = await saveChatOrder(m.business.id, order, checked, shownTotal, anyway);
-  if (r.ok) {
-    const { error } = await adminDb().from("inbox_threads").update({ bot_order_ref: r.ref }).eq("id", t.id);
+  // Mark it first: of two people pressing Save together, only one gets the mark. When the buyer changes the
+  // order meanwhile, the bot removes the mark, and the changed order stays open to save.
+  const db = adminDb();
+  const mark = savingMark();
+  const free = db.from("inbox_threads").update({ bot_order_ref: mark }).eq("id", t.id).eq("bot_order", JSON.stringify(row.data.bot_order));
+  const taken = await (ref ? free.eq("bot_order_ref", ref) : free.is("bot_order_ref", null)).select("id");
+  if (taken.error || !taken.data.length) return { ok: false, error: "This order changed or someone else is saving it. Reload the page." };
+  let saved: string | null = null;
+  try {
+    const r = await saveChatOrder(m.business.id, order, checked, shownTotal, anyway);
+    if (r.ok) saved = r.ref;
+    return r;
+  } finally {
+    const { error } = await db.from("inbox_threads").update({ bot_order_ref: saved }).eq("id", t.id).eq("bot_order_ref", mark);
     if (error) console.error("inbox: could not mark the order as saved", error.code);
-    revalidatePath(`/b/${m.business.id}/inbox`);
+    if (saved) revalidatePath(`/b/${m.business.id}/inbox`);
   }
-  return r;
 }
 
 /** Done / open again. */

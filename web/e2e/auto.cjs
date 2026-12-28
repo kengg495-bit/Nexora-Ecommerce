@@ -50,7 +50,7 @@ async function settled(want) {
   await sleep(6000);
   ok(sql(`select count(*) from public.inbox_messages m join public.inbox_threads t on t.id = m.thread_id where t.external_user_id = 'e2e-auto-off'`) === "1", "while the switch is off, nobody is answered");
 
-  await p.goto(U + base + "/bot");
+  await p.goto(U + base + "/bot", { waitUntil: "networkidle" });
   ok(!(await p.isChecked("#bot-auto")), "the bot is off by default");
   await p.check("#bot-auto");
   await p.fill("#bot-budget", "300");
@@ -107,7 +107,7 @@ async function settled(want) {
   ok((await settled(before + 1)) === before + 1, "after Resume it answers again");
 
   // Leave it off.
-  await p.goto(U + base + "/bot");
+  await p.goto(U + base + "/bot", { waitUntil: "networkidle" });
   await p.uncheck("#bot-auto");
   await p.click("form:has(#bot-auto) button:has-text('Save')");
   await p.waitForSelector(".notice.ok:has-text('does not answer buyers')");
