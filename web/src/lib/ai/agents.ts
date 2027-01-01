@@ -53,8 +53,8 @@ export const AGENTS: Agent[] = [
     forWho: "Creatives", modes: ["ask", "off"], status: "coming" },
   { key: "ads_analyst", name: "Ads Analyst", job: "Finds ads that lose money after RTS and fees", color: "#b72543", icon: "costs",
     forWho: "Owner", modes: ["ask", "off"], status: "coming" },
-  { key: "restock", name: "Restock Forecast", job: "Predicts stockouts before sale days", color: "#2365a7", icon: "products",
-    forWho: "Admin", modes: ["ask", "off"], status: "coming" },
+  { key: "restock", name: "Restock Forecast", job: "Says when stock runs out and how many to order", color: "#2365a7", icon: "restock",
+    forWho: "Admin", modes: ["ask", "off"], status: "rules", where: { label: "Open Restock Forecast", path: "/restock" } },
   { key: "trend_radar", name: "Trend Radar", job: "What to sell next, with profit and saturation", color: "#945307", icon: "activity",
     forWho: "Owner, Creatives", modes: ["auto", "off"], status: "coming" },
 ];

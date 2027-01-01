@@ -66,6 +66,7 @@ export default async function StockPage({ params, searchParams }: PageProps<"/b/
           Stock goes down when an order is shipped and back up when a return is OK to sell again. Count a product
           once to start; after that, record deliveries from your supplier and anything damaged or given away.
         </p>
+        <p className="small"><Link href={`${base}/restock`}>When will it run out? Open the Restock Forecast →</Link></p>
       </div>
       <HelpTip page="stock" />
 
