@@ -35,7 +35,7 @@ test("staff never get money pages, and see Stock in the Simple menu", () => {
 
 test("creatives see no order pages and no order tabs", () => {
   const items = buildNav({ base, role: "staff", job: "creative" });
-  assert.ok(!keys(items).some((k) => ["orders", "queue", "board", "encode"].includes(k)));
+  assert.ok(!keys(items).some((k) => ["orders", "queue", "board", "encode", "stock", "restock"].includes(k)));
   assert.deepEqual(orderTabs(items), []);
 });
 

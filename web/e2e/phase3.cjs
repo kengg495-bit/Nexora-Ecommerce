@@ -1,9 +1,12 @@
 // End-to-end check of Phase 3: AI feed (a new product asks for its cost), AI settings, and the
 // Finance role and Creative job. Run after phase2.cjs and encode.cjs on the same backend.
+const { execFileSync } = require("child_process");
 const { chromium } = require("playwright");
 
 const U = process.env.E2E_URL ?? "http://localhost:3000";
 const S = process.env.E2E_SHOTS ? process.env.E2E_SHOTS.replace(/\/?$/, "/") : null;
+const DB = process.env.E2E_DB ?? "verity_e2e";
+const sql = (q) => execFileSync("psql", ["-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-d", DB, "-c", q], { encoding: "utf8" }).trim();
 const errors = [];
 const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓", m); };
 const shot = (p, name) => (S ? p.screenshot({ path: S + name, fullPage: true }) : null);
@@ -126,6 +129,28 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   ok((await change.textContent()).includes("+5"), "the delivery is in the latest changes");
   await shot(k, "p3-stock.png");
 
+  // Restock Forecast: no number until there are enough sales, then the math from 40 pieces in 20 days.
+  const gelRow = k.locator("tr[data-product='Aloe Calm Gel']");
+  await k.click("nav >> text=Restock Forecast"); await k.waitForURL("**/restock");
+  await gelRow.waitFor();
+  ok(["not_enough", "no_sales"].includes(await gelRow.getAttribute("data-state")), "a product with few sales gets no forecast");
+  const bid = base.split("/").pop();
+  sql(`with o as (insert into public.orders (business_id, external_ref, order_date, payment_method, status, collect_amount_centavos)
+    values ('${bid}', 'RESTOCK-E2E', (now() at time zone 'Asia/Manila')::date - 20, 'cod', 'delivered', 0) returning id)
+    insert into public.order_items (business_id, order_id, product_id, product_name, quantity, unit_price_centavos)
+    select '${bid}', o.id, p.id, p.name, 40, 0 from o, public.products p where p.business_id = '${bid}' and p.name = 'Aloe Calm Gel'`);
+  await k.reload();
+  ok(await gelRow.getAttribute("data-state") === "no_supplier_days", "with enough sales it asks for the supplier days");
+  await gelRow.locator("[aria-label='Supplier days for Aloe Calm Gel']").fill("400"); await gelRow.locator("button:has-text('Save')").click();
+  await gelRow.locator("text=type a whole number from 0 to 365").waitFor();
+  await gelRow.locator("[aria-label='Supplier days for Aloe Calm Gel']").fill("60"); await gelRow.locator("button:has-text('Save')").click();
+  await k.waitForSelector("tr[data-product='Aloe Calm Gel'][data-state='now']");
+  const gelText = await gelRow.textContent();
+  ok(gelText.includes("40 ordered in 20 days, is about 2 a day") && gelText.includes("To cover 60 supplier days plus 30 days to keep, order "), "a slow supplier means order now, with the math");
+  const left = Number(gelText.match(/(-?\d+)(?:: about| on hand: about)/)[1]);
+  ok(gelText.includes(`order ${180 - left}.`), "the quantity is 2 a day for 90 days minus what is left");
+  await shot(k, "p3-restock.png");
+
   // AI settings: usage is counted; switching the Order Encoder off disables the AI button.
   await k.click("a:has-text('AI permissions')"); await k.waitForURL("**/ai/settings");
   ok(/[1-9]\d* of 300 AI tasks/.test(await k.textContent("main")), "AI use this month counted");
@@ -174,6 +199,7 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   const c = await join(browser, cLink, "Carlo Diaz", "carlo@sunskin.ph");
   ok((await c.textContent(".bizname")).includes("Creative"), "Carlo joined as Staff · Creative");
   const cn = await navText(c);
+  ok(!cn.includes("Restock Forecast"), "creative does not see the forecast");
   ok(cn.includes("Products") && !cn.includes("Orders") && !cn.includes("Encode an order") && !cn.includes("Profit"), "creative sees products, not orders or money");
   await shot(c, "p3-creative.png");
 
