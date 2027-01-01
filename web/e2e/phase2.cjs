@@ -248,7 +248,7 @@ async function importNow(p) {
   ok(staleListed === staleShown, "data health counts the same open orders as the Orders list (" + staleShown + ")");
 
   await k.goto(U + base + "/products");
-  await k.fill("#p-name", "Test No Cost Cream"); await k.fill("#p-price", "100"); await k.click("form:has(#p-name) button");
+  await k.fill("#p-name", "Test Cream"); await k.fill("#p-price", "100"); await k.click("form:has(#p-name) button");
   await k.waitForSelector("text=Added.");
   for (const [campaign, date] of [["", daysBack(3)], ["Named campaign", daysBack(3)], ["", daysBack(60)]]) {
     await k.goto(U + base + "/costs");
@@ -256,7 +256,7 @@ async function importNow(p) {
     await k.waitForSelector("text=Ad spend added.");
   }
   h = await health();
-  ok(h.no_cost.state === "fix" && h.no_cost.text.includes("1 product has no cost") && h.no_cost.text.includes("Test No Cost Cream"), "data health finds the product with no cost");
+  ok(h.no_cost.state === "fix" && h.no_cost.text.includes("1 product has no cost") && h.no_cost.text.includes("Test Cream"), "data health finds the product with no cost");
   ok(h.ads_no_campaign.state === "fix" && h.ads_no_campaign.text.includes("1 ad spend line has no campaign name") && h.ads_no_campaign.text.includes("₱500"), "data health finds the recent ad spend with no campaign, and only that line");
   ok(Object.keys(h)[0] === "no_cost", "the missing cost comes first");
   await shot(k, "p2-06f-data-health.png");
@@ -266,7 +266,7 @@ async function importNow(p) {
   await adCard.locator("button:has-text('Delete')").first().click();
   await k.waitForSelector("text=All of it has a campaign name.");
   await k.goto(U + base + "/products");
-  const creamRow = k.locator("tr", { hasText: "Test No Cost Cream" });
+  const creamRow = k.locator("tr", { hasText: "Test Cream" });
   await creamRow.locator("[aria-label='Cost per piece']").fill("40"); await creamRow.locator("button:has-text('Save')").click();
   await creamRow.locator(".good").waitFor();
   h = await health();
