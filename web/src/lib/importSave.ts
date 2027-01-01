@@ -2,6 +2,7 @@
 // Shared by the upload wizard and the sample shop. Server only. Callers check the person's role first.
 
 import type { requireMembership } from "@/lib/auth";
+import { cleanCampaign } from "@/lib/adsAnalyst.ts";
 import { buildRows, type ImportKind, type ImportOptions, type Mapping, type RowError } from "@/lib/imports.ts";
 
 type Db = Awaited<ReturnType<typeof requireMembership>>["supabase"];
@@ -89,6 +90,13 @@ export async function saveImport(
     const { data, error } = await call;
     if (error) failed = error.message;
     else add(data as Record<string, unknown>);
+    // The campaign tags of these orders. The orders are saved even when a tag is not.
+    const tags = input.kind === "orders" && !error
+      ? chunk.filter((r) => cleanCampaign(r.campaign)).map((r) => ({ row: r.row, ref: r.ref, campaign: r.campaign })) : [];
+    if (tags.length) {
+      const { error: tagError } = await supabase.rpc("tag_orders", { p_business_id: input.businessId, p_rows: tags });
+      if (tagError) errors.push({ row: Number(tags[0].row), message: `The orders are saved, but the campaign tags of ${tags.length} rows are not. Upload the file again to add them.` });
+    }
     start = end;
   }
   errors.sort((a, b) => a.row - b.row);

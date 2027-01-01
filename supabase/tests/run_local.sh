@@ -54,4 +54,6 @@ out=$(run supabase/tests/21_bot_timer_check.sql 2>&1) || true
 echo "$out" | grep -q "bot timer checks passed" || { echo "$out"; echo "FAILED: 21_bot_timer_check"; exit 1; }
 out=$(run supabase/tests/22_restock_forecast_check.sql 2>&1) || true
 echo "$out" | grep -q "restock forecast checks passed" || { echo "$out"; echo "FAILED: 22_restock_forecast_check"; exit 1; }
+out=$(run supabase/tests/23_ads_analyst_check.sql 2>&1) || true
+echo "$out" | grep -q "ads analyst checks passed" || { echo "$out"; echo "FAILED: 23_ads_analyst_check"; exit 1; }
 echo "All database checks passed"

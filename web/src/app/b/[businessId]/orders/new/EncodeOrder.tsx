@@ -33,7 +33,7 @@ const money = (s: string) => {
   }
 };
 
-export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { businessId: string; products: ProductOption[]; aiOn: boolean; initialText?: string }) {
+export function EncodeOrder({ businessId, products, aiOn, campaigns, initialText = "" }: { businessId: string; products: ProductOption[]; aiOn: boolean; campaigns: string[]; initialText?: string }) {
   const [text, setText] = useState(initialText);
   const [pics, setPics] = useState<Pic[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -42,6 +42,7 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
   const [error, setError] = useState("");
   const [dupes, setDupes] = useState<Duplicate[]>([]);
   const [saved, setSaved] = useState("");
+  const [tagLost, setTagLost] = useState(false);
   const [reading, startRead] = useTransition();
   const [freeReading, setFreeReading] = useState<number | null>(null);
   // Seconds since "Fill in with AI" was pressed, so the wait never looks frozen.
@@ -108,7 +109,7 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
     startRead(async () => {
       const r = await readOrderAction(businessId, text, pics.map(({ media_type, data }) => ({ media_type, data })));
       if (!r.ok) return setError(r.error);
-      setDraft(r.draft);
+      setDraft((d) => ({ ...r.draft, campaign: d.campaign })); // the readers never guess the campaign
       setWarnings(r.warnings);
       setPaid(r.paid);
       setDupes([]);
@@ -125,7 +126,7 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
       const { readPictures } = await import("@/lib/ocr");
       const seen = await readPictures(pics.map((p) => p.url), setFreeReading);
       const r = freeReadOrder([text, seen].filter((t) => t.trim()).join("\n"), products);
-      setDraft(r.draft);
+      setDraft((d) => ({ ...r.draft, campaign: d.campaign }));
       setWarnings(r.warnings);
       setPaid(r.paid);
       setDupes([]);
@@ -147,6 +148,7 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
         return;
       }
       setSaved(r.ref);
+      setTagLost(Boolean(r.tagLost));
       setSavedRisk(r.risk && r.risk.level !== "low" ? r.risk : null);
       setRisk(null);
       setDraft(emptyDraft());
@@ -170,6 +172,10 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
           Saved order <b>{saved}</b>. <Link href={`/b/${businessId}/orders?q=${saved}`}>See it in Orders</Link> or encode the next one.
           {savedRisk && <> <b>{RISK_LABEL[savedRisk.level]}</b>: it is in the <Link href={`/b/${businessId}/ai`}>AI feed</Link> to confirm with the buyer before shipping.</>}
         </p>
+      )}
+
+      {saved && tagLost && (
+        <p className="notice warn" role="status">The order is saved, but its campaign tag is not. Add the tag in <Link href={`/b/${businessId}/orders?q=${saved}`}>Orders</Link>.</p>
       )}
 
       <section className="section lilac">
@@ -290,6 +296,12 @@ export function EncodeOrder({ businessId, products, aiOn, initialText = "" }: { 
             <div><label htmlFor="e-disc">Discount (₱)</label><input id="e-disc" inputMode="decimal" value={draft.discount} onChange={(e) => set("discount", e.target.value)} /></div>
           </div>
           <div><label htmlFor="e-notes">Notes</label><input id="e-notes" value={draft.notes} onChange={(e) => set("notes", e.target.value)} maxLength={1000} placeholder="e.g. call before delivery" /></div>
+
+          <div>
+            <label htmlFor="e-campaign">Campaign, video or vlogger (optional)</label>
+            <input id="e-campaign" list="campaign-list" value={draft.campaign} onChange={(e) => set("campaign", e.target.value)} maxLength={200} placeholder="Same name as in your ads" />
+            <datalist id="campaign-list">{campaigns.map((c) => <option key={c} value={c} />)}</datalist>
+          </div>
 
           {(draft.payment === "cod" || draft.payment === "cop") && draft.customer_phone.trim() && (
             risk ? (

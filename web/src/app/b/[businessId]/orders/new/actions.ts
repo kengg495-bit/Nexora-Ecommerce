@@ -6,6 +6,7 @@ import { requireMembership, CAN_WRITE } from "@/lib/auth";
 import { assessCodRisk, type CodRisk } from "@/lib/ai/codRiskCheck";
 import { aiEnabled, readOrder, type ReadImage } from "@/lib/ai/readOrder";
 import { AgentBlocked, runAgent } from "@/lib/ai/runner";
+import { cleanCampaign } from "@/lib/adsAnalyst";
 import { RISK_LABEL } from "@/lib/codRisk";
 import { makeRef, matchProduct, normalizePhone, todayManila, type Draft, type ProductOption } from "@/lib/encode";
 import { centavosToInput, parseMoney } from "@/lib/money";
@@ -85,6 +86,7 @@ export async function readOrderAction(businessId: string, text: string, images: 
     shipping_fee: pesos(r.shipping_fee_pesos),
     discount: pesos(r.discount_pesos),
     notes: [r.notes.trim(), r.payment_reference ? `Payment ref ${r.payment_reference}` : ""].filter(Boolean).join(" · "),
+    campaign: "",
     items: items.length ? items : [{ product_id: "", product: "", qty: "1", price: "" }],
   };
   const warnings = [...r.warnings];
@@ -105,7 +107,7 @@ export async function checkCodRiskAction(businessId: string, draft: Draft): Prom
 
 export type Duplicate = { id: string; ref: string; date: string; name: string | null };
 export type SaveResult =
-  | { ok: true; ref: string; risk: CodRisk | null }
+  | { ok: true; ref: string; risk: CodRisk | null; tagLost?: boolean }
   | { ok: false; error: string; duplicates?: Duplicate[] };
 
 /** Saves the checked order. Warns first when the same buyer ordered in the last 7 days. */
@@ -187,6 +189,15 @@ export async function saveEncodedOrder(businessId: string, draft: Draft, confirm
   });
   if (error) return { ok: false, error: error.code === "23505" ? "Please press Save again." : "Could not save the order." };
 
+  // The order is saved either way; the form says so when only the tag is missing.
+  let tagLost = false;
+  const campaign = cleanCampaign(draft.campaign);
+  if (campaign) {
+    const { data: tagged, error: tagError } = await supabase.from("orders").update({ campaign })
+      .eq("business_id", businessId).eq("external_ref", ref).select("id");
+    tagLost = Boolean(tagError) || !tagged?.length;
+  }
+
   // A risky COD order goes to the AI feed. "Ask me first": the order waits as Pending until a person
   // confirms with the buyer ("Buyer said YES" makes it Confirmed). "Do it and tell me": the order stays
   // Confirmed and the feed only informs. The helper never messages the buyer by itself.
@@ -211,5 +222,5 @@ export async function saveEncodedOrder(businessId: string, draft: Draft, confirm
     }
   }
   revalidatePath(`/b/${businessId}`, "layout");
-  return { ok: true, ref, risk };
+  return { ok: true, ref, risk, tagLost };
 }

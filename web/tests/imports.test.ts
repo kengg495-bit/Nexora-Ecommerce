@@ -56,3 +56,15 @@ test("columns are guessed and rows converted, bad rows reported by row number", 
     status: "delivered", platform_fee: 6000, tracking: "T1", channel: "shopee", payment: "marketplace" }]);
   assert.deepEqual(r.errors, [{ row: 3, ref: "A2", message: 'unknown status "???" — choose what it means in the status list' }]);
 });
+
+test("an order file can carry a campaign column, and other files are not mistaken for it", () => {
+  const cols = ["Order ID", "Order Date", "Product Name", "Price", "Campaign Name"];
+  const fields = guessMapping("orders", cols);
+  assert.equal(fields.campaign, "Campaign Name");
+  assert.equal(fields.customer_name, undefined, "a campaign is never read as the buyer's name");
+  const { rows, errors } = buildRows("orders", cols, [["A-1", "2026-12-01", "Serum", "100", " Serum Video "], ["A-2", "2026-12-01", "Serum", "100", ""]], { fields }, { source: "facebook" });
+  assert.equal(errors.length, 0);
+  assert.equal(rows[0].campaign, "Serum Video");
+  assert.ok(!("campaign" in rows[1]), "a blank cell is no tag");
+  assert.equal(guessMapping("orders", ["Order ID", "Order Date", "Product Name", "Price", "Upload Name"]).campaign, undefined);
+});

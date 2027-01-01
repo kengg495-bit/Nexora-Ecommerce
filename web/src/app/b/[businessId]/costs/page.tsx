@@ -37,7 +37,7 @@ export default async function CostsPage({ params, searchParams }: PageProps<"/b/
         <div className="card stack">
           <h2>Ad spend</h2>
           {canManage && <AdSpendForm businessId={business.id} today={today} />}
-          <p className="small muted">Faster: upload the daily export from Meta or TikTok Ads on the Upload page.</p>
+          <p className="small muted">Faster: upload the daily export from Meta or TikTok Ads on the Upload page. See what each campaign earns in <Link href={`/b/${business.id}/ads`}>Ads Analyst</Link>.</p>
           {noCampaign && (
             <p className="notice">
               Showing only ad spend with no campaign name from the last {ADS_DAYS} days. <Link href={`/b/${business.id}/costs`}>Show all</Link>

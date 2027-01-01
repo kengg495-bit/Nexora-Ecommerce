@@ -18,6 +18,7 @@ const PATHS: Record<string, string> = {
   guard: "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3ZM9 12l2 2 4-4",
   health: "M9 3h6v4H9zM9 5H5v16h14V5h-4M9 14l2 2 4-4",
   restock: "M3 11a9 9 0 0 1 15.3-5.3L21 8M21 3v5h-5M21 13a9 9 0 0 1-15.3 5.3L3 16M3 21v-5h5",
+  ads: "M4 10v4h4l8 4V6l-8 4H4ZM8 14l1.5 6H12l-1.3-5M19 9.5a3.5 3.5 0 0 1 0 5",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "M6 6l12 12M18 6 6 18",
   inbox: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12ZM8 11h8M8 14.5h5",

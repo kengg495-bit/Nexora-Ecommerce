@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TagForm } from "./TagForm";
 import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
+import { campaignNames } from "@/lib/campaignNames";
 import { STATUS_LABEL, type OrderStatus } from "@/lib/imports.ts";
 import { formatPeso } from "@/lib/money";
 import { STALE_ORDER_DAYS } from "@/lib/dataHealth";
@@ -16,6 +18,8 @@ const FILTERS = [
   { key: "open", label: "Open", statuses: OPEN_STATUSES },
   // Open for too long (from Data health). Oldest first.
   { key: "stale", label: `Open over ${STALE_ORDER_DAYS} days`, statuses: OPEN_STATUSES },
+  // From the Ads Analyst; its button shows only there.
+  { key: "untagged", label: "No campaign tag", statuses: null },
   { key: "delivered", label: "Delivered", statuses: ["delivered"] },
   { key: "rts", label: "Returned (RTS)", statuses: ["refused", "failed_delivery", "unclaimed", "returned_to_seller"] },
   { key: "cancelled", label: "Cancelled", statuses: ["cancelled"] },
@@ -43,6 +47,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
     .range((page - 1) * PAGE, page * PAGE - 1);
   if (filter.statuses) query = query.in("status", filter.statuses as unknown as string[]);
   if (stale) query = query.lt("order_date", manilaDaysAgo(STALE_ORDER_DAYS));
+  if (filter.key === "untagged") query = query.is("campaign", null).neq("status", "cancelled");
   if (q) query = query.or(`external_ref.ilike.%${q.replace(/[%,()]/g, "")}%,customer_name.ilike.%${q.replace(/[%,()]/g, "")}%,tracking_number.ilike.%${q.replace(/[%,()]/g, "")}%`);
   const { data: orders, count } = await query;
 
@@ -54,6 +59,15 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
       .in("order_id", orders.map((o) => o.id));
     for (const p of data ?? []) profit.set(p.order_id, { revenue: p.revenue_centavos, contribution: p.contribution_centavos, confidence: p.confidence });
   }
+  // Read apart from the list, so the orders still show when the tags cannot be read.
+  const canTag = CAN_WRITE.includes(role);
+  const [{ data: tagRows }, names] = orders?.length
+    ? await Promise.all([
+      supabase.from("orders").select("id, campaign").eq("business_id", business.id).in("id", orders.map((o) => o.id)),
+      canTag ? campaignNames(supabase, business.id, money) : [],
+    ])
+    : [{ data: null }, []];
+  const tags = tagRows && new Map(tagRows.map((t) => [t.id as string, t.campaign as string | null]));
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
   const link = (over: Record<string, string | number>) => {
     const u = new URLSearchParams({ status: filter.key, ...(q ? { q } : {}), page: String(page), ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, String(v)])) });
@@ -73,7 +87,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
       <HelpTip page="orders" />
       <div className="row between">
         <nav className="row" aria-label="Filter by status">
-          {FILTERS.map((f) => (
+          {FILTERS.filter((f) => f.key !== "untagged" || filter.key === "untagged").map((f) => (
             <Link key={f.key} href={link({ status: f.key, page: 1 })} className={`btn small${f.key === filter.key ? " pri" : ""}`}
               aria-current={f.key === filter.key ? "page" : undefined}>{f.label}</Link>
           ))}
@@ -84,6 +98,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
           <button className="btn small" type="submit">Search</button>
         </form>
       </div>
+      <datalist id="order-campaigns">{names.map((n) => <option key={n} value={n} />)}</datalist>
       <div className="card tablewrap">
         {!orders?.length ? (
           <p className="muted">No orders here.</p>
@@ -102,7 +117,11 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
                 return (
                   <tr key={o.id}>
                     <td className="small muted" style={{ whiteSpace: "nowrap" }}>{o.order_date}</td>
-                    <td>{o.external_ref}{o.tracking_number && <div className="small muted">{o.courier ? `${o.courier} · ` : ""}{o.tracking_number}</div>}</td>
+                    <td>{o.external_ref}{o.tracking_number && <div className="small muted">{o.courier ? `${o.courier} · ` : ""}{o.tracking_number}</div>}
+                      {tags && (canTag
+                        ? <TagForm businessId={business.id} orderId={o.id} orderRef={o.external_ref ?? "this order"} campaign={tags.get(o.id) ?? null} />
+                        : tags.get(o.id) && <div className="small muted">Campaign: {tags.get(o.id)}</div>)}
+                    </td>
                     <td className="small">{CHANNEL[o.channel] ?? o.channel}</td>
                     <td className="small">{o.customer_name}{o.city && <div className="muted">{o.city}</div>}</td>
                     <td><span className={`pill${rts ? " bad" : ""}`}>{STATUS_LABEL[o.status as OrderStatus] ?? o.status}</span></td>
