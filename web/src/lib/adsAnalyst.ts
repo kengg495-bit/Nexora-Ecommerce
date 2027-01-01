@@ -123,6 +123,9 @@ export function analyse(rows: AdRow[], stale: boolean, to: string): Analysis {
   const list = rows
     .filter((r): r is AdRow & { campaign: string } => r.campaign !== null)
     .map((r) => judge(r, gaps))
+    // Its own spend stopped while other ads go on: it ended, or its file was not uploaded. Nobody can tell, so say it.
+    .map((r) => (r.verdict === "keep" && r.last_spend && daysSince(r.last_spend, to)! > FRESH_DAYS
+      ? { ...r, why: `${r.why} Its ad spend is entered until ${shortDate(r.last_spend)}: if it still runs, add the latest spend first.` } : r))
     .sort((a, b) => RANK[a.verdict] - RANK[b.verdict] || b.spend - a.spend || a.campaign.localeCompare(b.campaign));
   return { list, untagged, unnamedSpend };
 }

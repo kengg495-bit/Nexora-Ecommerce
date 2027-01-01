@@ -92,7 +92,10 @@ test("missing ad spend blocks a keep, never a stop", () => {
   assert.deepEqual(old.map((r) => [r.campaign, r.verdict]), [["Bad", "stop"], ["Serum A", "watch"]]);
   assert.match(old[1].why, /only entered until Dec 29/);
   assert.equal(analyse([row({ last_spend: "2026-12-30" })], false, TO).list[0].verdict, "keep", "three days is fresh enough");
-  assert.equal(analyse([row({ last_spend: "2026-12-10" }), row({ campaign: "New", last_spend: TO })], false, TO).list[0].verdict, "keep", "an ad that ended is fine while other spend is fresh");
+  const ended = analyse([row({ last_spend: "2026-12-10", spend: 1001 * P }), row({ campaign: "New", last_spend: TO })], false, TO).list;
+  assert.deepEqual(ended.map((r) => [r.campaign, r.verdict]), [["Serum A", "keep"], ["New", "keep"]], "an ad that ended is still judged while other spend is fresh");
+  assert.match(ended[0].why, /entered until Dec 10: if it still runs, add the latest spend first/);
+  assert.doesNotMatch(ended[1].why, /entered until/);
   // This ad shows 2,000 profit. Unnamed spend that could wipe it out holds back the keep.
   const withUnnamed = (pesos: number) => analyse([row(), { ...row({ orders: 0, delivered: 0, returned: 0, done_profit: 0, spend: pesos * P }), campaign: null }], false, TO).list[0];
   assert.equal(withUnnamed(2000).verdict, "watch");
