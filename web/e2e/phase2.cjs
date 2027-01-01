@@ -229,6 +229,49 @@ async function importNow(p) {
   ok((await k.textContent("main")).includes("Last 90 days"), "audit period can be changed");
   await shot(k, "p2-06e-audit.png");
 
+  // Data health: the sample files have costs and campaigns, but no stock counts. Then mistakes are planted and fixed.
+  const health = async () => {
+    await k.goto(U + base + "/data-health");
+    const out = {};
+    for (const el of await k.locator("[data-check]").all()) out[await el.getAttribute("data-check")] = { state: await el.getAttribute("data-state"), text: await el.textContent() };
+    return out;
+  };
+  const daysBack = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  await k.click("nav >> text=Data health"); await k.waitForURL("**/data-health");
+  let h = await health();
+  ok(h.no_cost.state === "ok" && h.ads_no_campaign.state === "ok", "data health: nothing wrong with costs and campaigns in clean files");
+  ok(h.not_counted.state === "fix" && h.not_counted.text.includes("5 products were never counted"), "data health finds products never counted");
+  ok(h.stale_orders.state !== "unknown", "data health can read the orders");
+  await k.goto(U + base + "/orders?status=stale");
+  const staleListed = num(await k.locator("text=/^[\\d,]+ orders$/").first().textContent());
+  const staleShown = h.stale_orders.state === "fix" ? num(h.stale_orders.text.match(/^[\d,]+/)[0]) : 0;
+  ok(staleListed === staleShown, "data health counts the same open orders as the Orders list (" + staleShown + ")");
+
+  await k.goto(U + base + "/products");
+  await k.fill("#p-name", "Test Cream"); await k.fill("#p-price", "100"); await k.click("form:has(#p-name) button");
+  await k.waitForSelector("text=Added.");
+  for (const [campaign, date] of [["", daysBack(3)], ["Named campaign", daysBack(3)], ["", daysBack(60)]]) {
+    await k.goto(U + base + "/costs");
+    await k.fill("#a-date", date); await k.fill("#a-camp", campaign); await k.fill("#a-amt", "500"); await k.click("button:has-text('Add ad spend')");
+    await k.waitForSelector("text=Ad spend added.");
+  }
+  h = await health();
+  ok(h.no_cost.state === "fix" && h.no_cost.text.includes("1 product has no cost") && h.no_cost.text.includes("Test Cream"), "data health finds the product with no cost");
+  ok(h.ads_no_campaign.state === "fix" && h.ads_no_campaign.text.includes("1 ad spend line has no campaign name") && h.ads_no_campaign.text.includes("₱500"), "data health finds the recent ad spend with no campaign, and only that line");
+  ok(Object.keys(h)[0] === "no_cost", "the missing cost comes first");
+  await shot(k, "p2-06f-data-health.png");
+  await k.click("[data-check=ads_no_campaign] a"); await k.waitForURL("**/costs?ads=no-campaign");
+  ok(await k.locator("button:has-text('Delete')").count() >= 1 && !(await k.textContent("main")).includes("Named campaign"), "the link lists only the ad spend to fix");
+  const adCard = k.locator(".card", { hasText: "Ad spend" }).first();
+  await adCard.locator("button:has-text('Delete')").first().click();
+  await k.waitForSelector("text=All of it has a campaign name.");
+  await k.goto(U + base + "/products");
+  const creamRow = k.locator("tr", { hasText: "Test Cream" });
+  await creamRow.locator("[aria-label='Cost per piece']").fill("40"); await creamRow.locator("button:has-text('Save')").click();
+  await creamRow.locator(".good").waitFor();
+  h = await health();
+  ok(h.no_cost.state === "ok" && h.ads_no_campaign.state === "ok", "fixed mistakes leave the data health page");
+
   // Ctrl K search: pages, orders (number, buyer, tracking) and products; Enter opens the first result
   await k.keyboard.press("Control+k");
   await k.waitForSelector("[role=dialog][aria-label=Search]");
@@ -283,6 +326,9 @@ async function importNow(p) {
   ok(!(await m.isVisible("nav >> text=Profit Leak Audit")), "staff nav has no audit");
   await m.goto(U + base + "/audit");
   ok(!(await m.textContent("main")).includes("Fees took"), "staff cannot open the audit");
+  ok(!(await m.isVisible("nav >> text=Data health")), "staff nav has no data health");
+  await m.goto(U + base + "/data-health");
+  ok((await m.locator("[data-check]").count()) === 0, "staff cannot open data health");
   await m.goto(U + base + "/products");
   const staffProducts = await m.textContent("main");
   ok(!staffProducts.includes("Cost") && !staffProducts.includes("Margin"), "staff see no costs or margins");

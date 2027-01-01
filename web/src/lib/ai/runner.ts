@@ -21,7 +21,7 @@ export async function runAgent<T>(
 ): Promise<T> {
   const { supabase, businessId, plan, agent } = ctx;
   const def = agentByKey(agent);
-  if (!def || def.status !== "ai") throw new AgentBlocked("This AI helper is not available yet.");
+  if (!def || def.status !== "ai" || def.noModel) throw new AgentBlocked("This AI helper is not available yet.");
   // Both checks at once: each is a trip to the database, and the person is waiting.
   const [mode, { data: used }] = await Promise.all([
     agentMode(supabase, businessId, agent),

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { HandoffForm, ModeForm } from "../AiForms";
 import { NavIcon } from "@/components/NavIcon";
 import { MANAGES, requireMembership } from "@/lib/auth";
-import { AGENTS, aiMonthlyRuns, isWorking, MODE_LABEL, type AgentMode } from "@/lib/ai/agents";
+import { AGENTS, aiMonthlyRuns, isWorking, MODE_LABEL, usesRules, type AgentMode } from "@/lib/ai/agents";
 import { aiEnabled } from "@/lib/ai/readOrder";
 
 export const metadata: Metadata = { title: "AI permissions" };
@@ -82,7 +82,7 @@ export default async function AiSettingsPage({ params }: PageProps<"/b/[business
                     </td>
                     <td className="small">{a.forWho}</td>
                     <td className="small" style={{ textAlign: "right" }}>
-                      {a.status === "ai" ? `${perAgent.get(a.key) ?? 0} ${perAgent.get(a.key) === 1 ? "task" : "tasks"}` : a.status === "rules" ? "No AI cost" : "—"}
+                      {usesRules(a) ? "No AI cost" : a.status === "ai" ? `${perAgent.get(a.key) ?? 0} ${perAgent.get(a.key) === 1 ? "task" : "tasks"}` : "—"}
                     </td>
                     <td style={{ textAlign: "right" }}>
                       {a.status === "ai" ? (

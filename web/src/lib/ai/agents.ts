@@ -17,13 +17,17 @@ export type Agent = {
   icon: string; // NavIcon name
   forWho: string;
   modes: AgentMode[];
-  // ai     = works today and uses an AI model (counts toward the plan's AI tasks; the modes above apply)
+  // ai     = works today and is switched with the modes above; uses an AI model (counts toward the plan's AI tasks) unless noModel is set
   // rules  = works today with plain rules and math, no AI cost; it has its own page and its own on/off
   // coming = not built yet
   status: "ai" | "rules" | "coming";
   where?: { label: string; path: string }; // for "rules" helpers: where it lives and is switched, relative to the business
   askLabel?: string;
+  noModel?: true; // switched with the modes above, but works with plain rules: no AI model, no AI cost
 };
+
+/** Works with plain rules and math, so it never costs an AI task. */
+export const usesRules = (a: Agent) => a.status === "rules" || a.noModel === true;
 
 /** Works today, in either way. */
 export const isWorking = (a: Agent) => a.status !== "coming";
@@ -32,9 +36,9 @@ export const AGENTS: Agent[] = [
   { key: "order_encoder", name: "Order Encoder", job: "Turns a chat or screenshot into an order", color: "#433cdf", icon: "encode",
     forWho: "Encoders", modes: ["ask", "off"], status: "ai", askLabel: "Fills the form; a person saves" },
   { key: "cod_risk", name: "COD Risk Check", job: "Flags buyers likely to refuse a COD parcel", color: "#945307", icon: "orders",
-    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], status: "ai", askLabel: "Flags it; a person confirms with the buyer" },
+    forWho: "Encoders, Admin", modes: ["ask", "auto", "off"], status: "ai", noModel: true, askLabel: "Flags it; a person confirms with the buyer" },
   { key: "move_in", name: "Move-in Assistant", job: "Matches the columns of any spreadsheet you upload", color: "#2365a7", icon: "upload",
-    forWho: "Everyone who uploads", modes: ["ask", "off"], status: "ai", askLabel: "Suggests; a person confirms" },
+    forWho: "Everyone who uploads", modes: ["ask", "off"], status: "ai", noModel: true, askLabel: "Suggests; a person confirms" },
   { key: "daily_brief", name: "Daily Brief", job: "Yesterday's sales, profit and problems at 8 AM", color: "#087532", icon: "home",
     forWho: "Owner, Finance", modes: ["auto", "off"], status: "rules", where: { label: "On or off in Settings", path: "/settings" } },
   { key: "ask_verity", name: "Verity AI", job: "Leads the team chat: answers questions about your business and passes jobs to the right helper", color: "#433cdf", icon: "ai",

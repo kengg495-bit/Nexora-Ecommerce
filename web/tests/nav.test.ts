@@ -28,7 +28,7 @@ test("buyer chats: staff see the Inbox; viewers, partners and creatives do not",
 
 test("staff never get money pages, and see Stock in the Simple menu", () => {
   const items = buildNav({ base, role: "staff", job: "encoder" });
-  for (const k of ["audit", "recovery", "profit-guard", "cash-flow", "activity", "ai-settings"]) assert.ok(!keys(items).includes(k), k);
+  for (const k of ["audit", "data-health", "recovery", "profit-guard", "cash-flow", "activity", "ai-settings"]) assert.ok(!keys(items).includes(k), k);
   assert.ok(keys(sidebarItems(items, "simple")).includes("stock"));
   assert.equal(items.find((i) => i.key === "home")?.label, "Home");
 });

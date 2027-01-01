@@ -3,6 +3,9 @@ import Link from "next/link";
 import { CAN_WRITE, requireMembership, SEES_MONEY } from "@/lib/auth";
 import { STATUS_LABEL, type OrderStatus } from "@/lib/imports.ts";
 import { formatPeso } from "@/lib/money";
+import { STALE_ORDER_DAYS } from "@/lib/dataHealth";
+import { OPEN_STATUSES } from "@/lib/orderFlow";
+import { manilaDaysAgo } from "@/lib/period";
 import { HelpTip } from "../HelpTip";
 
 export const metadata: Metadata = { title: "Orders" };
@@ -10,7 +13,9 @@ export const metadata: Metadata = { title: "Orders" };
 const PAGE = 50;
 const FILTERS = [
   { key: "all", label: "All", statuses: null },
-  { key: "open", label: "Open", statuses: ["pending", "confirmed", "shipped"] },
+  { key: "open", label: "Open", statuses: OPEN_STATUSES },
+  // Open for too long (from Data health). Oldest first.
+  { key: "stale", label: `Open over ${STALE_ORDER_DAYS} days`, statuses: OPEN_STATUSES },
   { key: "delivered", label: "Delivered", statuses: ["delivered"] },
   { key: "rts", label: "Returned (RTS)", statuses: ["refused", "failed_delivery", "unclaimed", "returned_to_seller"] },
   { key: "cancelled", label: "Cancelled", statuses: ["cancelled"] },
@@ -25,6 +30,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
   const { supabase, role, business } = await requireMembership(businessId);
   const money = SEES_MONEY.includes(role);
   const filter = FILTERS.find((f) => f.key === sp.status) ?? FILTERS[0];
+  const stale = filter.key === "stale";
   const page = Math.max(1, Number(sp.page) || 1);
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
 
@@ -32,10 +38,11 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
     .from("orders")
     .select("id, external_ref, order_date, channel, customer_name, city, status, collect_amount_centavos, courier, tracking_number, data_confidence", { count: "exact" })
     .eq("business_id", business.id)
-    .order("order_date", { ascending: false })
+    .order("order_date", { ascending: stale })
     .order("external_ref", { ascending: false })
     .range((page - 1) * PAGE, page * PAGE - 1);
   if (filter.statuses) query = query.in("status", filter.statuses as unknown as string[]);
+  if (stale) query = query.lt("order_date", manilaDaysAgo(STALE_ORDER_DAYS));
   if (q) query = query.or(`external_ref.ilike.%${q.replace(/[%,()]/g, "")}%,customer_name.ilike.%${q.replace(/[%,()]/g, "")}%,tracking_number.ilike.%${q.replace(/[%,()]/g, "")}%`);
   const { data: orders, count } = await query;
 
@@ -119,9 +126,9 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
       </div>
       {pages > 1 && (
         <div className="row">
-          {page > 1 && <Link className="btn small" href={link({ page: page - 1 })}>← Newer</Link>}
+          {page > 1 && <Link className="btn small" href={link({ page: page - 1 })}>← {stale ? "Older" : "Newer"}</Link>}
           <span className="small muted">Page {page} of {pages}</span>
-          {page < pages && <Link className="btn small" href={link({ page: page + 1 })}>Older →</Link>}
+          {page < pages && <Link className="btn small" href={link({ page: page + 1 })}>{stale ? "Newer" : "Older"} →</Link>}
         </div>
       )}
       {money && (
