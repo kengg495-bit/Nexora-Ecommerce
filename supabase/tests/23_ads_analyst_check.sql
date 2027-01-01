@@ -44,7 +44,6 @@ end $$;
 
 set request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
 do $$ declare b uuid := current_setting('nx.bid')::uuid; r record; rate numeric; begin
-  assert (select campaign from public.orders where id = '23eeeeee-1111-0000-0000-000000000009') is null, 'the same order number in another shop is not touched';
   assert (select count(*) from public.ad_report(b, '2025-06-01', '2025-06-30')) = 4, 'four rows: two campaigns with ads, one vlogger, one with no name';
   select * into r from public.ad_report(b, '2025-06-01', '2025-06-30') where lower(campaign) = 'serum video';
   assert r.spend = 60000 and r.last_spend = '2025-06-03', 'both spellings are one campaign, without July, got ' || r.spend;
@@ -83,6 +82,7 @@ do $$ begin
 end $$;
 reset role;
 do $$ begin
+  assert exists (select 1 from public.orders where id = '23eeeeee-1111-0000-0000-000000000009' and external_ref = 'ADS-1' and campaign is null), 'the same order number in another shop is not touched';
   assert not has_function_privilege('anon', 'public.ad_report(uuid,date,date)', 'execute') and not has_function_privilege('anon', 'public.tag_orders(uuid,jsonb)', 'execute'), 'not for visitors';
 end $$;
 

@@ -69,7 +69,7 @@ language sql stable security definer set search_path = '' as $$
            count(*) filter (where p.status in ('pending', 'confirmed', 'shipped', 'delivered') and exists (
              select 1 from public.order_items i where i.order_id = r.id and i.unit_cost_centavos = 0)) as no_cost
     from public.orders r
-    join public.order_profit p on p.order_id = r.id
+    join public.order_profit p on p.order_id = r.id and p.business_id = p_business_id and p.order_date between p_from and p_to
     where r.business_id = p_business_id and r.order_date between p_from and p_to and r.status <> 'cancelled'
       and public.can_see_money(p_business_id)
     group by 1

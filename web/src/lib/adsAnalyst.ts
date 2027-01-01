@@ -1,12 +1,14 @@
 // Ads Analyst: which campaigns really earn after returns, fees and ad spend. Plain math, no AI.
 // Pure, so it can be tested. The database adds up (ad_report); this file judges and explains.
 import { formatPeso } from "./money.ts";
+import { shortDate } from "./period.ts";
+import { daysSince } from "./restock.ts";
 
 /** Fewer delivered or returned orders than this is too few to judge a campaign. */
 export const MIN_FINISHED = 10;
 /** When more than this share of all orders has no tag, a losing campaign may own some of them: no "stop". */
 export const MAX_UNTAGGED = 0.2;
-/** When the newest order is older than this, its ads look worse than they are. */
+/** Orders older than this make ads look worse than they are; ad spend older than this makes them look better. */
 export const FRESH_DAYS = 3;
 export const MAX_CAMPAIGN = 200;
 
@@ -57,7 +59,19 @@ export const cleanCampaign = (v: unknown) => String(v ?? "").replace(/\s+/g, " "
 const peso = (c: number) => formatPeso(c, { whole: true });
 const orders = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "order" : "orders"}`;
 
-export function judge(r: AdRow & { campaign: string }, shop: { untaggedShare: number; stale: boolean }): Judged {
+/** What the whole shop's data is missing. */
+export type Gaps = {
+  /** Share of all orders with no tag, 0 to 1. */
+  untaggedShare: number;
+  /** The orders are not up to date. */
+  stale: boolean;
+  /** The last day with ad spend, only when that is too old. */
+  spendUntil: string | null;
+  /** Ad spend with no campaign name. */
+  unnamedSpend: number;
+};
+
+export function judge(r: AdRow & { campaign: string }, shop: Gaps): Judged {
   const finished = r.delivered + r.returned;
   const profit = r.done_profit - r.spend;
   const likely = profit + r.waiting_profit;
@@ -80,6 +94,8 @@ export function judge(r: AdRow & { campaign: string }, shop: { untaggedShare: nu
   }
   if (profit > 0 && likely > 0) {
     if (r.no_cost) return say("watch", `It shows a profit, but ${orders(r.no_cost)} ${r.no_cost === 1 ? "has" : "have"} a product with no cost yet, so the real profit is lower. Add the cost first.`);
+    if (shop.spendUntil) return say("watch", `It shows a profit, but your ad spend is only entered until ${shortDate(shop.spendUntil)}. If you still run ads, add the latest spend first.`);
+    if (shop.unnamedSpend >= Math.min(profit, likely)) return say("watch", `It shows a profit, but ${peso(shop.unnamedSpend)} of ad spend has no campaign name. If some of it belongs here, this ad may be losing.`);
     return say("keep", `It earned ${peso(profit)} after returns, fees and ad spend.`);
   }
   if (profit < 0) return say("watch", `It is ${peso(-profit)} short so far, but the waiting orders should cover it. Look again when they arrive.`);
@@ -96,16 +112,19 @@ export type Analysis = {
   unnamedSpend: number;
 };
 
-/** Every campaign, what to stop first; the biggest spend leads each group. */
-export function analyse(rows: AdRow[], stale: boolean): Analysis {
+/** Every campaign, what to stop first; the biggest spend leads each group. `to` is the last day of the period. */
+export function analyse(rows: AdRow[], stale: boolean, to: string): Analysis {
   const none = rows.find((r) => r.campaign === null);
   const all = rows.reduce((n, r) => n + r.orders, 0);
   const untagged = { orders: none?.orders ?? 0, share: all ? (none?.orders ?? 0) / all : 0 };
+  const unnamedSpend = none?.spend ?? 0;
+  const lastSpend = rows.reduce<string | null>((d, r) => (r.last_spend && (!d || r.last_spend > d) ? r.last_spend : d), null);
+  const gaps: Gaps = { untaggedShare: untagged.share, stale, unnamedSpend, spendUntil: (daysSince(lastSpend, to) ?? 0) > FRESH_DAYS ? lastSpend : null };
   const list = rows
     .filter((r): r is AdRow & { campaign: string } => r.campaign !== null)
-    .map((r) => judge(r, { untaggedShare: untagged.share, stale }))
+    .map((r) => judge(r, gaps))
     .sort((a, b) => RANK[a.verdict] - RANK[b.verdict] || b.spend - a.spend || a.campaign.localeCompare(b.campaign));
-  return { list, untagged, unnamedSpend: none?.spend ?? 0 };
+  return { list, untagged, unnamedSpend };
 }
 
 /** The line at the top. It never says all is well when nothing could be judged. */
@@ -114,14 +133,16 @@ export function adsSummary(list: Judged[]): { text: string; tone: "ok" | "warn" 
   const stop = of("stop");
   const watch = of("watch").length;
   const keep = of("keep").length;
+  const lost = of("no_orders").length;
+  const blind = lost ? ` ${lost} with ad spend but no tagged orders.` : "";
   const rest = [watch && `${watch} to watch`, keep && `${keep} to keep`].filter(Boolean).join(", ");
   if (stop.length) {
-    const lost = stop.reduce((n, r) => n - r.profit, 0);
-    return { text: `${stop.length} to stop: ${stop.length === 1 ? "it" : "together they"} lost ${peso(lost)} in this period.${rest ? ` ${rest}.` : ""}`, tone: "warn" };
+    const loss = stop.reduce((n, r) => n - r.profit, 0);
+    return { text: `${stop.length} to stop: ${stop.length === 1 ? "it" : "together they"} lost ${peso(loss)} in this period.${rest ? ` ${rest}.` : ""}${blind}`, tone: "warn" };
   }
-  if (watch) return { text: `${rest}.`, tone: "warn" };
+  if (watch || (keep && lost)) return { text: `${rest}.${blind}`, tone: "warn" };
   if (keep) return { text: `${rest}. No campaign with enough finished orders is losing money.`, tone: "ok" };
-  return { text: "No campaign can be judged yet.", tone: "" };
+  return { text: `No campaign can be judged yet.${blind}`, tone: lost ? "warn" : "" };
 }
 
 /** The math behind one row, in words. */

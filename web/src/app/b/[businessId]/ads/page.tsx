@@ -53,7 +53,7 @@ export default async function AdsPage({ params, searchParams }: PageProps<"/b/[b
   const rows = (report.data ?? []) as AdRow[];
   const age = daysSince(newest.data?.[0]?.order_date ?? null, range.to);
   const stale = age === null || age > FRESH_DAYS;
-  const { list, untagged, unnamedSpend } = analyse(rows, stale);
+  const { list, untagged, unnamedSpend } = analyse(rows, stale, range.to);
   const summary = adsSummary(list);
 
   return (
