@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CopyText, DecideButtons, SetCostForm } from "./AiForms";
 import { NavIcon } from "@/components/NavIcon";
 import { audiencesFor, MANAGES, requireMembership, SETS_COSTS } from "@/lib/auth";
-import { agentByKey, AGENTS, decides, isWorking } from "@/lib/ai/agents";
+import { agentByKey, AGENTS, decides, isWorking, usesRules } from "@/lib/ai/agents";
 import { formatPeso } from "@/lib/money";
 
 export const metadata: Metadata = { title: "AI feed" };
@@ -69,7 +69,7 @@ export default async function AiFeedPage({ params, searchParams }: PageProps<"/b
                   <span className="aiicon" style={{ background: a.color }}><NavIcon name={a.icon} /></span>
                   <div>
                     <b>{a.name}</b> <span className={off ? "pill" : "pill good"}>{a.status === "rules" ? "Working" : off ? "Off" : "On"}</span>
-                    {a.status === "rules" && <> <span className="pill">Rules · no AI cost</span></>}
+                    {usesRules(a) && <> <span className="pill">Rules · no AI cost</span></>}
                     <div className="small muted">{a.job}</div>
                     {a.where && <Link className="small" href={`${base}${a.where.path}`}>{a.where.label}</Link>}
                   </div>
