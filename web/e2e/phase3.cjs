@@ -152,6 +152,30 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   ok(gelText.includes(`order ${180 - left}.`), "the quantity is 2 a day for 90 days minus what is left");
   await shot(k, "p3-restock.png");
 
+  // Ads Analyst: too early at 9 finished orders; a tenth is tagged by hand; many untagged orders hold back the stop.
+  sql(`insert into public.orders (business_id, external_ref, order_date, payment_method, status, collect_amount_centavos, campaign)
+    select '${bid}', 'ADS-E2E-' || lpad(n::text, 2, '0'), (now() at time zone 'Asia/Manila')::date - 2, 'prepaid', 'delivered', 0, case when n > 1 then 'Loser Ad' end from generate_series(1, 10) n`);
+  sql(`insert into public.orders (business_id, external_ref, order_date, payment_method, status, collect_amount_centavos)
+    select '${bid}', 'PLAIN-E2E-' || n, (now() at time zone 'Asia/Manila')::date - 2, 'prepaid', 'delivered', 0 from generate_series(1, 5) n`);
+  sql(`insert into public.ad_spend (business_id, spend_date, platform, campaign_name, amount_centavos) values ('${bid}', (now() at time zone 'Asia/Manila')::date - 2, 'meta', 'loser ad', 100000)`);
+  const loser = k.locator("tr[data-campaign='Loser Ad' i]");
+  await k.click("nav >> text=Ads Analyst"); await k.waitForURL("**/ads");
+  await loser.waitFor();
+  ok(await loser.getAttribute("data-verdict") === "early", "nine finished orders are too few to judge an ad");
+  await k.goto(U + base + "/orders?status=untagged&q=ADS-E2E");
+  await k.click("summary:has-text('Add campaign')");
+  await k.fill("[aria-label='Campaign for ADS-E2E-01']", " Loser  Ad "); await k.press("[aria-label='Campaign for ADS-E2E-01']", "Enter");
+  await k.waitForSelector("text=No orders here.");
+  ok(sql(`select campaign from public.orders where external_ref = 'ADS-E2E-01' and business_id = '${bid}'`) === "Loser Ad", "an order is tagged from the Orders list, and leaves the untagged list");
+  await k.goto(U + base + "/ads");
+  ok(await loser.getAttribute("data-verdict") === "watch" && (await loser.textContent()).includes("of your orders have no tag"), "a losing ad is not stopped while many orders have no tag");
+  sql(`update public.orders set campaign = 'organic e2e' where business_id = '${bid}' and campaign is null`);
+  await k.reload();
+  ok(await loser.getAttribute("data-verdict") === "stop" && (await loser.textContent()).includes("It lost ₱1,000 after returns, fees and ad spend."), "ten delivered orders that earn less than the ads: stop");
+  ok((await k.locator("p[role=status]").first().textContent()).includes("1 to stop"), "the line at the top says so");
+  await shot(k, "p3-ads.png");
+  sql(`update public.orders set campaign = null where business_id = '${bid}' and campaign = 'organic e2e'; delete from public.orders where business_id = '${bid}' and (external_ref like 'ADS-E2E-%' or external_ref like 'PLAIN-E2E-%'); delete from public.ad_spend where business_id = '${bid}' and campaign_name = 'loser ad'`);
+
   // AI settings: usage is counted; switching the Order Encoder off disables the AI button.
   await k.click("a:has-text('AI permissions')"); await k.waitForURL("**/ai/settings");
   ok(/[1-9]\d* of 300 AI tasks/.test(await k.textContent("main")), "AI use this month counted");
@@ -201,6 +225,8 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
   ok((await c.textContent(".bizname")).includes("Creative"), "Carlo joined as Staff · Creative");
   const cn = await navText(c);
   ok(!cn.includes("Restock Forecast"), "creative does not see the forecast");
+  await c.goto(U + base + "/ads"); await c.waitForURL(new RegExp(base + "$"));
+  ok(!cn.includes("Ads Analyst"), "creative cannot open the ads page");
   ok(cn.includes("Products") && !cn.includes("Orders") && !cn.includes("Encode an order") && !cn.includes("Profit"), "creative sees products, not orders or money");
   await shot(c, "p3-creative.png");
 

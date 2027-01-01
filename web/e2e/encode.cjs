@@ -27,10 +27,12 @@ const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓
   await p.fill("#chat", "Hi po order ko 2 Glow Serum at 1 Lip Tint, bayad na via GCash. Lia Cruz 0917 123 4567");
   await p.setInputFiles("input[type=file]", path.join(__dirname, "..", "src", "app", "apple-icon.png"));
   await p.waitForSelector("figure img");
+  await p.fill("#e-campaign", "  Glow   Video ");
   await p.click("button:has-text('Fill in with AI')");
   await p.waitForSelector("text=Check these:");
   ok((await p.inputValue("#e-name")) === "Lia Cruz", "AI filled the buyer name");
   ok((await p.inputValue("#e-phone")) === "09171234567", "phone normalised to 09…");
+  ok((await p.inputValue("#e-campaign")).includes("Glow"), "the AI reader keeps the campaign a person typed");
   ok((await p.inputValue("#e-payment")) === "prepaid", "receipt -> paid already");
   ok((await p.inputValue("[aria-label='Price 1']")) !== "", "known product got its list price");
   ok((await p.textContent("main")).includes("Receipt shows ₱1,498.00"), "receipt amount shown");
@@ -55,6 +57,7 @@ const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("✓
   // Both orders are in the list; the prepaid one has nothing to collect.
   await p.goto(U + base + "/orders?q=" + ref);
   ok((await p.textContent("main")).includes(ref), "encoded order appears in Orders");
+  ok((await p.textContent("main")).includes("Campaign: Glow Video"), "its campaign tag is saved, with the spaces tidied");
   if (S) await p.screenshot({ path: S + "encode-orders.png", fullPage: true });
 
   ok(errors.length === 0, "no browser errors" + (errors.length ? ": " + errors.join(" | ") : ""));

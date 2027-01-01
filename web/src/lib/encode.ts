@@ -33,6 +33,8 @@ export type Draft = {
   shipping_fee: string;
   discount: string;
   notes: string;
+  /** The ad campaign, video or vlogger this order came from. Typed by a person, never guessed. */
+  campaign: string;
   items: DraftItem[];
 };
 
@@ -51,6 +53,7 @@ export const emptyDraft = (): Draft => ({
   shipping_fee: "",
   discount: "",
   notes: "",
+  campaign: "",
   items: [emptyItem()],
 });
 

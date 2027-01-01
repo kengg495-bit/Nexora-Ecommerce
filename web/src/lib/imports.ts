@@ -80,6 +80,8 @@ export const KINDS: Record<ImportKind, { title: string; help: string; fields: Fi
         guesses: ["actual shipping fee", "shipping cost", "courier fee", "seller shipping fee", "freight"] },
       { key: "platform_fee", label: "Marketplace fees", type: "money",
         guesses: ["commission fee", "platform fee", "transaction fee", "service fee", "marketplace fee", "fees", "total fees"] },
+      { key: "campaign", label: "Campaign, video or vlogger", help: "Same name as in your ads", type: "text",
+        guesses: ["campaign name", "campaign", "ad campaign", "utm campaign", "vlogger", "vlogger name", "video name"] },
     ],
   },
   settlement: {
@@ -169,30 +171,29 @@ export function headerKey(headers: string[]) {
   return headers.map(normHeader).join("|").slice(0, 2000);
 }
 
-/** Best guess of which column holds each field. Each column is used at most once. */
+/**
+ * Best guess of which column holds each field. Each column is used at most once. Exact names are matched for every
+ * field first, so a loose match ("name") cannot take a column another field knows exactly ("campaign name").
+ */
 export function guessMapping(kind: ImportKind, headers: string[]): Record<string, string> {
   const normalized = headers.map(normHeader);
-  const used = new Set<number>();
-  const mapping: Record<string, string> = {};
-  for (const f of KINDS[kind].fields) {
-    let found = -1;
-    for (const g of f.guesses) {
-      found = normalized.findIndex((h, i) => !used.has(i) && h === g);
-      if (found >= 0) break;
-    }
-    if (found < 0) {
+  const fields = KINDS[kind].fields;
+  const found = new Map<string, number>();
+  const pass = (fits: (header: string, guess: string) => boolean) => {
+    for (const f of fields) {
+      if (found.has(f.key)) continue;
+      const used = new Set(found.values());
       for (const g of f.guesses) {
-        if (g.length < 4) continue;
-        found = normalized.findIndex((h, i) => !used.has(i) && h.includes(g));
-        if (found >= 0) break;
+        const at = normalized.findIndex((h, n) => !used.has(n) && fits(h, g));
+        if (at < 0) continue;
+        found.set(f.key, at);
+        break;
       }
     }
-    if (found >= 0) {
-      used.add(found);
-      mapping[f.key] = headers[found];
-    }
-  }
-  return mapping;
+  };
+  pass((h, g) => h === g);
+  pass((h, g) => g.length >= 4 && h.includes(g));
+  return Object.fromEntries(fields.filter((f) => found.has(f.key)).map((f) => [f.key, headers[found.get(f.key)!]]));
 }
 
 const STATUS_WORDS: [OrderStatus, string[]][] = [

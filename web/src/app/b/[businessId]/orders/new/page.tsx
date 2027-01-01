@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireMembership, CAN_WRITE } from "@/lib/auth";
+import { requireMembership, CAN_WRITE, SEES_MONEY } from "@/lib/auth";
 import { aiEnabled } from "@/lib/ai/readOrder";
+import { campaignNames } from "@/lib/campaignNames";
 import { agentMode } from "@/lib/ai/runner";
 import { buyerText, type ResponderMessage } from "@/lib/ai/chatResponder";
 import type { ProductOption } from "@/lib/encode";
@@ -47,7 +48,7 @@ export default async function EncodeOrderPage({ params, searchParams }: PageProp
         </div>
         <Link className="btn small" href={`/b/${business.id}/orders`}>← Orders</Link>
       </div>
-      <EncodeOrder businessId={business.id} products={products} initialText={initialText} aiOn={aiEnabled() && (await agentMode(supabase, business.id, "order_encoder")) !== "off"} />
+      <EncodeOrder businessId={business.id} products={products} campaigns={await campaignNames(supabase, business.id, SEES_MONEY.includes(role))} initialText={initialText} aiOn={aiEnabled() && (await agentMode(supabase, business.id, "order_encoder")) !== "off"} />
     </div>
   );
 }
