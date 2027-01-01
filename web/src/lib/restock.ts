@@ -70,11 +70,12 @@ export function forecast(r: RestockRow, today: string): Forecast {
   if (r.supplier_days === null) return { ...r, available, perDay, daysLeft, runsOut, orderBy: null, quantity: null, state: "no_supplier_days" };
 
   const spare = daysLeft - r.supplier_days; // days that can still pass before ordering
+  const wait = Math.max(0, spare);
   return {
     ...r, available, perDay, daysLeft, runsOut,
-    orderBy: addDays(today, Math.max(0, spare)),
-    // Enough to sell until it arrives and for the days to keep after that, minus what is there.
-    quantity: Math.max(0, Math.ceil((net * (r.supplier_days + r.keep_days)) / r.days) - available),
+    orderBy: addDays(today, wait),
+    // Enough to sell until the order date, until it arrives, and for the days to keep after that, minus what is there.
+    quantity: Math.max(0, Math.ceil((net * (wait + r.supplier_days + r.keep_days)) / r.days) - available),
     state: spare <= 0 ? "now" : spare <= SOON_DAYS ? "soon" : "ok",
   };
 }
@@ -97,7 +98,21 @@ export function explain(f: Forecast): string {
   }
   const rate = `${f.sold} ordered in ${f.days} days${back}, is about ${formatRate(f.perDay)} a day. ${shelf}: about ${f.daysLeft} ${f.daysLeft === 1 ? "day" : "days"} left.`;
   if (f.quantity === null) return rate;
-  return `${rate} To cover ${f.supplier_days} supplier days plus ${f.keep_days} days to keep, order ${f.quantity}.`;
+  const wait = Math.max(0, f.daysLeft! - f.supplier_days!);
+  const until = wait ? `${wait} ${wait === 1 ? "day" : "days"} until you order, ` : "";
+  return `${rate} To cover ${until}${f.supplier_days} supplier days plus ${f.keep_days} days to keep, order ${f.quantity}.`;
+}
+
+/** The line at the top. "Nothing to order" only when Verity really knows that for at least one product and lacks no answer. */
+export function restockSummary(list: Forecast[]): { text: string; tone: "ok" | "warn" | "" } {
+  const n = (s: RestockState) => list.filter((f) => f.state === s).length;
+  const ask = n("no_supplier_days");
+  const parts: string[] = [];
+  if (n("now") + n("soon")) parts.push(`${n("now")} to order now, ${n("soon")} to order within a week.`);
+  if (ask) parts.push(`${ask} ${ask === 1 ? "product needs" : "products need"} supplier days before Verity can say when to order.`);
+  if (parts.length) return { text: parts.join(" "), tone: "warn" };
+  if (n("ok")) return { text: `Nothing to order within a week, for the ${n("ok")} ${n("ok") === 1 ? "product" : "products"} with enough data.`, tone: "ok" };
+  return { text: "Not enough sales yet to forecast any product.", tone: "" };
 }
 
 /** Slow sellers need two decimals: 0.37 a day must not read as 0.4. */

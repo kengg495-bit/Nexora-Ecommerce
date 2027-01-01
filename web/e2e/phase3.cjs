@@ -141,6 +141,7 @@ const navText = async (p) => (await p.locator("nav.side").textContent()) ?? "";
     select '${bid}', o.id, p.id, p.name, 40, 0 from o, public.products p where p.business_id = '${bid}' and p.name = 'Aloe Calm Gel'`);
   await k.reload();
   ok(await gelRow.getAttribute("data-state") === "no_supplier_days", "with enough sales it asks for the supplier days");
+  ok((await k.textContent("main")).includes("supplier days before Verity can say when to order") && !(await k.textContent("main")).includes("Nothing to order"), "it does not say all is well while supplier days are missing");
   await gelRow.locator("[aria-label='Supplier days for Aloe Calm Gel']").fill("400"); await gelRow.locator("button:has-text('Save')").click();
   await gelRow.locator("text=type a whole number from 0 to 365").waitFor();
   await gelRow.locator("[aria-label='Supplier days for Aloe Calm Gel']").fill("60"); await gelRow.locator("button:has-text('Save')").click();

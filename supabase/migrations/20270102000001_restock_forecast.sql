@@ -31,7 +31,7 @@ language sql stable security invoker set search_path = '' as $$
            sum(i.quantity) filter (where o.status in ('pending', 'confirmed') and o.order_date >= t.today - 15) as reserved
     from t
     join public.orders o on o.business_id = p_business_id and o.status <> 'cancelled' and o.order_date >= t.today - 30
-    join public.order_items i on i.order_id = o.id and i.product_id is not null
+    join public.order_items i on i.order_id = o.id and i.business_id = p_business_id and i.product_id is not null
     group by i.product_id, t.today
   )
   select p.id, p.name, p.sku, p.stock_on_hand, coalesce(s.reserved, 0)::bigint, coalesce(s.sold, 0)::bigint, coalesce(s.back, 0)::bigint,

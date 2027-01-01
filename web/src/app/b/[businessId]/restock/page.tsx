@@ -5,7 +5,7 @@ import { RestockForm } from "./RestockForm";
 import { CAN_WRITE, MANAGES, requireMembership } from "@/lib/auth";
 import { manilaDaysAgo, shortDate } from "@/lib/period";
 import {
-  daysSince, explain, forecastAll, formatRate, FRESH_DAYS, MIN_DAYS, MIN_SOLD, STATE_LABEL, WINDOW_DAYS,
+  daysSince, explain, forecastAll, formatRate, FRESH_DAYS, MIN_DAYS, MIN_SOLD, restockSummary, STATE_LABEL, WINDOW_DAYS,
   type RestockRow, type RestockState,
 } from "@/lib/restock";
 
@@ -56,8 +56,7 @@ export default async function RestockPage({ params }: PageProps<"/b/[businessId]
   const age = daysSince(newest.data?.[0]?.order_date ?? null, today);
   const stale = age === null || age > FRESH_DAYS;
   const list = stale ? [] : forecastAll(rows, today);
-  const now = list.filter((f) => f.state === "now").length;
-  const soon = list.filter((f) => f.state === "soon").length;
+  const summary = restockSummary(list);
 
   return (
     <div className="stack">
@@ -78,10 +77,7 @@ export default async function RestockPage({ params }: PageProps<"/b/[businessId]
         </div>
       ) : (
         <>
-          <p className={`notice ${now + soon ? "warn" : "ok"}`} role="status">
-            {now + soon === 0 ? "Nothing to order this week, from the products with enough data."
-              : `${now} to order now, ${soon} to order within a week.`}
-          </p>
+          <p className={`notice ${summary.tone}`} role="status">{summary.text}</p>
           <div className="card tablewrap">
             <table>
               <thead>
@@ -120,6 +116,7 @@ export default async function RestockPage({ params }: PageProps<"/b/[businessId]
         </>
       )}
 
+      {uncounted.error && <p className="small muted">Could not check which products were never counted. Reload the page to try again.</p>}
       {rows.length > 0 && (uncounted.count ?? 0) > 0 && (
         <p className="small muted">
           {uncounted.count} {uncounted.count === 1 ? "product is" : "products are"} not here because {uncounted.count === 1 ? "it was" : "they were"} never counted.{" "}
@@ -135,7 +132,7 @@ export default async function RestockPage({ params }: PageProps<"/b/[businessId]
         </p>
         <p>
           <b>Supplier days</b> is how long it takes from your order until the stock arrives. <b>Days to keep</b> is how long that new stock
-          should last. Order = sold a day × (supplier days + days to keep) − what you have left.
+          should last. Order = sold a day × (days until you order + supplier days + days to keep) − what you have left.
         </p>
         <p>
           It does not know about a coming sale day, a new ad, or stock you already ordered: check those before you buy. If a product was
