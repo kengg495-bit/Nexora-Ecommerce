@@ -43,6 +43,7 @@ export function buildNav({ base, role, job, waiting = 0, unread = 0 }: { base: s
     { key: "products", href: `${base}/products`, label: "Products", icon: "products", section: "Sell", simple: true },
     !creative && { key: "stock", href: `${base}/stock`, label: "Stock", icon: "stock", section: "Sell", simple: !money },
     money && { key: "audit", href: `${base}/audit`, label: "Profit Leak Audit", icon: "audit", section: "Money" },
+    money && { key: "data-health", href: `${base}/data-health`, label: "Data health", icon: "health", section: "Money" },
     money && { key: "profit-guard", href: `${base}/profit-guard`, label: "Profit Guard", icon: "guard", section: "Money" },
     money && { key: "cash-flow", href: `${base}/cash-flow`, label: "Cash flow", icon: "cash", section: "Money" },
     money && { key: "recovery", href: `${base}/recovery`, label: "Money recovery", icon: "recover", section: "Money", simple: true },

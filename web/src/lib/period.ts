@@ -17,6 +17,9 @@ function manilaToday() {
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
+/** The date n days ago in Manila, as YYYY-MM-DD. */
+export const manilaDaysAgo = (n: number) => ymd(addDays(manilaToday(), -n));
+
 export function resolveRange(input: unknown) {
   const key = (RANGES.find((r) => r.key === input)?.key ?? "30d") as RangeKey;
   const today = manilaToday();

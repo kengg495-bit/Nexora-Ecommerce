@@ -4,6 +4,8 @@
 export type Lane = "confirm" | "ship" | "on_the_way" | "returning" | "delivered";
 export type Step = "confirm" | "cancel" | "book" | "ship" | "deliver" | "rts" | "got_back";
 export const RTS_STATUSES = ["refused", "failed_delivery", "unclaimed", "returned_to_seller"] as const;
+/** Not finished yet: no delivered, returned or cancelled. */
+export const OPEN_STATUSES = ["pending", "confirmed", "shipped"] as const;
 export type RtsStatus = (typeof RTS_STATUSES)[number];
 export const RETURN_CONDITIONS = ["resellable", "damaged", "lost"] as const;
 export type ReturnCondition = (typeof RETURN_CONDITIONS)[number];

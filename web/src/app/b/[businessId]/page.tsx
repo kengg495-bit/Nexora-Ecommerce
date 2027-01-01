@@ -220,6 +220,8 @@ export default async function BusinessHome({ params, searchParams }: PageProps<"
 
       <p className="small">
         <Link href={`${base}/audit?range=${range.key}`}>See where your money leaks: Profit Leak Audit →</Link>
+        {" · "}
+        <Link href={`${base}/data-health`}>Is anything missing? Check your data →</Link>
       </p>
 
       <SavedYouBox saved={saved} base={base} period={range.label} />
