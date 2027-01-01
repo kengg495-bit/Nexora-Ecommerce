@@ -15,7 +15,7 @@ const FILTERS = [
   { key: "all", label: "All", statuses: null },
   { key: "open", label: "Open", statuses: OPEN_STATUSES },
   // Open for too long (from Data health). Oldest first.
-  { key: "stale", label: `Open ${STALE_ORDER_DAYS}+ days`, statuses: OPEN_STATUSES },
+  { key: "stale", label: `Open over ${STALE_ORDER_DAYS} days`, statuses: OPEN_STATUSES },
   { key: "delivered", label: "Delivered", statuses: ["delivered"] },
   { key: "rts", label: "Returned (RTS)", statuses: ["refused", "failed_delivery", "unclaimed", "returned_to_seller"] },
   { key: "cancelled", label: "Cancelled", statuses: ["cancelled"] },
@@ -126,9 +126,9 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/b
       </div>
       {pages > 1 && (
         <div className="row">
-          {page > 1 && <Link className="btn small" href={link({ page: page - 1 })}>← Newer</Link>}
+          {page > 1 && <Link className="btn small" href={link({ page: page - 1 })}>← {stale ? "Older" : "Newer"}</Link>}
           <span className="small muted">Page {page} of {pages}</span>
-          {page < pages && <Link className="btn small" href={link({ page: page + 1 })}>Older →</Link>}
+          {page < pages && <Link className="btn small" href={link({ page: page + 1 })}>{stale ? "Newer" : "Older"} →</Link>}
         </div>
       )}
       {money && (

@@ -20,12 +20,12 @@ export default async function CostsPage({ params, searchParams }: PageProps<"/b/
   let adsQuery = supabase.from("ad_spend").select("id, spend_date, platform, campaign_name, amount_centavos, source")
     .eq("business_id", business.id);
   if (noCampaign) adsQuery = adsQuery.is("campaign_name", null).gte("spend_date", manilaDaysAgo(ADS_DAYS));
-  const [{ data: expenses }, { data: ads }] = await Promise.all([
+  const [{ data: expenses }, { data: ads, error: adsError }] = await Promise.all([
     supabase.from("expenses").select("id, expense_date, category, description, amount_centavos, data_confidence")
       .eq("business_id", business.id).order("expense_date", { ascending: false }).limit(100),
     money
       ? adsQuery.order("spend_date", { ascending: false }).limit(100)
-      : Promise.resolve({ data: [] as { id: string; spend_date: string; platform: string; campaign_name: string | null; amount_centavos: number; source: string | null }[] }),
+      : Promise.resolve({ error: null, data: [] as { id: string; spend_date: string; platform: string; campaign_name: string | null; amount_centavos: number; source: string | null }[] }),
   ]);
 
   return (
@@ -56,7 +56,8 @@ export default async function CostsPage({ params, searchParams }: PageProps<"/b/
                 ))}
               </tbody>
             </table>
-            {!ads?.length && <p className="muted small">{noCampaign ? "All of it has a campaign name." : "No ad spend yet."}</p>}
+            {adsError && <p className="notice error">Could not load ad spend. Reload the page to try again.</p>}
+            {!adsError && !ads?.length && <p className="muted small">{noCampaign ? "All of it has a campaign name." : "No ad spend yet."}</p>}
           </div>
         </div>
       )}

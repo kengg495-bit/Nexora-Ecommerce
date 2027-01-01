@@ -1,7 +1,7 @@
 // Unit tests for the Data Health check. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkHealth, EXAMPLES, healthSummary, type HealthInput } from "../src/lib/dataHealth.ts";
+import { askWho, checkHealth, EXAMPLES, healthSummary, type HealthInput } from "../src/lib/dataHealth.ts";
 
 const none = { count: 0, examples: [] };
 const clean: HealthInput = { noCost: none, staleOrders: none, adsNoCampaign: { ...none, centavos: 0 }, notCounted: none };
@@ -52,4 +52,12 @@ test("a cut-off ad total says at least, and examples are limited", () => {
   const c = checkHealth({ ...clean, adsNoCampaign: { count: 1500, examples: Array(9).fill("x"), centavos: 100, capped: true } });
   assert.match(c[0].detail, /^At least ₱1 /);
   assert.equal(c[0].examples.length, EXAMPLES);
+});
+
+test("each role is told who can fix what it cannot", () => {
+  const asks = (role: "owner" | "finance" | "viewer") => checkHealth(planted).filter((c) => askWho(c, role)).map((c) => c.key);
+  assert.deepEqual(asks("owner"), []);
+  assert.deepEqual(asks("finance"), ["ads_no_campaign", "not_counted"]);
+  assert.equal(asks("viewer").length, 4);
+  assert.equal(askWho(checkHealth(planted)[2], "finance"), "Your role cannot change this. Ask: Owner, Admin.");
 });

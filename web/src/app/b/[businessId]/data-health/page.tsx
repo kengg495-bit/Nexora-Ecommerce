@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireMembership, SEES_MONEY, SETS_COSTS } from "@/lib/auth";
-import { ADS_DAYS, checkHealth, EXAMPLES, healthSummary, STALE_ORDER_DAYS, type Found, type HealthCheck } from "@/lib/dataHealth";
+import { ADS_DAYS, askWho, checkHealth, EXAMPLES, healthSummary, STALE_ORDER_DAYS, type Found, type HealthCheck } from "@/lib/dataHealth";
 import { manilaDaysAgo } from "@/lib/period";
 import { OPEN_STATUSES } from "@/lib/orderFlow";
 
@@ -74,7 +74,6 @@ export default async function DataHealthPage({ params }: PageProps<"/b/[business
       ) : (
         <>
           <p className={`notice ${summary.tone === "good" ? "ok" : "warn"}`} role="status">{summary.text}</p>
-          {!SETS_COSTS.includes(role) && <p className="small muted">Your role can look at these but not change them. Ask the owner, an admin or finance.</p>}
           {checks.map((c, n) => (
             <section key={c.key} className="card stack" data-check={c.key} data-state={c.state}>
               <div className="row between">
@@ -83,6 +82,7 @@ export default async function DataHealthPage({ params }: PageProps<"/b/[business
               </div>
               <p className="muted" style={{ margin: 0 }}>{c.detail}</p>
               {c.fix && <p style={{ margin: 0 }}><b>How to fix:</b> {c.fix}</p>}
+              {c.state === "fix" && askWho(c, role) && <p className="small muted" style={{ margin: 0 }}>{askWho(c, role)}</p>}
               {c.examples.length > 0 && <p className="small muted" style={{ margin: 0 }}>For example: {c.examples.join(", ")}</p>}
               {c.state === "fix" && (
                 <div className="row"><Link className={n === 0 ? "btn small pri" : "btn small"} href={`${base}${c.href}`}>{c.cta}</Link></div>
